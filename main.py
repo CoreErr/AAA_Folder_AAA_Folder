@@ -1,84 +1,96 @@
-from dataclasses import dataclass, field, asdict
-from typing import Dict, Any, List
+import json
+from pathlib import Path
+from typing import List
+
+from parser import parse_manifest_file
+from graph_builder import build_dependency_graph
+from rules.hpa_pdb import check_hpa_pdb_conflicts
+from models import AnalysisReport
 
 
-@dataclass
-class K8sResource:
+def analyze_rendered_chart(yaml_file_path: Path) -> AnalysisReport:
     """
-    Represents a single parsed Kubernetes object from a rendered YAML file
-    (e.g., a Deployment, HPA, PDB, Service, or Ingress).
+    Runs the complete static analysis pipeline on a single rendered Helm YAML file.
     """
-    kind: str                          # e.g., "Deployment", "HorizontalPodAutoscaler"
-    name: str                          # e.g., "nginx-web"
-    namespace: str = "default"         # Defaults to "default" if omitted in YAML
-    labels: Dict[str, str] = field(default_factory=dict)
-    spec: Dict[str, Any] = field(default_factory=dict)
-    raw: Dict[str, Any] = field(default_factory=dict)
+    print(f"Analyzing: {yaml_file_path.name}")
 
-    @property
-    def uid(self) -> str:
-        """
-        Unique Node ID used inside the NetworkX graph.
-        Format: 'Kind/namespace/name' (e.g., 'Deployment/default/nginx-web')
-        """
-        return f"{self.kind}/{self.namespace}/{self.name}"
+    # STEP 1: Parse the rendered multi-document YAML into K8sResource objects
+    resources = parse_manifest_file(yaml_file_path)
 
+    # STEP 2: Build the NetworkX relational dependency graph
+    graph = build_dependency_graph(resources)
 
-@dataclass
-class Conflict:
-    """
-    Represents a single Cross-Resource Operational Conflict detected between
-    two or more connected Kubernetes resources.
-    """
-    rule_id: str                       # e.g., "CR-HPA-PDB-001"
-    category: str                      # e.g., "Replica-Availability Conflict"
-    severity: str                      # "HIGH", "MEDIUM", or "LOW"
-    source_resource: str               # e.g., "HorizontalPodAutoscaler/default/nginx-hpa"
-    target_resource: str               # e.g., "PodDisruptionBudget/default/nginx-pdb"
-    affected_workload: str             # e.g., "Deployment/default/nginx"
-    description: str                   # Human-readable explanation of the conflict
-    details: Dict[str, Any] = field(default_factory=dict)  # Exact conflicting values
+    # STEP 3: Run deterministic cross-resource constraint rules
+    conflicts = []
+    conflicts.extend(check_hpa_pdb_conflicts(graph))
+
+    # STEP 4: Build report and calculate Cross-Resource Conflict Index (CRCI)
+    report = AnalysisReport(
+        chart_name=yaml_file_path.stem,
+        total_resources=len(resources),
+        total_relationships=graph.number_of_edges(),
+        conflicts=conflicts
+    )
+    report.calculate_crci()
+
+    print(
+        f"  -> Resources: {report.total_resources} | "
+        f"Relationships: {report.total_relationships} | "
+        f"Conflicts: {len(report.conflicts)} | "
+        f"CRCI Score: {report.crci_score}"
+    )
+    return report
 
 
-@dataclass
-class AnalysisReport:
-    """
-    Stores the final analysis output for one Helm chart and computes
-    the Cross-Resource Conflict Index (CRCI).
-    """
-    chart_name: str
-    total_resources: int
-    total_relationships: int
-    conflicts: List[Conflict] = field(default_factory=list)
-    crci_score: float = 0.0
+def main():
+    rendered_dir = Path("setup_helm/rendered_manifests")
 
-    def calculate_crci(self) -> float:
-        """
-        Computes the Cross-Resource Conflict Index (CRCI) for this chart.
-        Formula factors in:
-          1. Severity weights of each detected conflict (HIGH=3.0, MEDIUM=2.0, LOW=1.0)
-          2. Normalized by the total number of resource relationships (edges) in the chart
-        """
-        if not self.conflicts:
-            self.crci_score = 0.0
-            return self.crci_score
+    if not rendered_dir.exists():
+        print(f"Error: Directory not found: {rendered_dir}")
+        return
 
-        severity_weights = {
-            "HIGH": 3.0,
-            "MEDIUM": 2.0,
-            "LOW": 1.0
-        }
+    yaml_files = sorted(rendered_dir.glob("*.yaml"))
+    if not yaml_files:
+        print(f"No .yaml files found in {rendered_dir}")
+        return
 
-        weighted_sum = sum(
-            severity_weights.get(c.severity.upper(), 1.0) for c in self.conflicts
-        )
+    print(f"Found {len(yaml_files)} rendered manifest(s) to analyze.\n")
 
-        # Normalize against total relationships (avoid division by zero)
-        denominator = max(self.total_relationships, 1)
-        self.crci_score = round((weighted_sum / denominator) * 10, 2)
-        return self.crci_score
+    all_reports: List[AnalysisReport] = []
+    for yaml_file in yaml_files:
+        try:
+            report = analyze_rendered_chart(yaml_file)
+            all_reports.append(report)
+        except Exception as e:
+            print(f"  -> [ERROR] Failed to analyze {yaml_file.name}: {e}")
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Converts the report into a clean dictionary ready for JSON export."""
-        self.calculate_crci()
-        return asdict(self)
+    # STEP 5: Compile aggregate empirical statistics & export JSON
+    charts_with_conflicts = [r for r in all_reports if len(r.conflicts) > 0]
+    total_conflicts = sum(len(r.conflicts) for r in all_reports)
+    avg_crci = (
+        round(sum(r.crci_score for r in all_reports) / len(all_reports), 2)
+        if all_reports else 0.0
+    )
+
+    output_payload = {
+        "summary": {
+            "total_charts_analyzed": len(all_reports),
+            "charts_with_conflicts": len(charts_with_conflicts),
+            "conflict_prevalence_pct": round(
+                (len(charts_with_conflicts) / len(all_reports)) * 100, 2
+            ) if all_reports else 0.0,
+            "total_conflicts_detected": total_conflicts,
+            "average_crci_score": avg_crci
+        },
+        "reports": [r.to_dict() for r in all_reports]
+    }
+
+    output_path = Path("evaluation_results.json")
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(output_payload, f, indent=2)
+
+    print(f"\nAnalysis complete. Exported results to {output_path.resolve()}")
+
+
+if __name__ == "__main__":
+    main()

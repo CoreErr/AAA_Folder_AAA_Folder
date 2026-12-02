@@ -1,0 +1,33 @@
+{
+  "summary": {
+    "total_charts_analyzed": 1,
+    "charts_with_conflicts": 1,
+    "conflict_prevalence_pct": 100.0,
+    "total_conflicts_detected": 1,
+    "average_crci_score": 7.5
+  },
+  "reports": [
+    {
+      "chart_name": "test-nginx",
+      "total_resources": 7,
+      "total_relationships": 4,
+      "conflicts": [
+        {
+          "rule_id": "CR-HPA-PDB-001",
+          "category": "Replica-Availability Conflict",
+          "severity": "HIGH",
+          "source_resource": "HorizontalPodAutoscaler/default/test-nginx",
+          "target_resource": "PodDisruptionBudget/default/test-nginx",
+          "affected_workload": "Deployment/default/test-nginx",
+          "description": "HPA 'test-nginx' permits scaling down to minReplicas=1, which is strictly less than PDB 'test-nginx' minAvailable=2. Both constraints cannot be satisfied simultaneously.",
+          "details": {
+            "hpa_minReplicas": 1,
+            "pdb_minAvailable": 2,
+            "effective_required_pods": 2
+          }
+        }
+      ],
+      "crci_score": 7.5
+    }
+  ]
+}
