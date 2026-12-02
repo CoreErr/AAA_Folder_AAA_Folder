@@ -1,20 +1,36 @@
-(
-echo # Python cache and virtual environments
-echo __pycache__/
-echo *.py[cod]
-echo venv/
-echo .venv/
-echo env/
-echo .env
-echo .pytest_cache/
-echo.
-echo # Local cluster credentials only
-echo *.kubeconfig
-echo kubeconfig*
-echo.
-echo # OS & Editor files
-echo .DS_Store
-echo Thumbs.db
-echo .vscode/
-echo .idea/
-) > .gitignore && git add .gitignore && git commit -m "Update .gitignore to keep executables and Helm assets" && git push
+# ==============================
+# Python cache and virtual environments
+# ==============================
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+.env
+.pytest_cache/
+
+# ==============================
+# Local cluster credentials
+# ==============================
+*.kubeconfig
+kubeconfig*
+
+# ==============================
+# OS files
+# ==============================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==============================
+# Editors and IDEs
+# ==============================
+.vscode/
+.idea/
+
+# ==============================
+# Python build artifacts
+# ==============================
+build/
+dist/
+*.egg-info/
