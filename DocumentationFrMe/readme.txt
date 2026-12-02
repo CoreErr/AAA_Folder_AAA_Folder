@@ -7,6 +7,8 @@
 rendered Kubernetes YAML
           │
           ↓
+R E S T is pending to do
+
     parser.py
           │
           ↓
@@ -105,11 +107,33 @@ PROJECT ARCHITECTURE & HELM ANALYSIS FRAMEWORK GUIDE
                      the analysis report.
 
 
-===========================================================
-===========================================================
+=======================================================
+=======================================================
 
-===========================================================
-===========================================================
+|  |:  :    `  |  | :| : | : |:   |  .                    
+|  |:  |  '       ` || | : | |: : |   .  `           .   :
+'  ||  |  ' |   *    ` : | | :| |*|  :   :               :
+    `  |  : :  |  .      ` ' :| | :| . : :         *   :.|
+          | |  |  : .:|       ` | || | : |: |          | |
+.         + `  |  :  .: .         '| | : :| :    .   |:| |
+          .    ` *|  || :       `    | | :| | :      |:| |
+ .          .        || |.: *          | || : :     :|||
+    .   . *    .   .  ` |||.  +        + '| |||  .  ||`
+  *              .     +:`|!             . ||||  :.||`
+       .                ..!|*          . | :`||+ |||`
+              +      : |||`        .| :| | | |.| ||`     .
+'               +  :|| |`     :.+. || || | |:`|| `
+           .      .||` .    ..|| | |: '` `| | |`  +
+                  ||        !|!: `       :| |
+       .      .    | .      `|||.:      .||    .      .   
+                     `|.   .  `:|||   + ||'     `
+                        `'       `'|.    `:
+..____,..^---`^``----.,.___          `.    `.  .    ____,.
+"'   ^  ^ ^        ^       """'---,..___ __,..---""'
+              ^                         ``--..,__ D. Rice
+
+=======================================================
+=======================================================
 
 🔴 TIER 1 — MUST UNDERSTAND
 
@@ -157,11 +181,34 @@ PROJECT ARCHITECTURE & HELM ANALYSIS FRAMEWORK GUIDE
 19. Test cases
 20. Output/report formatting
 
-===========================================================
-===========================================================
+=======================================================
+=======================================================
 
-===========================================================
-===========================================================
+|  |:  :    `  |  | :| : | : |:   |  .                    
+|  |:  |  '       ` || | : | |: : |   .  `           .   :
+'  ||  |  ' |   *    ` : | | :| |*|  :   :               :
+    `  |  : :  |  .      ` ' :| | :| . : :         *   :.|
+          | |  |  : .:|       ` | || | : |: |          | |
+.         + `  |  :  .: .         '| | : :| :    .   |:| |
+          .    ` *|  || :       `    | | :| | :      |:| |
+ .          .        || |.: *          | || : :     :|||
+    .   . *    .   .  ` |||.  +        + '| |||  .  ||`
+  *              .     +:`|!             . ||||  :.||`
+       .                ..!|*          . | :`||+ |||`
+              +      : |||`        .| :| | | |.| ||`     .
+'               +  :|| |`     :.+. || || | |:`|| `
+           .      .||` .    ..|| | |: '` `| | |`  +
+                  ||        !|!: `       :| |
+       .      .    | .      `|||.:      .||    .      .   
+                     `|.   .  `:|||   + ||'     `
+                        `'       `'|.    `:
+..____,..^---`^``----.,.___          `.    `.  .    ____,.
+"'   ^  ^ ^        ^       """'---,..___ __,..---""'
+              ^                         ``--..,__ D. Rice
+
+
+=======================================================
+=======================================================
 
 Hypervisor Is a sw.
   tht manages Hardware
@@ -172,20 +219,33 @@ It slices up the hardware like
   hdd
 To make smol virtual
   hardware boxes
-So now our VM can use it and run as a
-  containerized
-form of OS
+So now our VM can
+  use it and run
+    diff OS's
+  on these 'slices'
+of hardware
 
-Hardware of Infra As a Code
-50 physical computer,
+Hardware Used in Infra As a Code
+Data Center holds
+  Racks of servers
+IMAGE
+Comp on these racks r
   calD as "Bare Metal" server
-Each comp is bolted on a
-  rack
-Each comp as Hypervisor OS installed
+cause they dont hv any outside cover
+& sit open on racks
+Each comp has
+  Hypervisor OS installed
+like VMWare ESXi/Linux KWM
+Hyper👓 
 
+Behavior Hyper visors in comp of server racks
 Hyper visors report to
   central manager API
-like VMware vCenter
+like VMware vCenter/AWS EC2 API
+Thus Hw 'Slices' is ctrlAbl
+  by this API
+We can write code/instrc fr SW to
+  manager servers & its resrc
 
 Whc begs the question, wh is IaC?
 Is managing & supplying
@@ -195,13 +255,17 @@ networks,
 storage,
 load balancers,
 kubernet clusters
+Using Code instead of manual IT work
 
-Hw does IaC happen
-Thru a .yaml/.tf file
+Hw to do IaC??
+Usin a config file like
+  .yaml/.tf file
 Tht specifies wh
-  hardware comp is needed
+  virt hw comp/resrc
+is needed
 EX:
-# A declarative recipe for your infrastructure
+# A declarative recipe for infrastructure
+```
 server:
   type: cloud-vm-large
   count: 3
@@ -209,11 +273,18 @@ server:
 database:
   engine: postgresql
   storage: 100GB
+```
 Then give this file to
-  amaozn/google
-cloud provider
+  Iac tool like
+    Terraform
+  OR
+  Cloud provider like
+    AWS,G Cloud
+Whr this file is read &
+  resrc are created
+in baremetal racks
 
-Managing file wtot Terraform
+Managing IaC wtot Terraform
 * **State Mgmt Flaw:** Naive scripts lack state memory, causing accidental duplicate builds and bloated cloud bills on re-run.
 * **Dry-Run Flaw:** Running raw scripts blind directly on prod can accidentally wipe resources without prior impact previews.
 * **Graph Ordering Flaw:** Hardcoding hacky `sleep()` timers in scripts leads to race conds and broken resource dependencies.
@@ -248,20 +319,23 @@ accross dozens of
   physical/virt servers
 
 Def Containers
-    - Prbl
+- Prbl
 If sw ran in dev comp, but
 not on live server.
-It was the fault of
+It can be the fault of:
   missing sys lib
   diff py/node ver
-  conflictG Os settGs
-   - Container
+  conflictG OS settGs
+  etc.
+- Soln: Container
 PkgS code wt things like
   libs,
   config files
   sys binaries
 into a single isolated pkg
-CalD as Image/Container
+This blueprint is calD as Image
+Running ver of an Img
+  is calD as Container
 Containers r made using Docker
 
 Def Kubernetes Cluster Grp of netwkD servers(virt/phy)
@@ -272,34 +346,72 @@ So they act like 1 gaint server
 WHERE,
 1 serv is Control Plane
 Other serv are worker nodes
-
-Def Kubernetes Control Plane
-Manages cluster stt
-Schedules workloads
-Coordinates ctrls
-
-Def Kubernetes Worker Nodes
-
-Def Inner IaC & its Scope
-Defines Pods/Deployments
-Configures HPAs/PDBs
-Creates Ingress Routing Rules
-
-Def Kubernetes cluster
-Uses many clusters
+K8s Uses many clusters
 Cluster is a group of
   VM wt kubernetes setup
-Created from a YAML file
+OR
+Just grp of connTd
+  machines(nodes)
+tht K8 manages as one
+  computing envr
+Created from Outer IaC like
+  terraform
+Every cluster has a
+  1. Control Plane
+  2. Worker Node
 
-3 Main stuff in K8s
+Def Kubernetes Control Plane
+Brain of whole cluster
+Manages cluster stt
+Schedules workloads
+Coordinates all cluster actions
+
+Def Kubernetes Worker Nodes
+Are the muscle of the cluster
+Run the actual applKsn
+  containers inside Pods
+Follow instrcTns sent by
+  the Control Plane
+Report their
+  health and status
+back to the Ctrl Plane
+
+Def Inner IaC & its Scope
+Manaes wh runs
+  Inside the
+k8 Clusters
+Defines Pods/Dplymnts
+Configures HPAs/PDBs
+Creates Netwk & Ingress Routing Rules
+
+3 Main stuff in K8s computer/slice
   MAIN
-Node > server
-Pod > Logical Section
+Node
+  server, computer conTd wt k8
+Pod
+  Logical Section
   of the Node's resrc
-Container > Sandbox for the applKsn
-  HOLDS THEM TOGETHER
+  K8s dplyMt/Mgmt Unit
+  Grps Container
+  Gives containers shared
+    netwkG
+    optionl shared storage
+Container
+  Sandbox for the applKsn
+  Running ver of Img
+  using Docker
+  Inside Pod
+BELOW HOLDS THEM TOGETHER
 ReplicaSet
+  Ensure tht n no. of same
+    Pods stay runG
+  at all times
 Labels & Selectors
+  Key-Val Tags(Labels)
+    attachD to resrc
+  So other resrc(SelecTrs)
+    can find them
+  and connCt wt them
 
 Def YAML file
 YAML file is the written
@@ -321,6 +433,16 @@ Rather than step-by-step instruc
 Thus calD 'Declarative'
 Using whc, kubernetes
   acts and decides wh to do whr
+
+List Resources of K8s
+Resrc in context of K8 is this
+Node
+Pod
+Deployment
+ReplicaSet
+Service
+ConfigMap
+Secret
 
 Key Struc of Manfiest
 ~ ex:
@@ -432,10 +554,24 @@ Def Labels & Selectors
 Metadata attached to obj
 Id/tags to refer to specific type
 of pods
+ex:
+```
+metadata:
+  name: nginx-pod
+  labels:
+    app: nginx
+    environment: production
+```
   Selectors
 Queries that find obj bsd
 on that metadata.
 Works like a filter
+ex:
+```
+selector:
+  matchLabels:
+    app: nginx
+```
 
 Every single YAML file shares this structure
 apiVersion: apps/v1   # 1. Which version of the K8s API understands this file?

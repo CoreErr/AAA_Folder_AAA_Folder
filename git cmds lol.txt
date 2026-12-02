@@ -14,3 +14,6 @@ git log -n 5 --oneline origin/master
 Just delete/change the file i want to change
 Then push
 git add . && git commit -m "Describe your changes here" && git push
+
+- Tree Struc fr filenames using git
+git ls-tree -r --name-only origin/master
