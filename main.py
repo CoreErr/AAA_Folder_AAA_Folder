@@ -1,10 +1,14 @@
 import json
+from collections import Counter
 from pathlib import Path
 from typing import List
 
 from parser import parse_manifest_file
 from graph_builder import build_dependency_graph
 from rules.hpa_pdb import check_hpa_pdb_conflicts
+from rules.service_deployment import check_service_deployment_conflicts
+from rules.ingress_service import check_ingress_service_conflicts
+from rules.workload_config import check_workload_config_conflicts
 from models import AnalysisReport
 
 
@@ -20,9 +24,12 @@ def analyze_rendered_chart(yaml_file_path: Path) -> AnalysisReport:
     # STEP 2: Build the NetworkX relational dependency graph
     graph = build_dependency_graph(resources)
 
-    # STEP 3: Run deterministic cross-resource constraint rules
+    # STEP 3: Run all deterministic cross-resource constraint rules
     conflicts = []
     conflicts.extend(check_hpa_pdb_conflicts(graph))
+    conflicts.extend(check_service_deployment_conflicts(graph))
+    conflicts.extend(check_ingress_service_conflicts(graph))
+    conflicts.extend(check_workload_config_conflicts(graph))
 
     # STEP 4: Build report and calculate Cross-Resource Conflict Index (CRCI)
     report = AnalysisReport(
@@ -72,6 +79,14 @@ def main():
         if all_reports else 0.0
     )
 
+    # Count frequency of each rule_id and severity across the dataset
+    conflicts_by_rule = Counter(
+        c.rule_id for r in all_reports for c in r.conflicts
+    )
+    conflicts_by_severity = Counter(
+        c.severity for r in all_reports for c in r.conflicts
+    )
+
     output_payload = {
         "summary": {
             "total_charts_analyzed": len(all_reports),
@@ -80,7 +95,9 @@ def main():
                 (len(charts_with_conflicts) / len(all_reports)) * 100, 2
             ) if all_reports else 0.0,
             "total_conflicts_detected": total_conflicts,
-            "average_crci_score": avg_crci
+            "average_crci_score": avg_crci,
+            "conflicts_by_rule": dict(conflicts_by_rule),
+            "conflicts_by_severity": dict(conflicts_by_severity)
         },
         "reports": [r.to_dict() for r in all_reports]
     }

@@ -1,12 +1,25 @@
 {
   "summary": {
-    "total_charts_analyzed": 1,
+    "total_charts_analyzed": 2,
     "charts_with_conflicts": 1,
-    "conflict_prevalence_pct": 100.0,
+    "conflict_prevalence_pct": 50.0,
     "total_conflicts_detected": 1,
-    "average_crci_score": 7.5
+    "average_crci_score": 3.75,
+    "conflicts_by_rule": {
+      "CR-HPA-PDB-001": 1
+    },
+    "conflicts_by_severity": {
+      "HIGH": 1
+    }
   },
   "reports": [
+    {
+      "chart_name": "broken-nginx",
+      "total_resources": 6,
+      "total_relationships": 3,
+      "conflicts": [],
+      "crci_score": 0.0
+    },
     {
       "chart_name": "test-nginx",
       "total_resources": 7,
