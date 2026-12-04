@@ -1,0 +1,762 @@
+---
+# Source: dragonfly/templates/client/client-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dragonfly-client
+  namespace: "default"
+  labels:
+    app: dragonfly
+    release: dragonfly
+    heritage: Helm
+    component: client
+data:
+  dfdaemon.yaml: |-
+    host:
+      idc: ""
+      location: ""
+      schedulerClusterID: 1
+    server:
+      adaptiveRateLimit:
+        bucketCount: 50
+        bucketInterval: 200ms
+        collectInterval: 3s
+        cpuThreshold: 100
+        memoryThreshold: 90
+        shedCooldown: 5s
+      pluginDir: /usr/local/lib/dragonfly/plugins/dfdaemon/
+    download:
+      backToSourceBandwidthLimit: 50GB
+      backToSourceConcurrentPieceCount: 8
+      bandwidthLimit: 50GB
+      collectedPieceTimeout: 360s
+      concurrentPieceCount: 8
+      pieceTimeout: 360s
+      protocol: tcp
+      server:
+        requestRateLimit: 50
+        requestbufferSize: 20
+        socketPath: /var/run/dragonfly/dfdaemon.sock
+    upload:
+      bandwidthLimit: 50GB
+      client: {}
+      disableShared: false
+      server:
+        port: 4000
+        requestRateLimit: 200
+        requestbufferSize: 1000
+    scheduler:
+      announceInterval: 5m
+      enableBackToSource: true
+      maxScheduleCount: 5
+      scheduleTimeout: 3h
+    dynconfig:
+      refreshInterval: 5m
+    storage:
+      dir: /var/lib/dragonfly/
+      keep: true
+      readBufferSize: 2097152
+      server:
+        quicPort: 4006
+        tcpPort: 4005
+      writeBufferSize: 2097152
+      writePieceTimeout: 360s
+      writebackMode: async
+    gc:
+      interval: 900s
+      policy:
+        diskHighThresholdPercent: 90
+        diskLowThresholdPercent: 70
+        persistentCacheTaskTTL: 24h
+        persistentTaskTTL: 24h
+        taskTTL: 720h
+    proxy:
+      disableBackToSource: false
+      manifestTagCache:
+        enable: false
+      prefetch: true
+      prefetchBandwidthLimit: 10GB
+      readBufferSize: 2097152
+      registryMirror:
+        addr: https://index.docker.io
+        enableTaskIDBasedBlobDigest: true
+      rules:
+      - regex: blobs/sha256.*
+        schedulingPolicy: auto
+      - regex: manifests/sha256.*
+        schedulingPolicy: always
+      server:
+        port: 4001
+        requestRateLimit: 50
+    health:
+      server:
+        port: 4003
+    metrics:
+      server:
+        port: 4002
+    stats:
+      server:
+        port: 4004
+    tracing:
+      headers: {}
+      protocol: ""
+    backend:
+      cacheTemporaryRedirectTTL: 600s
+      enableCacheTemporaryRedirect: true
+      maxRetries: 1
+      putChunkSize: 8MiB
+      putConcurrentChunkCount: 16
+      putTimeout: 900s
+      requestHeader: {}
+    network:
+      enableIPv6: false
+  dynconfig.yaml: |-
+    scheduler:
+      addr: dragonfly-scheduler.default.svc.cluster.local:8002
+
+---
+# Source: dragonfly/templates/scheduler/scheduler-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dragonfly-scheduler
+  namespace: "default"
+  labels:
+    app: dragonfly
+    release: dragonfly
+    heritage: Helm
+    component: scheduler
+data:
+  scheduler.yaml: |-
+    server:
+      advertiseIP: ""
+      advertisePort: 8002
+      cacheDir: ""
+      dataDir: ""
+      listenIP: 0.0.0.0
+      logDir: ""
+      logLevel: info
+      pluginDir: ""
+      port: 8002
+      requestRateLimit: 4000
+      workHome: ""
+    scheduler:
+      algorithm: default
+      backToSourceCount: 200
+      gc:
+        hostGCInterval: 5m
+        hostTTL: 1h
+        peerGCInterval: 5m
+        peerTTL: 720h
+        pieceDownloadTimeout: 30m
+        taskGCInterval: 30m
+      retryBackToSourceLimit: 3
+      retryInterval: 1s
+      retryLimit: 5
+    cache:
+      local:
+        size: 100000
+        ttl: 168h
+      redis:
+        ttl: 720h
+    dynconfig:
+      refreshInterval: 1m
+    host:
+      idc: ""
+      location: ""
+    manager:
+      schedulerClusterID: 1
+      keepAlive:
+        interval: 5s
+    seedPeer:
+      {}
+    storage:
+      null
+    network:
+      enableIPv6: false
+    metrics:
+      enable: true
+      addr: ":8000"
+      enableHost: false
+    console: true
+    pprofPort: -1
+    tracing:
+      headers: {}
+      protocol: ""
+  dynconfig.yaml: |-
+    applications: []
+    schedulerClusterClientConfig:
+      loadLimit: 200
+    schedulerClusterConfig:
+      candidateParentLimit: 3
+      filterParentLimit: 15
+    seedPeerClusterConfig:
+      loadLimit: 2000
+
+---
+# Source: dragonfly/templates/seed-client/seed-client-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dragonfly-seed-client
+  namespace: "default"
+  labels:
+    app: dragonfly
+    release: dragonfly
+    heritage: Helm
+    component: seed-client
+data:
+  dfdaemon.yaml: |-
+    host:
+      idc: ""
+      location: ""
+      schedulerClusterID: 1
+    server:
+      adaptiveRateLimit:
+        bucketCount: 50
+        bucketInterval: 200ms
+        collectInterval: 3s
+        cpuThreshold: 100
+        memoryThreshold: 90
+        shedCooldown: 5s
+      pluginDir: /usr/local/lib/dragonfly/plugins/dfdaemon/
+    download:
+      backToSourceBandwidthLimit: 50GB
+      backToSourceConcurrentPieceCount: 8
+      bandwidthLimit: 50GB
+      collectedPieceTimeout: 5s
+      concurrentPieceCount: 8
+      pieceTimeout: 40s
+      protocol: tcp
+      server:
+        requestRateLimit: 400
+        requestbufferSize: 50
+        socketPath: /var/run/dragonfly/dfdaemon.sock
+    upload:
+      bandwidthLimit: 50GB
+      client: {}
+      server:
+        port: 4000
+        requestRateLimit: 400
+        requestbufferSize: 50
+    scheduler:
+      announceInterval: 1m
+      maxScheduleCount: 5
+      scheduleTimeout: 3h
+    seedPeer:
+      enable: true
+      type: super
+    dynconfig:
+      refreshInterval: 1m
+    storage:
+      dir: /var/lib/dragonfly/
+      keep: true
+      readBufferSize: 2097152
+      server:
+        quicPort: 4006
+        tcpPort: 4005
+      writeBufferSize: 2097152
+      writePieceTimeout: 360s
+      writebackMode: async
+    gc:
+      interval: 900s
+      policy:
+        diskHighThresholdPercent: 90
+        diskLowThresholdPercent: 70
+        persistentCacheTaskTTL: 24h
+        persistentTaskTTL: 24h
+        taskTTL: 720h
+    proxy:
+      disableBackToSource: false
+      manifestTagCache:
+        enable: false
+      prefetch: true
+      prefetchBandwidthLimit: 10GB
+      readBufferSize: 2097152
+      registryMirror:
+        addr: https://index.docker.io
+        enableTaskIDBasedBlobDigest: true
+      rules:
+      - regex: blobs/sha256.*
+        schedulingPolicy: auto
+      - regex: manifests/sha256.*
+        schedulingPolicy: always
+      server:
+        port: 4001
+        requestRateLimit: 400
+    health:
+      server:
+        port: 4003
+    metrics:
+      server:
+        port: 4002
+    stats:
+      server:
+        port: 4004
+    tracing:
+      headers: {}
+      protocol: ""
+    backend:
+      cacheTemporaryRedirectTTL: 600s
+      enableCacheTemporaryRedirect: true
+      maxRetries: 1
+      putChunkSize: 8MiB
+      putConcurrentChunkCount: 16
+      putTimeout: 900s
+      requestHeader: {}
+    network:
+      enableIPv6: false
+  dynconfig.yaml: |-
+    scheduler:
+      addr: dragonfly-scheduler.default.svc.cluster.local:8002
+
+---
+# Source: dragonfly/templates/client/metrics-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dragonfly-client-metrics
+  namespace: "default"
+  labels:
+    app: dragonfly
+    release: dragonfly
+    heritage: Helm
+    component: client-metrics
+spec:
+  type: ClusterIP
+  clusterIP: 
+  ports:
+  - port: 4002
+    name: http-metrics
+    appProtocol: http
+    protocol: TCP
+    targetPort: 4002
+  selector:
+    app: dragonfly
+    component: client
+
+---
+# Source: dragonfly/templates/scheduler/metrics-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dragonfly-scheduler-metrics
+  namespace: "default"
+  labels:
+    app: dragonfly
+    release: dragonfly
+    heritage: Helm
+    component: scheduler-metrics
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8000
+    name: http-metrics
+    appProtocol: http
+    protocol: TCP
+    targetPort: 8000
+  selector:
+    app: dragonfly
+    component: scheduler
+
+---
+# Source: dragonfly/templates/scheduler/scheduler-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dragonfly-scheduler
+  namespace: "default"
+  labels:
+    app: dragonfly
+    release: dragonfly
+    heritage: Helm
+    component: scheduler
+spec:
+  type: ClusterIP
+  clusterIP: None
+  ports:
+    - port: 8002
+      name: grpc
+      appProtocol: grpc
+      protocol: TCP
+      targetPort: 8002
+  selector:
+    app: dragonfly
+    component: scheduler
+
+---
+# Source: dragonfly/templates/seed-client/metrics-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dragonfly-seed-client-metrics
+  namespace: "default"
+  labels:
+    app: dragonfly
+    release: dragonfly
+    heritage: Helm
+    component: seed-client-metrics
+spec:
+  type: ClusterIP
+  ports:
+  - port: 4002
+    name: http-metrics
+    appProtocol: http
+    protocol: TCP
+    targetPort: 4002
+  selector:
+    app: dragonfly
+    component: seed-client
+
+---
+# Source: dragonfly/templates/seed-client/seed-client-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dragonfly-seed-client
+  namespace: "default"
+  labels:
+    app: dragonfly
+    release: dragonfly
+    heritage: Helm
+    component: seed-client
+spec:
+  type: ClusterIP
+  clusterIP: 
+  ports:
+    - port: 4001
+      name: http-proxy
+      appProtocol: http
+      protocol: TCP
+      targetPort: 4001
+    - port: 4003
+      name: http-health
+      appProtocol: http
+      protocol: TCP
+      targetPort: 4003
+    - port: 4004
+      name: http-stats
+      appProtocol: http
+      protocol: TCP
+      targetPort: 4004
+  selector:
+    app: dragonfly
+    component: seed-client
+
+---
+# Source: dragonfly/templates/client/client-daemonset.yaml
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: dragonfly-client
+  namespace: "default"
+  labels:
+    app: dragonfly
+    release: dragonfly
+    heritage: Helm
+    component: client
+  annotations:
+spec:
+  updateStrategy:
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 20
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: dragonfly
+      component: "client"
+  template:
+    metadata:
+      labels:
+        app: dragonfly
+        component: "client"
+      annotations:
+        checksum/config: 3521fa246ee6ccc6b07fec96dcbfe7ae8d1228c1424ac596628e73363bd67bcf
+    spec:
+      hostNetwork: true
+      dnsPolicy: "ClusterFirstWithHostNet"
+      hostPID: true
+      hostIPC: true
+      initContainers:
+      - name: wait-for-scheduler
+        image: docker.io/busybox:latest
+        imagePullPolicy: IfNotPresent
+        command: ['sh', '-c', 'until nslookup dragonfly-scheduler.default.svc.cluster.local && nc -vz dragonfly-scheduler.default.svc.cluster.local 8002; do echo waiting for scheduler; sleep 2; done;']
+        resources:
+          limits:
+            cpu: "2"
+            memory: 4Gi
+          requests:
+            cpu: 250m
+            memory: 512Mi
+      containers:
+      - name: client
+        image: docker.io/dragonflyoss/client:v1.5.15
+        imagePullPolicy: "IfNotPresent"
+        args:
+        - --log-level=info
+        - --console
+        resources:
+          limits:
+            cpu: "4"
+            memory: 8Gi
+          requests:
+            cpu: 250m
+            memory: 512Mi
+        env:
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        ports:
+        - containerPort: 4000
+          protocol: TCP
+        - containerPort: 4003
+          protocol: TCP
+        - containerPort: 4002
+          protocol: TCP
+        - containerPort: 4004
+          protocol: TCP
+        - containerPort: 4005
+          protocol: TCP
+        - containerPort: 4006
+          protocol: UDP
+        readinessProbe:
+          exec:
+            command: ["/bin/grpc_health_probe", "-addr=unix:///var/run/dragonfly/dfdaemon.sock", "-connect-timeout=3s", "-rpc-timeout=3s"]
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 3
+          successThreshold: 1
+          failureThreshold: 2
+        livenessProbe:
+          exec:
+            command: ["/bin/grpc_health_probe", "-addr=unix:///var/run/dragonfly/dfdaemon.sock", "-connect-timeout=3s", "-rpc-timeout=3s"]
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          timeoutSeconds: 3
+          successThreshold: 1
+          failureThreshold: 2
+        volumeMounts:
+        - name: config
+          mountPath: "/etc/dragonfly"
+        - name: socket-dir
+          mountPath: /var/run/dragonfly
+        - mountPath: /var/lib/dragonfly/
+          name: storage
+        - mountPath: /var/log/dragonfly/dfdaemon/
+          name: logs
+      volumes:
+      - name: config
+        configMap:
+          name: dragonfly-client
+      - name: socket-dir
+        hostPath:
+          path: /var/run/dragonfly
+          type: DirectoryOrCreate
+      - emptyDir: {}
+        name: storage
+      - emptyDir: {}
+        name: logs
+
+---
+# Source: dragonfly/templates/scheduler/scheduler-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: dragonfly-scheduler
+  namespace: "default"
+  labels:
+    app: dragonfly
+    release: dragonfly
+    heritage: Helm
+    component: scheduler
+  annotations:
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: dragonfly
+      component: scheduler
+  serviceName: scheduler
+  template:
+    metadata:
+      labels:
+        app: dragonfly
+        component: scheduler
+      annotations:
+        checksum/config: 2bd509647e3fe83d2a6e574290e574ff42b22a1d732d8eec278721eeef0c4393
+    spec:
+      hostNetwork: false
+      containers:
+      - name: scheduler
+        image: docker.io/dragonflyoss/scheduler:v2.5.5-rc.0
+        imagePullPolicy: "IfNotPresent"
+        resources:
+          limits:
+            cpu: "8"
+            memory: 16Gi
+          requests:
+            cpu: 250m
+            memory: 512Mi
+        env:
+        ports:
+        - containerPort: 8002
+          protocol: TCP
+        - containerPort: 8000
+          protocol: TCP
+        volumeMounts:
+        - name: config
+          mountPath: "/etc/dragonfly"
+        - mountPath: /var/log/dragonfly/scheduler
+          name: logs
+        readinessProbe:
+          exec:
+            command: ["/bin/grpc_health_probe", "-addr=:8002", "-connect-timeout=3s", "-rpc-timeout=3s"]
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 3
+          successThreshold: 1
+          failureThreshold: 2
+        livenessProbe:
+          exec:
+            command: ["/bin/grpc_health_probe", "-addr=:8002", "-connect-timeout=3s", "-rpc-timeout=3s"]
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          timeoutSeconds: 3
+          successThreshold: 1
+          failureThreshold: 2
+      volumes:
+      - name: config
+        configMap:
+          name: dragonfly-scheduler
+          items:
+          - key: scheduler.yaml
+            path: scheduler.yaml
+          - key: dynconfig.yaml
+            path: dynconfig.yaml
+      - emptyDir: {}
+        name: logs
+
+---
+# Source: dragonfly/templates/seed-client/seed-client-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  labels:
+    app: dragonfly
+    release: dragonfly
+    heritage: Helm
+    component: seed-client
+  name: dragonfly-seed-client
+  namespace: "default"
+  annotations:
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: dragonfly
+      component: seed-client
+  serviceName: seed-client
+  template:
+    metadata:
+      labels:
+        app: dragonfly
+        component: seed-client
+      annotations:
+        checksum/config: 2b8259d5cd586e703bf7eeb514797241ee5c4bc1c7387b0ff993425972f73808
+    spec:
+      hostNetwork: false
+      initContainers:
+      - name: wait-for-scheduler
+        image: docker.io/busybox:latest
+        imagePullPolicy: IfNotPresent
+        command: ['sh', '-c', 'until nslookup dragonfly-scheduler.default.svc.cluster.local && nc -vz dragonfly-scheduler.default.svc.cluster.local 8002; do echo waiting for scheduler; sleep 2; done;']
+        resources:
+          limits:
+            cpu: "2"
+            memory: 4Gi
+          requests:
+            cpu: 250m
+            memory: 512Mi
+      containers:
+      - name: seed-client
+        image: docker.io/dragonflyoss/client:v1.5.15
+        imagePullPolicy: "IfNotPresent"
+        args:
+        - --log-level=info
+        - --console
+        resources:
+          limits:
+            cpu: "8"
+            memory: 16Gi
+          requests:
+            cpu: "8"
+            memory: 16Gi
+        env:
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        ports:
+        - containerPort: 4000
+          protocol: TCP
+        - containerPort: 4001
+          protocol: TCP
+        - containerPort: 4003
+          protocol: TCP
+        - containerPort: 4002
+          protocol: TCP
+        - containerPort: 4004
+          protocol: TCP
+        - containerPort: 4005
+          protocol: TCP
+        - containerPort: 4006
+          protocol: UDP
+        readinessProbe:
+          exec:
+            command: ["/bin/grpc_health_probe", "-addr=unix:///var/run/dragonfly/dfdaemon.sock", "-connect-timeout=3s", "-rpc-timeout=3s"]
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 3
+          successThreshold: 1
+          failureThreshold: 2
+        livenessProbe:
+          exec:
+            command: ["/bin/grpc_health_probe", "-addr=unix:///var/run/dragonfly/dfdaemon.sock", "-connect-timeout=3s", "-rpc-timeout=3s"]
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          timeoutSeconds: 3
+          successThreshold: 1
+          failureThreshold: 2
+        volumeMounts:
+        - name: config
+          mountPath: "/etc/dragonfly"
+        - name: storage
+          mountPath: /var/lib/dragonfly/
+        - mountPath: /var/log/dragonfly/dfdaemon/
+          name: logs
+      volumes:
+      - name: config
+        configMap:
+          name: dragonfly-seed-client
+      - emptyDir: {}
+        name: logs
+  volumeClaimTemplates:
+    - metadata:
+        name: storage
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: "100Gi"

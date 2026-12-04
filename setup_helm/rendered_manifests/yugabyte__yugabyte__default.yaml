@@ -1,0 +1,1048 @@
+---
+# Source: yugabyte/templates/service.yaml
+apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: yb-master-pdb
+  labels:    
+    app: "yb-master"    
+    heritage: "Helm"
+    release: "yugabyte"
+    chart: "yugabyte"
+    component: "yugabytedb"
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:      
+      app: "yb-master"
+
+---
+# Source: yugabyte/templates/service.yaml
+apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: yb-tserver-pdb
+  labels:    
+    app: "yb-tserver"    
+    heritage: "Helm"
+    release: "yugabyte"
+    chart: "yugabyte"
+    component: "yugabytedb"
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:      
+      app: "yb-tserver"
+
+---
+# Source: yugabyte/templates/master-gflags-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: yugabyte-master-gflags
+  namespace: "default"
+  labels:    
+    app: "yb-master"    
+    heritage: "Helm"
+    release: "yugabyte"
+    chart: "yugabyte"
+    component: "yugabytedb"
+type: Opaque
+stringData:
+  server.conf.template: |
+    --fs_data_dirs=/mnt/disk0,/mnt/disk1
+    --replication_factor=3
+    --master_addresses=yb-master-0.yb-masters.${NAMESPACE}.svc.cluster.local:7100,yb-master-1.yb-masters.${NAMESPACE}.svc.cluster.local:7100,yb-master-2.yb-masters.${NAMESPACE}.svc.cluster.local:7100
+    --enable_ysql=true
+    --master_enable_metrics_snapshotter=true
+    --metrics_snapshotter_tserver_metrics_whitelist=handler_latency_yb_tserver_TabletServerService_Read_count,handler_latency_yb_tserver_TabletServerService_Write_count,handler_latency_yb_tserver_TabletServerService_Read_sum,handler_latency_yb_tserver_TabletServerService_Write_sum,disk_usage,cpu_usage,node_up
+    --metric_node_name=${EXPORTED_INSTANCE}
+    --memory_limit_hard_bytes=1824522240
+    --stderrthreshold=0
+    --num_cpus=2
+    --max_log_size=256
+    --undefok=num_cpus,enable_ysql
+    --use_node_hostname_for_local_tserver=true
+    --rpc_bind_addresses=${HOSTNAME}.yb-masters.${NAMESPACE}.svc.cluster.local
+    --server_broadcast_addresses=${HOSTNAME}.yb-masters.${NAMESPACE}.svc.cluster.local:7100
+    --webserver_interface=0.0.0.0
+    --default_memory_limit_to_ram_ratio=0.85
+
+---
+# Source: yugabyte/templates/tserver-gflags-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: yugabyte-tserver-gflags
+  namespace: "default"
+  labels:    
+    app: "yb-tserver"    
+    heritage: "Helm"
+    release: "yugabyte"
+    chart: "yugabyte"
+    component: "yugabytedb"
+type: Opaque
+stringData:
+  server.conf.template: |
+    --fs_data_dirs=/mnt/disk0,/mnt/disk1
+    --tserver_master_addrs=yb-master-0.yb-masters.${NAMESPACE}.svc.cluster.local:7100,yb-master-1.yb-masters.${NAMESPACE}.svc.cluster.local:7100,yb-master-2.yb-masters.${NAMESPACE}.svc.cluster.local:7100
+    --enable_ysql=true
+    --pgsql_proxy_bind_address=0.0.0.0:5433
+    --tserver_enable_metrics_snapshotter=true
+    --metrics_snapshotter_interval_ms=11000
+    --metrics_snapshotter_tserver_metrics_whitelist=handler_latency_yb_tserver_TabletServerService_Read_count,handler_latency_yb_tserver_TabletServerService_Write_count,handler_latency_yb_tserver_TabletServerService_Read_sum,handler_latency_yb_tserver_TabletServerService_Write_sum,disk_usage,cpu_usage,node_up
+    --metric_node_name=${EXPORTED_INSTANCE}
+    --memory_limit_hard_bytes=3003121664
+    --stderrthreshold=0
+    --max_log_size=256
+    --num_cpus=2
+    --undefok=num_cpus,enable_ysql
+    --use_node_hostname_for_local_tserver=true
+    --cql_proxy_bind_address=0.0.0.0:9042
+    --rpc_bind_addresses=${HOSTNAME}.yb-tservers.${NAMESPACE}.svc.cluster.local
+    --server_broadcast_addresses=${HOSTNAME}.yb-tservers.${NAMESPACE}.svc.cluster.local:9100
+    --webserver_interface=0.0.0.0
+
+---
+# Source: yugabyte/templates/debug_config_map.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: yugabyte-master-hooks
+  namespace: "default"
+  labels:    
+    app: "yb-master"    
+    heritage: "Helm"
+    release: "yugabyte"
+    chart: "yugabyte"
+    component: "yugabytedb"
+data:
+  yb-master-0-pre_debug_hook.sh: "echo 'hello-from-pre' "
+  yb-master-0-post_debug_hook.sh: "echo 'hello-from-post' "
+  yb-master-1-pre_debug_hook.sh: "echo 'hello-from-pre' "
+  yb-master-1-post_debug_hook.sh: "echo 'hello-from-post' "
+  yb-master-2-pre_debug_hook.sh: "echo 'hello-from-pre' "
+  yb-master-2-post_debug_hook.sh: "echo 'hello-from-post' "
+
+
+---
+# Source: yugabyte/templates/debug_config_map.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: yugabyte-tserver-hooks
+  namespace: "default"
+  labels:    
+    app: "yb-tserver"    
+    heritage: "Helm"
+    release: "yugabyte"
+    chart: "yugabyte"
+    component: "yugabytedb"
+data:
+  yb-tserver-0-pre_debug_hook.sh: "echo 'hello-from-pre' "
+  yb-tserver-0-post_debug_hook.sh: "echo 'hello-from-post' "
+  yb-tserver-1-pre_debug_hook.sh: "echo 'hello-from-pre' "
+  yb-tserver-1-post_debug_hook.sh: "echo 'hello-from-post' "
+  yb-tserver-2-pre_debug_hook.sh: "echo 'hello-from-pre' "
+  yb-tserver-2-post_debug_hook.sh: "echo 'hello-from-post' "
+
+---
+# Source: yugabyte/templates/service-endpoints.yaml
+# Services endpoints
+# Only render if new naming style or old naming style + AZ scope
+# Render if:
+# 1. Always if scope is AZ
+# 2. Namespaced scope: Service does not exist
+# 3. Namespaced scope: Service exists and is owned by this release
+apiVersion: v1
+kind: Service
+metadata:
+  name: "yb-master-ui"
+  namespace: "default"
+  annotations:
+    # Keep resource for namespaced services
+  labels:
+    # scope is "Namespaced" or "AZ"
+    scope: AZ
+    serviceName: yb-master-ui
+    service-type: "endpoint"    
+    app: "yb-master"
+    # For Namespaced service, remove zone and release name filter
+    chart: "yugabyte"
+    component: "yugabytedb"
+    heritage: "Helm"
+    release: "yugabyte"
+spec:
+  type: LoadBalancer
+  ports:
+    - name: "http-ui"
+      port: 7000
+  selector:    
+    app: "yb-master"
+  externalTrafficPolicy: Cluster  
+
+---
+# Source: yugabyte/templates/service-endpoints.yaml
+# Only render if new naming style or old naming style + AZ scope
+# Render if:
+# 1. Always if scope is AZ
+# 2. Namespaced scope: Service does not exist
+# 3. Namespaced scope: Service exists and is owned by this release
+apiVersion: v1
+kind: Service
+metadata:
+  name: "yugabyted-ui-service"
+  namespace: "default"
+  annotations:
+    # Keep resource for namespaced services
+  labels:
+    # scope is "Namespaced" or "AZ"
+    scope: AZ
+    serviceName: yugabyted-ui-service
+    service-type: "endpoint"    
+    app: "yb-master"
+    # For Namespaced service, remove zone and release name filter
+    chart: "yugabyte"
+    component: "yugabytedb"
+    heritage: "Helm"
+    release: "yugabyte"
+spec:
+  type: LoadBalancer
+  ports:
+    - name: "yugabyted-ui"
+      port: 15433
+  selector:
+    yugabytedUi: "true"
+  externalTrafficPolicy: Cluster
+  sessionAffinity: ClientIP  
+
+---
+# Source: yugabyte/templates/service-endpoints.yaml
+# Only render if new naming style or old naming style + AZ scope
+# Render if:
+# 1. Always if scope is AZ
+# 2. Namespaced scope: Service does not exist
+# 3. Namespaced scope: Service exists and is owned by this release
+apiVersion: v1
+kind: Service
+metadata:
+  name: "yb-tserver-service"
+  namespace: "default"
+  annotations:
+    # Keep resource for namespaced services
+  labels:
+    # scope is "Namespaced" or "AZ"
+    scope: AZ
+    serviceName: yb-tserver-service
+    service-type: "endpoint"    
+    app: "yb-tserver"
+    # For Namespaced service, remove zone and release name filter
+    chart: "yugabyte"
+    component: "yugabytedb"
+    heritage: "Helm"
+    release: "yugabyte"
+spec:
+  type: LoadBalancer
+  ports:
+    - name: "tcp-yedis-port"
+      port: 6379
+    - name: "tcp-yql-port"
+      port: 9042
+    - name: "tcp-ysql-port"
+      port: 5433
+  selector:    
+    app: "yb-tserver"
+  externalTrafficPolicy: Cluster  
+
+---
+# Source: yugabyte/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: "yb-masters"
+  labels:    
+    app: "yb-master"    
+    heritage: "Helm"
+    release: "yugabyte"
+    chart: "yugabyte"
+    component: "yugabytedb"
+    service-type: "headless"
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  ports:
+    - name: "http-ui"
+      port: 7000
+    - name: "tcp-rpc-port"
+      port: 7100
+    - name: "yugabyted-ui"
+      port: 15433
+  selector:    
+    app: "yb-master"  
+
+---
+# Source: yugabyte/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: "yb-tservers"
+  labels:    
+    app: "yb-tserver"    
+    heritage: "Helm"
+    release: "yugabyte"
+    chart: "yugabyte"
+    component: "yugabytedb"
+    service-type: "headless"
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  ports:
+    - name: "http-ui"
+      port: 9000
+    - name: "http-ycql-met"
+      port: 12000
+    - name: "http-yedis-met"
+      port: 11000
+    - name: "http-ysql-met"
+      port: 13000
+    - name: "tcp-rpc-port"
+      port: 9100
+    - name: "tcp-yedis-port"
+      port: 6379
+    - name: "tcp-yql-port"
+      port: 9042
+    - name: "tcp-ysql-port"
+      port: 5433
+    - name: "yugabyted-ui"
+      port: 15433
+  selector:    
+    app: "yb-tserver"  
+
+---
+# Source: yugabyte/templates/service.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: "yb-master"
+  namespace: "default"
+  labels:    
+    app: "yb-master"    
+    heritage: "Helm"
+    release: "yugabyte"
+    chart: "yugabyte"
+    component: "yugabytedb"
+spec:
+  serviceName: "yb-masters"
+  podManagementPolicy: Parallel
+  
+  replicas: 3
+  
+  volumeClaimTemplates:
+    - metadata:
+        name: datadir0
+        labels:          
+          heritage: "Helm"
+          release: "yugabyte"
+          chart: "yugabyte"
+          component: "yugabytedb"
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: 10Gi
+    - metadata:
+        name: datadir1
+        labels:          
+          heritage: "Helm"
+          release: "yugabyte"
+          chart: "yugabyte"
+          component: "yugabytedb"
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: 10Gi
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      partition: 0
+  selector:
+    matchLabels:      
+      app: "yb-master"
+  template:
+    metadata:
+      annotations:
+        checksum/gflags: 0d3902559c26e772a0a8cc1bd4ad731391d7933d4d582fe7213748655240717f
+      labels:        
+        heritage: "Helm"
+        release: "yugabyte"
+        chart: "yugabyte"
+        component: "yugabytedb"        
+        app: "yb-master"
+        yugabytedUi: "true"
+    spec:
+      securityContext:
+        fsGroup: 10001
+        runAsUser: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true # yb-masters
+      terminationGracePeriodSeconds: 300
+      affinity:
+        # Set the anti-affinity selector scope to YB masters and tservers.
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - yb-master
+              topologyKey: kubernetes.io/hostname
+            weight: 100
+      initContainers:
+        - name: data-dir-init
+          image: yugabytedb/yugabyte:2026.1.3.2-b1
+          imagePullPolicy: IfNotPresent
+          command:
+            - "/bin/bash"
+            - "-c"
+            - |
+              set -euo pipefail
+              # data-dir-init runs as the same uid the DB will run as, so id -u is the
+              # uid these dirs must be owned by.
+              EXPECTED_UID="$(id -u)"
+              # cores: runc creates the main container's missing workingDir as root before
+              # dropping to the non-root user. If the DB can already write cores do nothing
+              # Only when it is genuinely not writable do we recreate it -- via a
+              # rename (mv)Old dumps are disposable; the moved-aside dir is root-owned
+              # so only a privileged step can reclaim its space.
+              mkdir -p /mnt/disk0/cores
+              if touch /mnt/disk0/cores/.data-dir-init-wtest 2>/dev/null; then
+                rm -f /mnt/disk0/cores/.data-dir-init-wtest 2>/dev/null || true
+              else
+                echo "cores not writable by uid ${EXPECTED_UID}; recreating (old dir kept as cores_stale)"
+                mv /mnt/disk0/cores /mnt/disk0/cores_stale 2>/dev/null \
+                  && mkdir -p /mnt/disk0/cores \
+                  || echo "WARNING: could not recreate /mnt/disk0/cores; check /mnt/disk0 permissions" >&2
+              fi
+              # pg_data (tserver only; self-skips on master where the path is absent):
+              # reclaim ownership so PostgreSQL's data-dir owner check passes after a
+              # root->non-root migration.
+              PGDATA_REAL_PATH="$(readlink -f /mnt/disk0/pg_data 2>/dev/null || echo /mnt/disk0/pg_data)"
+              if [[ -e "${PGDATA_REAL_PATH}" ]]; then
+                OWNER_ID="$(stat -c '%u' "${PGDATA_REAL_PATH}")"
+                if [[ "${OWNER_ID}" != "${EXPECTED_UID}" ]]; then
+                  echo "Starting pg_data copy-replace fix as owner ${OWNER_ID} does not match expected uid ${EXPECTED_UID}"
+                  SAFE_PGDATA_REAL_PATH="${PGDATA_REAL_PATH%/}"
+                  BACKUP_DIR="${SAFE_PGDATA_REAL_PATH}_temp_fix"
+                  mv "${SAFE_PGDATA_REAL_PATH}" "${BACKUP_DIR}"
+                  cp -R "${BACKUP_DIR}" "${SAFE_PGDATA_REAL_PATH}"
+                  rm -rf "${BACKUP_DIR}"
+                  echo "pg_data ownership fix completed"
+                else
+                  echo "Skipping pg_data ownership fix; owner uid already matches expected uid ${EXPECTED_UID}"
+                fi
+              else
+                echo "Skipping pg_data ownership fix; path ${PGDATA_REAL_PATH} does not exist"
+              fi
+          volumeMounts:
+            - name: datadir0
+              mountPath: /mnt/disk0
+      containers:
+      - name: "yb-master"
+        image: "yugabytedb/yugabyte:2026.1.3.2-b1"
+        imagePullPolicy: IfNotPresent
+        lifecycle:
+          postStart:
+            exec:
+              command:
+                - "bash"
+                - "-c"
+                - >
+                  mkdir -p /mnt/disk0/yb-data/scripts;
+                  if [ -f /home/yugabyte/bin/log_cleanup.sh ]; then
+                    cp -f /home/yugabyte/bin/log_cleanup.sh /mnt/disk0/yb-data/scripts;
+                  fi
+        livenessProbe:
+          exec:
+            command:
+            - bash
+            - -v
+            - -c
+            - |
+              echo "disk check at: $(date)" \
+                | tee "/mnt/disk0/disk.check" "/mnt/disk1/disk.check" \
+                && sync "/mnt/disk0/disk.check" "/mnt/disk1/disk.check";
+              exit_code="$?";
+              echo "disk check exited with: ${exit_code}";
+              exit "${exit_code}"
+          failureThreshold: 3
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        env:
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: HOSTNAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: YBDEVOPS_CORECOPY_DIR
+          value: "/mnt/disk0/cores"
+        - name: CERT_MANAGER_ENABLED
+          value: "false"
+        - name: SERVER_FQDN
+          value: ${HOSTNAME}.yb-masters.${NAMESPACE}.svc.cluster.local
+        
+        resources:
+          limits:
+            cpu: "2"
+            memory: 2Gi
+          requests:
+            cpu: "2"
+            memory: 2Gi
+        
+        # core dumps are collected to workingDir if
+        # kernel.core_pattern is set to a relative path like
+        # core.%e.%p.%t ref:
+        # https://github.com/yugabyte/charts/issues/11
+        workingDir: "/mnt/disk0/cores"
+        command:
+          - "/sbin/tini"
+          - "--"
+        args:
+          - "/bin/bash"
+          - "-c"
+          - |
+            if [ -f /home/yugabyte/tools/k8s_preflight.py ]; then
+              /home/yugabyte/tools/k8s_preflight.py all
+            fi && \
+            echo "disk check at: $(date)" \
+              | tee "/mnt/disk0/disk.check" "/mnt/disk1/disk.check" \
+              && sync "/mnt/disk0/disk.check" "/mnt/disk1/disk.check" && \
+            if [ -f /home/yugabyte/tools/k8s_preflight.py ]; then
+              PYTHONUNBUFFERED="true" /home/yugabyte/tools/k8s_preflight.py \
+                dnscheck \
+                --addr="${HOSTNAME}.yb-masters.${NAMESPACE}.svc.cluster.local" \
+                --port="7100"
+            fi && \
+            
+            if [ -f /home/yugabyte/tools/k8s_preflight.py ]; then
+              PYTHONUNBUFFERED="true" /home/yugabyte/tools/k8s_preflight.py \
+                dnscheck \
+                --addr="${HOSTNAME}.yb-masters.${NAMESPACE}.svc.cluster.local:7100" \
+                --port="7100"
+            fi && \
+            
+            if [ -f /home/yugabyte/tools/k8s_preflight.py ]; then
+              PYTHONUNBUFFERED="true" /home/yugabyte/tools/k8s_preflight.py \
+                dnscheck \
+                --addr="0.0.0.0" \
+                --port="7000"
+            fi && \
+            
+            if [[ -f /home/yugabyte/bin/post_install.sh ]]; then
+              /home/yugabyte/bin/post_install.sh
+            fi && \
+            if [[ -f /home/yugabyte/tools/k8s_parent.py ]]; then
+              k8s_parent="/home/yugabyte/tools/k8s_parent.py"
+            else
+              k8s_parent=""
+            fi && \
+            mkdir -p /tmp/yugabyte/master/conf && \
+            envsubst < /opt/master/conf/server.conf.template > /tmp/yugabyte/master/conf/server.conf && \
+            exec ${k8s_parent} /home/yugabyte/bin/yb-master \
+              --flagfile /tmp/yugabyte/master/conf/server.conf
+        ports:
+          - containerPort: 7000
+            name: "http-ui"
+          - containerPort: 7100
+            name: "tcp-rpc-port"
+          - containerPort: 15433
+            name: "yugabyted-ui"
+        volumeMounts:
+          - name: master-gflags
+            mountPath: /opt/master/conf
+          - name: debug-hooks-volume
+            mountPath: /opt/debug_hooks_config
+          
+          - name: datadir0
+            mountPath: /mnt/disk0
+          - name: datadir1
+            mountPath: /mnt/disk1
+      - name: yb-cleanup
+        image: "yugabytedb/yugabyte:2026.1.3.2-b1"
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: USER
+          value: "yugabyte"
+        command:
+          - "/sbin/tini"
+          - "--"
+        args:
+          - "/bin/bash"
+          - "-c"
+          - >
+            while true; do
+              sleep 3600;
+              /home/yugabyte/scripts/log_cleanup.sh;
+            done
+        volumeMounts:
+          - name: datadir0
+            mountPath: /home/yugabyte/
+            subPath: yb-data
+          - name: datadir0
+            mountPath: /var/yugabyte/cores
+            subPath: cores
+        resources: 
+          limits:
+            cpu: "0.25"
+            memory: 250Mi
+          requests:
+            cpu: "0.25"
+            memory: 250Mi
+      - name: yugabyted-ui
+        image: "yugabytedb/yugabyte:2026.1.3.2-b1"
+        imagePullPolicy: "IfNotPresent"
+        env:
+        - name: HOSTNAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: YUGABYTED_UI_K8S
+          value: "true"
+        command:
+          - "/sbin/tini"
+          - "--"
+        args:
+          - "/bin/bash"
+          - "-c"
+          - |
+            while true; do
+            /home/yugabyte/bin/yugabyted-ui \
+              -database_host=${HOSTNAME}.yb-masters.${NAMESPACE}.svc.cluster.local \
+              -bind_address=0.0.0.0 \
+              -ysql_port=5433 \
+              -ycql_port=9042 \
+              -master_ui_port=7000 \
+              -tserver_ui_port=9000 \
+            || echo "ERROR: yugabyted-ui failed. This might be because your yugabyte \
+            version is older than 2.21.0. If this is the case, set yugabytedUi.enabled to false \
+            in helm to disable yugabyted-ui, or upgrade to a version 2.21.0 or newer."; \
+            echo "Attempting restart in 30s."
+            trap break TERM INT; \
+            sleep 30s & wait; \
+            trap - TERM INT;
+            done \
+
+      volumes:
+        - name: debug-hooks-volume
+          configMap:
+            name: yugabyte-master-hooks
+            defaultMode: 0755
+        - name: master-gflags
+          secret:
+            secretName: yugabyte-master-gflags
+            defaultMode: 0755
+
+---
+# Source: yugabyte/templates/service.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: "yb-tserver"
+  namespace: "default"
+  labels:    
+    app: "yb-tserver"    
+    heritage: "Helm"
+    release: "yugabyte"
+    chart: "yugabyte"
+    component: "yugabytedb"
+spec:
+  serviceName: "yb-tservers"
+  podManagementPolicy: Parallel
+  
+  replicas: 3
+  
+  volumeClaimTemplates:
+    - metadata:
+        name: datadir0
+        labels:          
+          heritage: "Helm"
+          release: "yugabyte"
+          chart: "yugabyte"
+          component: "yugabytedb"
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: 10Gi
+    - metadata:
+        name: datadir1
+        labels:          
+          heritage: "Helm"
+          release: "yugabyte"
+          chart: "yugabyte"
+          component: "yugabytedb"
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: 10Gi
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      partition: 0
+  selector:
+    matchLabels:      
+      app: "yb-tserver"
+  template:
+    metadata:
+      annotations:
+        checksum/gflags: c8d205b3b879e9c5e8a69a1aee793fc04b9f25603313e8425be10b88d1c57efd
+      labels:        
+        heritage: "Helm"
+        release: "yugabyte"
+        chart: "yugabyte"
+        component: "yugabytedb"        
+        app: "yb-tserver"
+        yugabytedUi: "true"
+    spec:
+      securityContext:
+        fsGroup: 10001
+        runAsUser: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true # yb-tservers
+      terminationGracePeriodSeconds: 300
+      affinity:
+        # Set the anti-affinity selector scope to YB masters and tservers.
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - yb-tserver
+              topologyKey: kubernetes.io/hostname
+            weight: 100
+        
+      initContainers:
+        - name: data-dir-init
+          image: yugabytedb/yugabyte:2026.1.3.2-b1
+          imagePullPolicy: IfNotPresent
+          command:
+            - "/bin/bash"
+            - "-c"
+            - |
+              set -euo pipefail
+              # data-dir-init runs as the same uid the DB will run as, so id -u is the
+              # uid these dirs must be owned by.
+              EXPECTED_UID="$(id -u)"
+              # cores: runc creates the main container's missing workingDir as root before
+              # dropping to the non-root user. If the DB can already write cores do nothing
+              # Only when it is genuinely not writable do we recreate it -- via a
+              # rename (mv)Old dumps are disposable; the moved-aside dir is root-owned
+              # so only a privileged step can reclaim its space.
+              mkdir -p /mnt/disk0/cores
+              if touch /mnt/disk0/cores/.data-dir-init-wtest 2>/dev/null; then
+                rm -f /mnt/disk0/cores/.data-dir-init-wtest 2>/dev/null || true
+              else
+                echo "cores not writable by uid ${EXPECTED_UID}; recreating (old dir kept as cores_stale)"
+                mv /mnt/disk0/cores /mnt/disk0/cores_stale 2>/dev/null \
+                  && mkdir -p /mnt/disk0/cores \
+                  || echo "WARNING: could not recreate /mnt/disk0/cores; check /mnt/disk0 permissions" >&2
+              fi
+              # pg_data (tserver only; self-skips on master where the path is absent):
+              # reclaim ownership so PostgreSQL's data-dir owner check passes after a
+              # root->non-root migration.
+              PGDATA_REAL_PATH="$(readlink -f /mnt/disk0/pg_data 2>/dev/null || echo /mnt/disk0/pg_data)"
+              if [[ -e "${PGDATA_REAL_PATH}" ]]; then
+                OWNER_ID="$(stat -c '%u' "${PGDATA_REAL_PATH}")"
+                if [[ "${OWNER_ID}" != "${EXPECTED_UID}" ]]; then
+                  echo "Starting pg_data copy-replace fix as owner ${OWNER_ID} does not match expected uid ${EXPECTED_UID}"
+                  SAFE_PGDATA_REAL_PATH="${PGDATA_REAL_PATH%/}"
+                  BACKUP_DIR="${SAFE_PGDATA_REAL_PATH}_temp_fix"
+                  mv "${SAFE_PGDATA_REAL_PATH}" "${BACKUP_DIR}"
+                  cp -R "${BACKUP_DIR}" "${SAFE_PGDATA_REAL_PATH}"
+                  rm -rf "${BACKUP_DIR}"
+                  echo "pg_data ownership fix completed"
+                else
+                  echo "Skipping pg_data ownership fix; owner uid already matches expected uid ${EXPECTED_UID}"
+                fi
+              else
+                echo "Skipping pg_data ownership fix; path ${PGDATA_REAL_PATH} does not exist"
+              fi
+          volumeMounts:
+            - name: datadir0
+              mountPath: /mnt/disk0
+      containers:
+      - name: "yb-tserver"
+        image: "yugabytedb/yugabyte:2026.1.3.2-b1"
+        imagePullPolicy: IfNotPresent
+        lifecycle:
+          postStart:
+            exec:
+              command:
+                - "bash"
+                - "-c"
+                - >
+                  mkdir -p /mnt/disk0/yb-data/scripts;
+                  if [ -f /home/yugabyte/bin/log_cleanup.sh ]; then
+                    cp -f /home/yugabyte/bin/log_cleanup.sh /mnt/disk0/yb-data/scripts;
+                  fi
+        livenessProbe:
+          exec:
+            command:
+            - bash
+            - -v
+            - -c
+            - |
+              echo "disk check at: $(date)" \
+                | tee "/mnt/disk0/disk.check" "/mnt/disk1/disk.check" \
+                && sync "/mnt/disk0/disk.check" "/mnt/disk1/disk.check";
+              exit_code="$?";
+              echo "disk check exited with: ${exit_code}";
+              exit "${exit_code}"
+          failureThreshold: 3
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        env:
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: HOSTNAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: YBDEVOPS_CORECOPY_DIR
+          value: "/mnt/disk0/cores"
+        - name: CERT_MANAGER_ENABLED
+          value: "false"
+        - name: SERVER_FQDN
+          value: ${HOSTNAME}.yb-tservers.${NAMESPACE}.svc.cluster.local
+        
+        resources:
+          limits:
+            cpu: "2"
+            memory: 4Gi
+          requests:
+            cpu: "2"
+            memory: 4Gi
+        
+        # core dumps are collected to workingDir if
+        # kernel.core_pattern is set to a relative path like
+        # core.%e.%p.%t ref:
+        # https://github.com/yugabyte/charts/issues/11
+        workingDir: "/mnt/disk0/cores"
+        command:
+          - "/sbin/tini"
+          - "--"
+        args:
+          - "/bin/bash"
+          - "-c"
+          - |
+            if [ -f /home/yugabyte/tools/k8s_preflight.py ]; then
+              if /home/yugabyte/tools/k8s_preflight.py all --help 2>/dev/null | grep -q -- '--check_shm'; then
+                /home/yugabyte/tools/k8s_preflight.py all --check_shm
+              else
+                /home/yugabyte/tools/k8s_preflight.py all
+              fi
+            fi && \
+            echo "disk check at: $(date)" \
+              | tee "/mnt/disk0/disk.check" "/mnt/disk1/disk.check" \
+              && sync "/mnt/disk0/disk.check" "/mnt/disk1/disk.check" && \
+            if [ -f /home/yugabyte/tools/k8s_preflight.py ]; then
+              PYTHONUNBUFFERED="true" /home/yugabyte/tools/k8s_preflight.py \
+                dnscheck \
+                --addr="${HOSTNAME}.yb-tservers.${NAMESPACE}.svc.cluster.local" \
+                --port="9100"
+            fi && \
+            
+            if [ -f /home/yugabyte/tools/k8s_preflight.py ]; then
+              PYTHONUNBUFFERED="true" /home/yugabyte/tools/k8s_preflight.py \
+                dnscheck \
+                --addr="${HOSTNAME}.yb-tservers.${NAMESPACE}.svc.cluster.local:9100" \
+                --port="9100"
+            fi && \
+            
+            if [ -f /home/yugabyte/tools/k8s_preflight.py ]; then
+              PYTHONUNBUFFERED="true" /home/yugabyte/tools/k8s_preflight.py \
+                dnscheck \
+                --addr="0.0.0.0" \
+                --port="9000"
+            fi && \
+            
+            if [[ -f /home/yugabyte/bin/post_install.sh ]]; then
+              /home/yugabyte/bin/post_install.sh
+            fi && \
+            if [[ -f /home/yugabyte/tools/k8s_parent.py ]]; then
+              k8s_parent="/home/yugabyte/tools/k8s_parent.py"
+            else
+              k8s_parent=""
+            fi && \
+            if [ -f /home/yugabyte/tools/k8s_preflight.py ]; then
+              PYTHONUNBUFFERED="true" /home/yugabyte/tools/k8s_preflight.py \
+                dnscheck \
+                --addr="0.0.0.0:9042" \
+                --port="9042"
+            fi && \
+            
+            if [ -f /home/yugabyte/tools/k8s_preflight.py ]; then
+              PYTHONUNBUFFERED="true" /home/yugabyte/tools/k8s_preflight.py \
+                dnscheck \
+                --addr="0.0.0.0:5433" \
+                --port="5433"
+            fi && \
+            
+              mkdir -p /tmp/yugabyte/tserver/conf && \
+              envsubst < /opt/tserver/conf/server.conf.template > /tmp/yugabyte/tserver/conf/server.conf && \
+              exec ${k8s_parent} /home/yugabyte/bin/yb-tserver \
+                --flagfile /tmp/yugabyte/tserver/conf/server.conf
+        ports:
+          - containerPort: 9000
+            name: "http-ui"
+          - containerPort: 12000
+            name: "http-ycql-met"
+          - containerPort: 11000
+            name: "http-yedis-met"
+          - containerPort: 13000
+            name: "http-ysql-met"
+          - containerPort: 9100
+            name: "tcp-rpc-port"
+          - containerPort: 6379
+            name: "tcp-yedis-port"
+          - containerPort: 9042
+            name: "tcp-yql-port"
+          - containerPort: 5433
+            name: "tcp-ysql-port"
+          - containerPort: 15433
+            name: "yugabyted-ui"
+        volumeMounts:
+          - name: tserver-tmp
+            mountPath: /tmp
+          - name: tserver-gflags
+            mountPath: /opt/tserver/conf
+          - name: yugabyte-dshm
+            mountPath: /dev/shm
+          - name: debug-hooks-volume
+            mountPath: /opt/debug_hooks_config
+          
+          - name: datadir0
+            mountPath: /mnt/disk0
+          - name: datadir1
+            mountPath: /mnt/disk1
+      - name: yb-cleanup
+        image: "yugabytedb/yugabyte:2026.1.3.2-b1"
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: USER
+          value: "yugabyte"
+        command:
+          - "/sbin/tini"
+          - "--"
+        args:
+          - "/bin/bash"
+          - "-c"
+          - >
+            while true; do
+              sleep 3600;
+              /home/yugabyte/scripts/log_cleanup.sh;
+            done
+        volumeMounts:
+          - name: datadir0
+            mountPath: /home/yugabyte/
+            subPath: yb-data
+          - name: datadir0
+            mountPath: /var/yugabyte/cores
+            subPath: cores
+        resources: 
+          limits:
+            cpu: "0.25"
+            memory: 250Mi
+          requests:
+            cpu: "0.25"
+            memory: 250Mi
+      - name: yugabyted-ui
+        image: "yugabytedb/yugabyte:2026.1.3.2-b1"
+        imagePullPolicy: "IfNotPresent"
+        env:
+        - name: HOSTNAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: YUGABYTED_UI_K8S
+          value: "true"
+        command:
+          - "/sbin/tini"
+          - "--"
+        args:
+          - "/bin/bash"
+          - "-c"
+          - |
+            while true; do
+            /home/yugabyte/bin/yugabyted-ui \
+              -database_host=${HOSTNAME}.yb-tservers.${NAMESPACE}.svc.cluster.local \
+              -bind_address=0.0.0.0 \
+              -ysql_port=5433 \
+              -ycql_port=9042 \
+              -master_ui_port=7000 \
+              -tserver_ui_port=9000 \
+            || echo "ERROR: yugabyted-ui failed. This might be because your yugabyte \
+            version is older than 2.21.0. If this is the case, set yugabytedUi.enabled to false \
+            in helm to disable yugabyted-ui, or upgrade to a version 2.21.0 or newer."; \
+            echo "Attempting restart in 30s."
+            trap break TERM INT; \
+            sleep 30s & wait; \
+            trap - TERM INT;
+            done \
+
+      volumes:
+        - name: debug-hooks-volume
+          configMap:
+            name: yugabyte-tserver-hooks
+            defaultMode: 0755
+        - name: tserver-gflags
+          secret:
+            secretName: yugabyte-tserver-gflags
+            defaultMode: 0755
+        - name: tserver-tmp
+          emptyDir: {}
+        - name: yugabyte-dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: "256Mi"
+
+---
+# Source: yugabyte/templates/secrets.yaml
+# Create secrets from other namespaces for masters.
+
+---
+# Source: yugabyte/templates/secrets.yaml
+# Create secrets from other namespaces for tservers.

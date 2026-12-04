@@ -1,0 +1,61 @@
+---
+# Source: cloudflared/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudflared
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: cloudflared
+  template:
+    metadata:
+      labels:
+        app: cloudflared
+    spec:
+      containers:
+      - args:
+        - tunnel
+        - --no-autoupdate
+        - --loglevel
+        - info
+        - run
+        - --token
+        - $(CF_MANAGED_TUNNEL_TOKEN)
+        name: cloudflared
+        image: "cloudflare/cloudflared:2026.3.0"
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CF_MANAGED_TUNNEL_TOKEN
+          value: 
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+
+---
+# Source: cloudflared/templates/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: cloudflared
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: cloudflared
+  minReplicas: 1
+  maxReplicas: 6
+  metrics:
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 50
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 50

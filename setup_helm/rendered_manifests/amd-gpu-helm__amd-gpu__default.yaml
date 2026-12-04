@@ -1,0 +1,52 @@
+---
+# Source: amd-gpu/templates/deviceplugin-daemonset.yaml
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: amd-gpu-device-plugin-daemonset
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      name: amd-gpu-dp-ds
+  updateStrategy:
+    rollingUpdate:
+      maxUnavailable: 1
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        name: amd-gpu-dp-ds
+    spec:
+      priorityClassName: system-node-critical
+      tolerations:
+        - key: CriticalAddonsOnly
+          operator: Exists
+      containers:
+        - name: amd-gpu-dp-cntr
+          image: docker.io/rocm/k8s-device-plugin:1.31.0.9
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+          volumeMounts:
+            - name: dp
+              mountPath: /var/lib/kubelet/device-plugins
+            - name: sys
+              mountPath: /sys
+            - name: health
+              mountPath: /var/lib/amd-metrics-exporter/
+          resources:
+            {}
+      volumes:
+        - name: dp
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+        - name: sys
+          hostPath:
+            path: /sys
+        - name: health
+          hostPath:
+            path: /var/lib/amd-metrics-exporter/
+            type : DirectoryOrCreate

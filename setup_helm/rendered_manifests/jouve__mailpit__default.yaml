@@ -1,0 +1,146 @@
+---
+# Source: mailpit/templates/http-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mailpit-http
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: mailpit
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: mailpit
+    app.kubernetes.io/version: v1.34.0
+    helm.sh/chart: mailpit-0.39.2
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+  selector:
+    app.kubernetes.io/instance: mailpit
+    app.kubernetes.io/name: mailpit
+
+---
+# Source: mailpit/templates/smtp-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mailpit-smtp
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: mailpit
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: mailpit
+    app.kubernetes.io/version: v1.34.0
+    helm.sh/chart: mailpit-0.39.2
+spec:
+  type: ClusterIP
+  ports:
+    - name: tcp-smtp
+      port: 25
+      targetPort: smtp
+  selector:
+    app.kubernetes.io/instance: mailpit
+    app.kubernetes.io/name: mailpit
+
+---
+# Source: mailpit/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mailpit
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: mailpit
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: mailpit
+    app.kubernetes.io/version: v1.34.0
+    helm.sh/chart: mailpit-0.39.2
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: mailpit
+      app.kubernetes.io/name: mailpit
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: mailpit
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: mailpit
+        app.kubernetes.io/version: v1.34.0
+        helm.sh/chart: mailpit
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: true
+      
+      securityContext:
+        fsGroup: 1001
+      containers:
+        - name: mailpit
+          image: docker.io/axllent/mailpit:v1.34.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+            seccompProfile:
+              type: RuntimeDefault
+          args:
+          - --database
+          - /var/lib/mailpit/mailpit.db
+          - --webroot
+          - /
+          resources:
+            limits:
+              cpu: 150m
+              ephemeral-storage: 2Gi
+              memory: 192Mi
+            requests:
+              cpu: 100m
+              ephemeral-storage: 50Mi
+              memory: 128Mi
+          ports:
+            - name: http
+              containerPort: 8025
+            - name: smtp
+              containerPort: 1025
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: 8025
+              scheme: "HTTP"
+            failureThreshold: 5
+            initialDelaySeconds: 2
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8025
+              scheme: "HTTP"
+            failureThreshold: 5
+            initialDelaySeconds: 2
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          volumeMounts:
+          - name: tmp
+            mountPath: /tmp
+          - name: data
+            mountPath: /var/lib/mailpit
+      volumes:
+        - name: data
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}

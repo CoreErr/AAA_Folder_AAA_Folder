@@ -1,0 +1,160 @@
+---
+# Source: node-red/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: node-red
+  namespace: "default"
+  labels:
+    helm.sh/chart: node-red-0.40.2
+    app.kubernetes.io/name: node-red
+    app.kubernetes.io/instance: node-red
+    app.kubernetes.io/version: "4.1.2"
+    app.kubernetes.io/managed-by: Helm
+
+---
+# Source: node-red/templates/role.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: node-red
+  namespace: "default"
+  labels:
+    helm.sh/chart: node-red-0.40.2
+    app.kubernetes.io/name: node-red
+    app.kubernetes.io/instance: node-red
+    app.kubernetes.io/version: "4.1.2"
+    app.kubernetes.io/managed-by: Helm
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+      - configmaps
+      - services
+    verbs:
+      - get
+      - list
+      - watch
+
+---
+# Source: node-red/templates/rolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: node-red
+  namespace: "default"
+  labels:
+    helm.sh/chart: node-red-0.40.2
+    app.kubernetes.io/name: node-red
+    app.kubernetes.io/instance: node-red
+    app.kubernetes.io/version: "4.1.2"
+    app.kubernetes.io/managed-by: Helm
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: node-red
+subjects:
+  - kind: ServiceAccount
+    name: node-red
+    namespace: "default"
+
+---
+# Source: node-red/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-red
+  namespace: "default"
+  labels:
+    helm.sh/chart: node-red-0.40.2
+    app.kubernetes.io/name: node-red
+    app.kubernetes.io/instance: node-red
+    app.kubernetes.io/version: "4.1.2"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 1880
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: node-red
+    app.kubernetes.io/instance: node-red
+
+---
+# Source: node-red/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-red
+  namespace: "default"
+  labels:
+    helm.sh/chart: node-red-0.40.2
+    app.kubernetes.io/name: node-red
+    app.kubernetes.io/instance: node-red
+    app.kubernetes.io/version: "4.1.2"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: node-red
+      app.kubernetes.io/instance: node-red
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: node-red
+        app.kubernetes.io/instance: node-red
+    spec:
+      serviceAccountName: node-red
+      securityContext:
+        fsGroup: 1000
+        runAsUser: 1000
+      containers:
+        - name: node-red
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: "docker.io/nodered/node-red:4.1.2"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 1880
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            limits:
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+      volumes:
+        - name: data
+          emptyDir: { }
+          
+      terminationGracePeriodSeconds: 30

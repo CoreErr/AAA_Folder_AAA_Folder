@@ -1,0 +1,223 @@
+---
+# Source: atlantis/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: atlantis
+  namespace: default
+  labels:
+    app: atlantis
+    chart: atlantis-7.9.0
+    helm.sh/chart: atlantis-7.9.0
+    release: atlantis
+    heritage: Helm
+
+---
+# Source: atlantis/templates/tests/test-atlantis-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: atlantis-tests
+  namespace: default
+data:
+  tests.bats: |-
+    setup() {
+      apk add curl -q
+    }
+    @test "Atlantis UI is available" {
+      ATLANTIS_URL=http://atlantis.default.svc.cluster.local:80
+      echo "Trying Atlantis at: $ATLANTIS_URL"
+      curl -v $ATLANTIS_URL
+    }
+
+---
+# Source: atlantis/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: atlantis-data
+  namespace: default
+  labels:
+    app: atlantis
+    chart: atlantis-7.9.0
+    helm.sh/chart: atlantis-7.9.0
+    release: atlantis
+    heritage: Helm
+spec:
+  accessModes: 
+  - ReadWriteOnce
+  resources:
+    requests:
+      # The biggest thing Atlantis stores is the Git repo when it checks it out.
+      # It deletes the repo after the pull request is merged.
+      storage: 5Gi
+
+---
+# Source: atlantis/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: atlantis
+  namespace: default
+  labels:
+    app: atlantis
+    chart: atlantis-7.9.0
+    helm.sh/chart: atlantis-7.9.0
+    release: atlantis
+    heritage: Helm
+spec:
+  type: NodePort
+  ports:
+    - port: 80
+      targetPort: 4141
+      protocol: TCP
+      name: atlantis
+  selector:
+    app: atlantis
+    release: atlantis
+
+---
+# Source: atlantis/templates/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: atlantis
+  namespace: default
+  labels:
+    app: atlantis
+    chart: atlantis-7.9.0
+    helm.sh/chart: atlantis-7.9.0
+    release: atlantis
+    heritage: Helm
+spec:
+  serviceName: atlantis
+  replicas: 1
+  selector:
+    matchLabels:
+      app: atlantis
+      release: atlantis
+  template:
+    metadata:
+      labels:
+        app: atlantis
+        release: atlantis
+      annotations:
+        checksum/config: 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a
+        checksum/repo-config: 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a
+    spec:
+      hostNetwork: false
+      serviceAccountName: atlantis
+      shareProcessNamespace: false
+      automountServiceAccountToken: true
+      securityContext: 
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        runAsUser: 100
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+      - name : atlantis-data
+        persistentVolumeClaim:
+          claimName: atlantis-data
+      containers:
+        - name: atlantis
+          image: "ghcr.io/runatlantis/atlantis:v0.50.0"
+          imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          args:
+            - server
+          ports:
+          - name: atlantis
+            containerPort: 4141
+          env:
+          - name: PATH
+            value: /plugins:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          - name: ATLANTIS_DEFAULT_TF_DISTRIBUTION
+            value: terraform
+          - name: ATLANTIS_DATA_DIR
+            value: /atlantis-data
+          - name: ATLANTIS_REPO_ALLOWLIST
+            value: "<replace-me>"
+          - name: ATLANTIS_PORT
+            value: "4141"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 4141
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 60
+            timeoutSeconds: 5
+            successThreshold: 1
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 4141
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 60
+            timeoutSeconds: 5
+            successThreshold: 1
+            failureThreshold: 5
+          volumeMounts:
+          - name: atlantis-data
+            mountPath: /atlantis-data
+          resources:
+            {}
+
+---
+# Source: atlantis/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: atlantis
+  namespace: default
+  labels:
+    app: atlantis
+    chart: atlantis-7.9.0
+    helm.sh/chart: atlantis-7.9.0
+    release: atlantis
+    heritage: Helm
+spec:
+  rules:
+    -
+      http:
+        paths:
+          - path: /*
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: atlantis
+                port:
+                  number: 80
+---
+# Source: atlantis/templates/tests/test-atlantis-pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "atlantis-ui-test"
+  namespace: default
+  annotations:
+    helm.sh/hook: test
+spec:
+  containers:
+    - name: atlantis-ui-test
+      image: bats/bats:1.9.0
+      command: ["/usr/local/bin/bats", "/tests/"]
+      volumeMounts:
+      - mountPath: /tests
+        name: tests
+        readOnly: true
+  volumes:
+  - name: tests
+    configMap:
+      name: atlantis-tests
+  restartPolicy: Never
+

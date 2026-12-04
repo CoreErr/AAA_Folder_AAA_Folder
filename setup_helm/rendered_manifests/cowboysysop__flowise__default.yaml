@@ -1,0 +1,220 @@
+---
+# Source: flowise/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: flowise
+  namespace: "default"
+  labels:
+    helm.sh/chart: flowise-6.0.0
+    app.kubernetes.io/name: flowise
+    app.kubernetes.io/instance: flowise
+    app.kubernetes.io/version: "3.0.3"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: flowise
+---
+# Source: flowise/templates/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: flowise
+  namespace: "default"
+  labels:
+    helm.sh/chart: flowise-6.0.0
+    app.kubernetes.io/name: flowise
+    app.kubernetes.io/instance: flowise
+    app.kubernetes.io/version: "3.0.3"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: flowise
+type: Opaque
+data:
+  encryption-key: ""
+
+---
+# Source: flowise/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: flowise
+  namespace: "default"
+  labels:
+    helm.sh/chart: flowise-6.0.0
+    app.kubernetes.io/name: flowise
+    app.kubernetes.io/instance: flowise
+    app.kubernetes.io/version: "3.0.3"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: flowise
+spec:
+  type: ClusterIP
+  sessionAffinity: None
+  ports:
+    - port: 3000
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: flowise
+    app.kubernetes.io/instance: flowise
+    app.kubernetes.io/component: flowise
+
+---
+# Source: flowise/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flowise
+  namespace: "default"
+  labels:
+    helm.sh/chart: flowise-6.0.0
+    app.kubernetes.io/name: flowise
+    app.kubernetes.io/instance: flowise
+    app.kubernetes.io/version: "3.0.3"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: flowise
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: flowise
+      app.kubernetes.io/instance: flowise
+      app.kubernetes.io/component: flowise
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: flowise
+        app.kubernetes.io/instance: flowise
+        app.kubernetes.io/component: flowise
+      annotations:
+        checksum/secret: 304c2ecabc00fd3f471da50d1bf77ce03f89c2d34a483ea7e14ba2aa387f53c7
+    spec:
+      enableServiceLinks: false
+      
+      serviceAccountName: flowise
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+      containers:
+        - name: flowise
+          securityContext:
+            allowPrivilegeEscalation: true
+            capabilities:
+              drop: []
+            readOnlyRootFilesystem: false
+            runAsGroup: 0
+            runAsNonRoot: false
+            runAsUser: 0
+          image: docker.io/flowiseai/flowise:3.0.3
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MODE
+              value: "main"
+            - name: PORT
+              value: "3000"
+            - name: FLOWISE_SECRETKEY_OVERWRITE
+              valueFrom:
+                secretKeyRef:
+                  name: flowise
+                  key: encryption-key
+            - name: APIKEY_PATH
+              value: /data
+            - name: BLOB_STORAGE_PATH
+              value: /data/storage
+            - name: SECRETKEY_PATH
+              value: /data
+            - name: DATABASE_PATH
+              value: /data
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /api/v1/ping
+              port: http
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+            successThreshold: 1
+          readinessProbe:
+            httpGet:
+              path: /api/v1/ping
+              port: http
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+            successThreshold: 1
+          resources:
+            {}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+# Source: flowise/templates/tests/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flowise-tests
+  namespace: "default"
+  labels:
+    helm.sh/chart: flowise-6.0.0
+    app.kubernetes.io/name: flowise
+    app.kubernetes.io/instance: flowise
+    app.kubernetes.io/version: "3.0.3"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: tests
+  annotations:
+    helm.sh/hook: test
+data:
+  test_all.py: |
+    import requests
+
+
+    def test_service_connection():
+        url = "http://flowise:3000/"
+
+        response = requests.get(url)
+
+        assert response.status_code == 200
+
+---
+# Source: flowise/templates/tests/pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: flowise-tests
+  namespace: "default"
+  labels:
+    helm.sh/chart: flowise-6.0.0
+    app.kubernetes.io/name: flowise
+    app.kubernetes.io/instance: flowise
+    app.kubernetes.io/version: "3.0.3"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: tests
+  annotations:
+    helm.sh/hook: test
+spec:
+  
+  containers:
+    - name: tests
+      image: ghcr.io/cowboysysop/pytest:1.2.0
+      imagePullPolicy: IfNotPresent
+      volumeMounts:
+        - name: tests
+          mountPath: /tests
+          readOnly: true
+      workingDir: /tests
+  restartPolicy: Never
+  volumes:
+    - name: tests
+      configMap:
+        name: flowise-tests
+

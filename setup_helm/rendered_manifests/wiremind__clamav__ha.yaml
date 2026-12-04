@@ -1,0 +1,247 @@
+---
+# Source: clamav/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: clamav
+  labels:
+    app.kubernetes.io/name: clamav
+    helm.sh/chart: clamav-3.7.3
+    app.kubernetes.io/instance: clamav
+    app.kubernetes.io/version: "1.4.3"
+    app.kubernetes.io/managed-by: Helm
+automountServiceAccountToken: false
+
+---
+# Source: clamav/templates/clamd-configmap.yaml
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: clamav-clamd
+  labels:
+    app: clamav
+    chart: clamav-3.7.3
+    release: clamav
+    heritage: Helm
+data:
+  clamd.conf: |
+    AlertBrokenExecutables yes
+    Bytecode yes
+    DatabaseDirectory /data
+    DetectPUA yes
+    DisableCertCheck yes
+    ExcludePUA NetTool
+    ExcludePUA PWTool
+    Foreground yes
+    HeuristicAlerts yes
+    LocalSocket /tmp/clamd.sock
+    LogTime yes
+    MaxEmbeddedPE 10M
+    MaxFileSize 30M
+    MaxFiles 15000
+    MaxHTMLNoTags 2M
+    MaxHTMLNormalize 10M
+    MaxIconsPE 200
+    MaxPartitions 128
+    MaxRecursion 10
+    MaxScanSize 150M
+    MaxScriptNormalize 5M
+    MaxZipTypeRcg 1M
+    PCREMatchLimit 10000
+    PCRERecMatchLimit 10000
+    PhishingScanURLs yes
+    PhishingSignatures yes
+    PidFile /tmp/clamd.pid
+    ScanArchive yes
+    ScanELF yes
+    ScanHTML yes
+    ScanMail yes
+    ScanOLE2 yes
+    ScanPDF yes
+    ScanPE yes
+    ScanSWF yes
+    TCPSocket 3310
+    TemporaryDirectory /tmp
+    
+
+---
+# Source: clamav/templates/freshclam-configmap.yaml
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: clamav-freshclam
+  labels:
+    app: clamav
+    chart: clamav-3.7.3
+    release: clamav
+    heritage: Helm
+data:
+  freshclam.conf: |
+    Bytecode yes
+    DatabaseDirectory /data
+    DatabaseMirror database.clamav.net
+    DatabaseOwner 2000
+    LogTime yes
+    NotifyClamd /etc/clamav/clamd.conf
+    PidFile /tmp/freshclam.pid
+    ScriptedUpdates yes
+    
+
+---
+# Source: clamav/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: clamav
+  labels:
+    app.kubernetes.io/name: clamav
+    helm.sh/chart: clamav-3.7.3
+    app.kubernetes.io/instance: clamav
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 3310
+      targetPort: tcp-clamav
+      protocol: TCP
+      name: tcp-clamav
+  selector:
+    app.kubernetes.io/name: clamav
+    app.kubernetes.io/instance: clamav
+
+---
+# Source: clamav/templates/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: clamav
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: StatefulSet
+    name: clamav
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 80
+
+---
+# Source: clamav/templates/workload.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: clamav
+  labels:
+    app.kubernetes.io/name: clamav
+    helm.sh/chart: clamav-3.7.3
+    app.kubernetes.io/instance: clamav
+    app.kubernetes.io/version: "1.4.3"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  serviceName: clamav
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: clamav
+      app.kubernetes.io/instance: clamav
+  template:
+    metadata:
+      annotations:
+      labels:
+        app.kubernetes.io/name: clamav
+        app.kubernetes.io/instance: clamav
+    spec:
+      serviceAccountName: clamav
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 101
+        runAsGroup: 101
+        runAsNonRoot: true
+        runAsUser: 100
+      containers:
+        - name: clamav
+          image: clamav/clamav:1.4.3_base
+          command:
+            - /init-unprivileged
+          imagePullPolicy: IfNotPresent
+          envFrom:
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            privileged: false
+            runAsNonRoot: true
+          volumeMounts:
+            - name: clamav-data
+              mountPath: /data
+            - name: freshclam-config-volume
+              mountPath: /etc/clamav/freshclam.conf
+              subPath: freshclam.conf
+            - name: clamd-config-volume
+              mountPath: /etc/clamav/clamd.conf
+              subPath: clamd.conf
+          ports:
+            - name: tcp-clamav
+              containerPort: 3310
+              protocol: TCP
+          startupProbe:
+            initialDelaySeconds: 60
+            failureThreshold: 3
+            periodSeconds: 30
+            tcpSocket:
+              port: tcp-clamav
+            timeoutSeconds: 1
+          livenessProbe:
+            initialDelaySeconds: 300
+            failureThreshold: 3
+            periodSeconds: 10
+            tcpSocket:
+              port: tcp-clamav
+            timeoutSeconds: 1
+          readinessProbe:
+            initialDelaySeconds: 90
+            failureThreshold: 3
+            periodSeconds: 10
+            tcpSocket:
+              port: tcp-clamav
+            timeoutSeconds: 1
+          resources:
+            {}
+      volumes:
+        - name: clamav-data
+          emptyDir: {}
+        - name: freshclam-config-volume
+          configMap:
+            name: clamav-freshclam
+        - name: clamd-config-volume
+          configMap:
+            name: clamav-clamd
+
+---
+# Source: clamav/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: clamav
+  labels:
+    app.kubernetes.io/name: clamav
+    helm.sh/chart: clamav-3.7.3
+    app.kubernetes.io/instance: clamav
+    app.kubernetes.io/managed-by: Helm
+spec:
+  rules:
+    - host: "chart-example.local"
+      http:
+        paths:
+        - backend:
+            service:
+              name: clamav
+              port:
+                name: tcp-clamav
+          path: /
+          pathType: Prefix

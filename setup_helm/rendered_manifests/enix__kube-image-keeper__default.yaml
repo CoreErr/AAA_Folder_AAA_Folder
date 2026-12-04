@@ -1,0 +1,1067 @@
+---
+# Source: kube-image-keeper/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kube-image-keeper-webhook
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: webhook
+
+---
+# Source: kube-image-keeper/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kube-image-keeper-reconciler
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: reconciler
+
+---
+# Source: kube-image-keeper/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kube-image-keeper-secret-syncer
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: secret-syncer
+
+---
+# Source: kube-image-keeper/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-image-keeper-config
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+data:
+  config.yaml: |
+    registries:
+      default:
+        check:
+          interval: 3m
+        copy:
+          interval: 5m
+      docker.io:
+        check:
+          interval: 5m
+        copy:
+          interval: 15m
+      ecr-public.aws.com:
+        requestInterval: 1s
+      public.ecr.aws:
+        requestInterval: 1s
+
+---
+# Source: kube-image-keeper/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kube-image-keeper-reconciler
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: reconciler
+rules:
+  - apiGroups:
+    - ""
+    resources:
+    - namespaces
+    - pods
+    verbs:
+    - get
+    - list
+    - watch
+  - apiGroups:
+    - ""
+    - events.k8s.io
+    resources:
+    - events
+    verbs:
+    - create
+    - patch
+  - apiGroups:
+    - kuik.enix.io
+    resources:
+    - imagealternatives
+    - imagemonitors
+    verbs:
+    - get
+    - list
+    - watch
+  - apiGroups:
+    - kuik.enix.io
+    resources:
+    - imagealternatives/status
+    - imagemirrors/status
+    - imagemonitors/status
+    verbs:
+    - patch
+    - update
+  - apiGroups:
+    - kuik.enix.io
+    resources:
+    - imagemirrors
+    verbs:
+    - get
+    - list
+    - patch
+    - update
+    - watch
+  - apiGroups:
+    - kuik.enix.io
+    resources:
+    - imagemirrors/finalizers
+    verbs:
+    - update
+
+---
+# Source: kube-image-keeper/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kube-image-keeper-secret-reader
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+rules:
+  - apiGroups:
+    - ""
+    resources:
+    - secrets
+    verbs:
+    - get
+    - list
+    - watch
+
+---
+# Source: kube-image-keeper/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kube-image-keeper-secret-syncer
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: secret-syncer
+rules:
+  - apiGroups:
+    - ""
+    resources:
+    - namespaces
+    - pods
+    verbs:
+    - get
+    - list
+    - watch
+  - apiGroups:
+    - ""
+    resources:
+    - secrets
+    verbs:
+    - create
+    - patch
+  - apiGroups:
+    - events.k8s.io
+    resources:
+    - events
+    verbs:
+    - create
+    - patch
+  - apiGroups:
+    - kuik.enix.io
+    resources:
+    - imagealternatives
+    - imagemirrors
+    - imagemonitors
+    verbs:
+    - get
+    - list
+    - watch
+
+---
+# Source: kube-image-keeper/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kube-image-keeper-webhook
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: webhook
+rules:
+  - apiGroups:
+    - ""
+    resources:
+    - namespaces
+    verbs:
+    - get
+    - list
+    - watch
+  - apiGroups:
+    - kuik.enix.io
+    resources:
+    - imagealternatives
+    - imagemirrors
+    - imagemonitors
+    verbs:
+    - get
+    - list
+    - watch
+
+---
+# Source: kube-image-keeper/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kube-image-keeper-reconciler
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: reconciler
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kube-image-keeper-reconciler
+subjects:
+  - kind: ServiceAccount
+    name: kube-image-keeper-reconciler
+    namespace: default
+
+---
+# Source: kube-image-keeper/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kube-image-keeper-secret-syncer
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: secret-syncer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kube-image-keeper-secret-syncer
+subjects:
+  - kind: ServiceAccount
+    name: kube-image-keeper-secret-syncer
+    namespace: default
+
+---
+# Source: kube-image-keeper/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kube-image-keeper-webhook
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: webhook
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kube-image-keeper-webhook
+subjects:
+  - kind: ServiceAccount
+    name: kube-image-keeper-webhook
+    namespace: default
+
+---
+# Source: kube-image-keeper/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kube-image-keeper-secret-reader
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kube-image-keeper-secret-reader
+subjects:
+  - kind: ServiceAccount
+    name: kube-image-keeper-webhook
+    namespace: default
+  - kind: ServiceAccount
+    name: kube-image-keeper-reconciler
+    namespace: default
+
+---
+# Source: kube-image-keeper/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kube-image-keeper-reconciler
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: reconciler
+rules:
+  - apiGroups:
+    - ""
+    resources:
+    - configmaps
+    verbs:
+    - create
+    - get
+  - apiGroups:
+    - ""
+    resources:
+    - secrets
+    verbs:
+    - get
+    - list
+    - watch
+  - apiGroups:
+    - coordination.k8s.io
+    resources:
+    - leases
+    verbs:
+    - create
+    - get
+    - update
+
+---
+# Source: kube-image-keeper/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kube-image-keeper-secret-syncer
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: secret-syncer
+rules:
+  - apiGroups:
+    - ""
+    resources:
+    - events
+    verbs:
+    - create
+    - patch
+  - apiGroups:
+    - ""
+    resources:
+    - secrets
+    verbs:
+    - get
+    - list
+    - watch
+  - apiGroups:
+    - coordination.k8s.io
+    resources:
+    - leases
+    verbs:
+    - create
+    - get
+    - update
+
+---
+# Source: kube-image-keeper/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kube-image-keeper-webhook
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: webhook
+rules:
+  - apiGroups:
+    - ""
+    resources:
+    - configmaps
+    verbs:
+    - get
+  - apiGroups:
+    - ""
+    resources:
+    - secrets
+    verbs:
+    - get
+    - list
+    - watch
+
+---
+# Source: kube-image-keeper/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kube-image-keeper-reconciler
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: reconciler
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kube-image-keeper-reconciler
+subjects:
+  - kind: ServiceAccount
+    name: kube-image-keeper-reconciler
+    namespace: default
+
+---
+# Source: kube-image-keeper/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kube-image-keeper-secret-syncer
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: secret-syncer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kube-image-keeper-secret-syncer
+subjects:
+  - kind: ServiceAccount
+    name: kube-image-keeper-secret-syncer
+    namespace: default
+
+---
+# Source: kube-image-keeper/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kube-image-keeper-webhook
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: webhook
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kube-image-keeper-webhook
+subjects:
+  - kind: ServiceAccount
+    name: kube-image-keeper-webhook
+    namespace: default
+
+
+---
+# Source: kube-image-keeper/templates/metrics-services.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kube-image-keeper-webhook-metrics
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: webhook
+spec:
+  ports:
+    - name: metrics
+      port: 8080
+      protocol: TCP
+      targetPort: metrics
+  selector:
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/component: webhook
+
+---
+# Source: kube-image-keeper/templates/metrics-services.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kube-image-keeper-reconciler-metrics
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: reconciler
+spec:
+  ports:
+    - name: metrics
+      port: 8080
+      protocol: TCP
+      targetPort: metrics
+  selector:
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/component: reconciler
+
+---
+# Source: kube-image-keeper/templates/metrics-services.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kube-image-keeper-secret-syncer-metrics
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: secret-syncer
+spec:
+  ports:
+    - name: metrics
+      port: 8080
+      protocol: TCP
+      targetPort: metrics
+  selector:
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/component: secret-syncer
+
+---
+# Source: kube-image-keeper/templates/webhook.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kube-image-keeper-webhook
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: webhook
+spec:
+  ports:
+    - name: webhook-server
+      port: 443
+      targetPort: webhook-server
+  selector:
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/component: webhook
+
+---
+# Source: kube-image-keeper/templates/deployments.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kube-image-keeper-webhook
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: webhook
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kube-image-keeper
+      app.kubernetes.io/instance: kube-image-keeper
+      app.kubernetes.io/component: webhook
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kube-image-keeper
+        app.kubernetes.io/instance: kube-image-keeper
+        app.kubernetes.io/component: webhook
+    spec:
+      serviceAccountName: kube-image-keeper-webhook
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: webhook
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+          image: "quay.io/enix/kube-image-keeper:3.0.0"
+          imagePullPolicy: IfNotPresent
+          command:
+            - manager
+            - webhook
+            - -health-probe-bind-address=:8081
+            - -metrics-bind-address=:8080
+            - -metrics-secure=false
+            - -webhook-cert-path=/tmp/k8s-webhook-server/serving-certs
+            - -webhook-port=9443
+            - -shutdown-delay=10s
+            - -zap-log-level=INFO
+            - -config=/etc/kuik/config.yaml
+            - -cluster-resource-namespace=default
+          ports:
+            - containerPort: 8081
+              name: health
+              protocol: TCP
+            - containerPort: 8080
+              name: metrics
+              protocol: TCP
+            - containerPort: 9443
+              name: webhook-server
+              protocol: TCP
+          volumeMounts:
+            - mountPath: /etc/kuik
+              name: config
+              readOnly: true
+            - mountPath: /tmp/k8s-webhook-server/serving-certs
+              name: webhook-cert
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8081
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+            requests:
+              cpu: 50m
+              memory: 50Mi
+      volumes:
+        - name: config
+          configMap:
+            name: kube-image-keeper-config
+        - name: webhook-cert
+          secret:
+            defaultMode: 420
+            secretName: kube-image-keeper-webhook-server-cert
+
+---
+# Source: kube-image-keeper/templates/deployments.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kube-image-keeper-reconciler
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: reconciler
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kube-image-keeper
+      app.kubernetes.io/instance: kube-image-keeper
+      app.kubernetes.io/component: reconciler
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kube-image-keeper
+        app.kubernetes.io/instance: kube-image-keeper
+        app.kubernetes.io/component: reconciler
+    spec:
+      serviceAccountName: kube-image-keeper-reconciler
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: reconciler
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+          image: "quay.io/enix/kube-image-keeper:3.0.0"
+          imagePullPolicy: IfNotPresent
+          command:
+            - manager
+            - reconciler
+            - -leader-elect
+            - -health-probe-bind-address=:8081
+            - -metrics-bind-address=:8080
+            - -metrics-secure=false
+            - -zap-log-level=INFO
+            - -config=/etc/kuik/config.yaml
+            - -cluster-resource-namespace=default
+          ports:
+            - containerPort: 8081
+              name: health
+              protocol: TCP
+            - containerPort: 8080
+              name: metrics
+              protocol: TCP
+          volumeMounts:
+            - mountPath: /etc/kuik
+              name: config
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8081
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+            requests:
+              cpu: 50m
+              memory: 50Mi
+      volumes:
+        - name: config
+          configMap:
+            name: kube-image-keeper-config
+
+---
+# Source: kube-image-keeper/templates/deployments.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kube-image-keeper-secret-syncer
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: secret-syncer
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kube-image-keeper
+      app.kubernetes.io/instance: kube-image-keeper
+      app.kubernetes.io/component: secret-syncer
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kube-image-keeper
+        app.kubernetes.io/instance: kube-image-keeper
+        app.kubernetes.io/component: secret-syncer
+    spec:
+      serviceAccountName: kube-image-keeper-secret-syncer
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: secret-syncer
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+          image: "quay.io/enix/kube-image-keeper:3.0.0"
+          imagePullPolicy: IfNotPresent
+          command:
+            - manager
+            - secret-syncer
+            - -leader-elect
+            - -health-probe-bind-address=:8081
+            - -metrics-bind-address=:8080
+            - -metrics-secure=false
+            - -zap-log-level=INFO
+            - -config=/etc/kuik/config.yaml
+            - -cluster-resource-namespace=default
+          ports:
+            - containerPort: 8081
+              name: health
+              protocol: TCP
+            - containerPort: 8080
+              name: metrics
+              protocol: TCP
+          volumeMounts:
+            - mountPath: /etc/kuik
+              name: config
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8081
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+            requests:
+              cpu: 50m
+              memory: 50Mi
+      volumes:
+        - name: config
+          configMap:
+            name: kube-image-keeper-config
+
+---
+# Source: kube-image-keeper/templates/webhook.yaml
+# The admission settings (failurePolicy, operations, reinvocationPolicy, sideEffects) mirror
+# the marker in internal/webhook/core/v1/pod_webhook.go and docs/v3/architecture.md.
+# The object is renamed with its webhook entry: under a server-side apply, the CA cert-manager
+# injected keeps the old entry alive, half empty, and the API server refuses the upgrade.
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingWebhookConfiguration
+metadata:
+  name: kube-image-keeper-webhook
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    cert-manager.io/inject-ca-from: default/kube-image-keeper-serving-cert
+webhooks:
+  - name: pods.kuik.enix.io
+    admissionReviewVersions:
+      - v1
+    clientConfig:
+      service:
+        name: kube-image-keeper-webhook
+        namespace: default
+        path: /mutate--v1-pod
+    failurePolicy: Ignore
+    reinvocationPolicy: IfNeeded
+    sideEffects: None
+    rules:
+      - apiGroups:
+          - ""
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+        resources:
+          - pods
+
+---
+# Source: kube-image-keeper/templates/webhook.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: kube-image-keeper-serving-cert
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  dnsNames:
+    - kube-image-keeper-webhook.default.svc
+    - kube-image-keeper-webhook.default.svc.cluster.local
+  secretName: kube-image-keeper-webhook-server-cert
+  issuerRef:
+    kind: Issuer
+    name: kube-image-keeper-selfsigned-issuer
+
+---
+# Source: kube-image-keeper/templates/webhook.yaml
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: kube-image-keeper-selfsigned-issuer
+  namespace: default
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  selfSigned: {}
+
+---
+# Source: kube-image-keeper/templates/secret-syncer-policy.yaml
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: kube-image-keeper-secret-syncer
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: secret-syncer
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["secrets"]
+  # failurePolicy Fail refuses the writes the policy cannot evaluate: run it only on the
+  # syncer's writes and the reserved names, never on the other Secrets of the cluster.
+  # matchConditions cannot read the variables below.
+  matchConditions:
+    - name: syncer-or-reserved-name
+      expression: >-
+        request.userInfo.username == "system:serviceaccount:default:kube-image-keeper-secret-syncer" ||
+        (has(object.metadata.name) &&
+        (object.metadata.name.startsWith('kuik-inject-') ||
+        object.metadata.name.startsWith('kuik-provider-')))
+  variables:
+    - name: installNamespace
+      expression: "\"default\""
+    - name: isSyncer
+      expression: "request.userInfo.username == \"system:serviceaccount:default:kube-image-keeper-secret-syncer\""
+    - name: isGarbageCollector
+      expression: >-
+        request.userInfo.username in [
+        'system:serviceaccount:kube-system:generic-garbage-collector',
+        'system:kube-controller-manager']
+    - name: name
+      expression: "has(object.metadata.name) ? object.metadata.name : ''"
+    - name: isInjectName
+      expression: "variables.name.startsWith('kuik-inject-')"
+    - name: isProviderName
+      expression: "variables.name.startsWith('kuik-provider-')"
+    # An update that changes neither the type, the data, the labels nor the immutability: what
+    # the garbage collector does when it drops an ownerReference (deletion with
+    # --cascade=orphan). A Secret made immutable could never be updated by the syncer again.
+    - name: keepsContent
+      expression: >-
+        request.operation == 'UPDATE' &&
+        has(object.type) == has(oldObject.type) &&
+        (!has(object.type) || object.type == oldObject.type) &&
+        has(object.data) == has(oldObject.data) &&
+        (!has(object.data) || object.data == oldObject.data) &&
+        has(object.metadata.labels) == has(oldObject.metadata.labels) &&
+        (!has(object.metadata.labels) || object.metadata.labels == oldObject.metadata.labels) &&
+        has(object.immutable) == has(oldObject.immutable) &&
+        (!has(object.immutable) || object.immutable == oldObject.immutable)
+    # Nor the ownerReferences: an update such as a `kubectl replace` that rewrites every Secret
+    # to rotate the encryption at rest, or a storage version migration.
+    - name: keepsOwners
+      expression: >-
+        has(object.metadata.ownerReferences) == has(oldObject.metadata.ownerReferences) &&
+        (!has(object.metadata.ownerReferences) ||
+        object.metadata.ownerReferences == oldObject.metadata.ownerReferences)
+  validations:
+    - expression: "!variables.isSyncer || (has(object.type) && object.type == 'kubernetes.io/dockerconfigjson')"
+      reason: Forbidden
+      message: the secret syncer may only write Secrets of type kubernetes.io/dockerconfigjson
+    - expression: >-
+        !variables.isSyncer ||
+        (has(object.metadata.labels) &&
+        'app.kubernetes.io/managed-by' in object.metadata.labels &&
+        object.metadata.labels['app.kubernetes.io/managed-by'] == 'kuik-secret-syncer')
+      reason: Forbidden
+      message: the secret syncer may only write Secrets labelled app.kubernetes.io/managed-by=kuik-secret-syncer
+    - expression: >-
+        !variables.isSyncer || variables.isInjectName ||
+        (variables.isProviderName && request.namespace == variables.installNamespace)
+      reason: Forbidden
+      messageExpression: >-
+        'the secret syncer may only write Secrets named kuik-inject-* in any namespace or kuik-provider-* in '
+        + variables.installNamespace + ', not ' + request.namespace + '/' + variables.name
+    - expression: >-
+        variables.isSyncer || !(variables.isInjectName || variables.isProviderName) ||
+        (variables.keepsContent && (variables.isGarbageCollector || variables.keepsOwners))
+      reason: Forbidden
+      messageExpression: >-
+        'the names kuik-inject-* and kuik-provider-* are reserved to the kuik secret syncer, '
+        + request.userInfo.username + ' may not write ' + request.namespace + '/' + variables.name
+
+---
+# Source: kube-image-keeper/templates/secret-syncer-policy.yaml
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: kube-image-keeper-secret-syncer
+  labels:
+    helm.sh/chart: kube-image-keeper-3.0.0
+    app.kubernetes.io/name: kube-image-keeper
+    app.kubernetes.io/instance: kube-image-keeper
+    app.kubernetes.io/version: "3.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: secret-syncer
+spec:
+  policyName: kube-image-keeper-secret-syncer
+  validationActions: [Deny]

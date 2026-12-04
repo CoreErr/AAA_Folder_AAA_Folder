@@ -1,0 +1,1129 @@
+---
+# Source: apisix/charts/etcd/templates/networkpolicy.yaml
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: apisix-etcd
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: etcd
+    app.kubernetes.io/version: 3.6.4
+    helm.sh/chart: etcd-12.0.18
+    app.kubernetes.io/component: etcd
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/name: etcd
+      app.kubernetes.io/component: etcd
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    - {}
+  ingress:
+    # Allow inbound connections
+    - ports:
+        - port: 2379
+        - port: 2380
+      from:
+        - podSelector:
+            matchLabels:
+              apisix-etcd-client: "true"
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: apisix
+              app.kubernetes.io/name: etcd
+              app.kubernetes.io/component: etcd
+
+---
+# Source: apisix/charts/etcd/templates/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: apisix-etcd
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: etcd
+    app.kubernetes.io/version: 3.6.4
+    helm.sh/chart: etcd-12.0.18
+    app.kubernetes.io/component: etcd
+spec:
+  minAvailable: 51%
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/name: etcd
+      app.kubernetes.io/component: etcd
+
+---
+# Source: apisix/charts/etcd/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+automountServiceAccountToken: false
+metadata:
+  name: apisix-etcd
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: etcd
+    app.kubernetes.io/version: 3.6.4
+    helm.sh/chart: etcd-12.0.18
+
+---
+# Source: apisix/charts/etcd/templates/token-secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: apisix-etcd-jwt-token
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: etcd
+    app.kubernetes.io/version: 3.6.4
+    helm.sh/chart: etcd-12.0.18
+type: Opaque
+data:
+  jwt-token.pem: "LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlKSndJQkFBS0NBZ0VBMGd2Vkg0UGhSeTlOTnVBWFVxMW5CR3R6OFFUNHNtNlhZUFpHTnVtZk51YkdEU2puCm9uSnp0bXZRbmVqOTJUSEovLzFZb2FhOVZqZ1p2UnZOYVExT0REUS9BWml0cVNEUnFBVHVEbENDUHgyeG8rbmgKL2doMkl2ZlB2UU00Q2poWXFySEFPWmVhR210bVZMTTFQV3JqMFBtTWo5ckhCT2hwTzVoYUdOR2Z6WFQyMG5sWgpEbDRzOEtDb3N0ZjBwcWZyUU5sRGlJM0MrNHF3czdkSHd5YjUvNmhxRy9rLzNZRU1UV1BMQ3FoT1ZlMDhLVk5UCnkzL3VqdFV5YWpEb1Y3TmhaVUh2S3JOQkljREJHYzhwK3hDdSt1c2hjWG5oZXQ5OVVZZlJ2NUhSbEdZNVkyK0cKd1YyMDUrdWFvK0RXc0xrRkhSUVFyMUpwTjdTTFZOTkJvRnUzaUh1QWNxSjc3bWdMV0NMWE1hL1Vjb1FteGJBSAo1ZVVwdjJ6QUJVMEQwanl1UFEzdTJzdzRMOU9jOEx4YmllRWFxREIwcldoZEFFVjUrazF3VlYwQTluSEtUM2JaClRBQ0c3R1ZTd0syRXJDVmVvd2RmWjN2aytKU2VpamNkbUtGSU9pSW92a2VnN3d2Y2lxWWhUVnIxYjkrSWh4bi8KZ05EbzlUOFg2SUVLWnNCVExEdTZIaDFNTERaWFg3S0xLYUZFcTBWYzY2dVhtQUxQM2hQa0I4MGVEYTBKcXEycwpwWStZZEQyUmtaYWtVM2ErR0JBclZSUnFkNkkydWgvVWk3bng5Z216S3U5eFNUbko4QU50c3B4cmJiTHlmYmxSCkZFb2hSS0tDTVluODM0ZituMW9NNzVDOHZsY0trNk5lWERtemYya0ZsdzlsSXZDSW5zTCtSRzRjM0NrQ0F3RUEKQVFLQ0FmOUlMUUtDajc0YmhrN0lRaWdEazRHNTZrcy9aYWQ3QTU0Nm9zaW5IaVEwZjR2QUl5MGluTFdaNE0weAoyT1lueERZaEk4d2ZYT0lGT2xxVmtGcys3M3pCS0d5Zkg4OWpiM2c0YlZnMm0wSUZORmd4Ry9NNWdNZWJqd2U2CmQ2c0QyQVk4c2Qvb0crV21xa2xOK3RzdmdhUWhyd253ZFNRZnJLUTZZcHVLd216ayt5TE0vcE1mbnRteFlpaVYKNElaN01YcFNwUHE1RXFLS2NpNVdhWlBUMWgwNi9uckNDVDYzU2RxVmcycTlrVm4rMGZHUC82OEZYMnhnTEc2cQprdGxrMWRPQXpwcmtmTFFlbXJwMWw0aWJtLzc0T2NNclpGdFlxL2RUZ0ZnMzV4VDhJeXlNNWM0VnZLblFVZ1EwCmJOUlF2RXRQMi9BUlZ0MFM5SnhHNUhIaVhpWGp4Wms0L3REc3lBaVZ0dC9qNXM5eGRxeEJSNGpkRUlmMWxmZUUKRm1SbVhKYXl4SmZ1cVpjMmxsMXZvczlvbFV0dUlSUGZWYWVqWjlvK1NWRm1tMUJSQnhCZlk2b2dDckwweTlWYwpPc3AzNlhVRzJ0VUF0Y2d4SzVWd1QzU1pQYXBNSTQ0UStFaWQ4TDlwL0dRcXF0Rm5FaFJKWldmUFhJbk1JcUx3Cko1WUdnNWRNLzMyMUtzbFlvZHZTOWhNdWZQOGdCSWZBRldBMkxOd2puVjhBQzY1R0lMbHVoQ1FZYllpdkw5eGQKTkZUNkRhV2o3aGlhVUN3ZXU5NDd4ZitmLy9XN0hTd2QxOHMxSi9TS2lVcytvMkV2U0N6TlNBV081Rnpra0dsSgorOVg0VmgyeDA2dFYzbk81eUxXQmVlRW9uTzZmQWQ2bTRQWXhCOHpicUVENGc1QzFBb0lCQVFEWTBhL01vaGRpCmxkUkR6aXUyMGNnYWNmZlR1Y0IwazUxWUZ5YVIrQnJkdjIwRXEya1dTeWRsTk0wTGtlMlN5WXU0VzJWOUJSaWUKY0xYQjMvMzVCTFhiNTBnYWZOOWxTNm1YS1JsSDVkT1NIaTlja1g2Y05wN0VLWHBIb0pkTzdzY2xyWWQ1ckt2cgpYcGlyck9XVzhCdHhaTDg5bXNadnZ0UXZvMDhMbEVrRkpLdGNiRFUvZ05IbkU5VzF1T3ZZNk9ZdHJrQW9idy8rCnhNdDh2QVhnczJTckNaM0taYzdzYmkxWk9BVEhRLy94d1RZckFGYlgwaWQwYittMDZlbWlXbmJ4Nzh4SW9DMjgKbkVNT0hqZkl3U1dpWHhDQmtsSE1MelZRK0FLNkcrWjVjeFdQYU5kT2Zjb2pXRFljZC9rbng3K1NVd3pvSEttTApwUGg5KzJWalFRZ2ZBb0lCQVFENEFOTWhsd3RhNmN0ak1LbkgySXRqUkRpTWR6a3hrdDh1c0wyM1JzRVpaM1RnCm5GOVJMVk1EbFRtL3AzOTN2QzlUT3NvOWM5MXVnS3EvV0l6dWNEbVZoOVpDUDh2K2dDdjEwOFZ4QWt0bjBPcnIKdFVKYkdPYzhtUWM3UmNvUlJzd1UyVzZLcU1TV1J4OXdSY1k0OFBGdS9aRGYwdWJsMUoxMUZMbmtCaWxFc3lBLwoyZnY2clpvbHBNZm9Ga0xuR2NZVlprODZ5Y3ZoWWU2Um9vS0tsbXBLMmwra3gwUEJjSE9MWFdRbzRVRUlBYytCCmZNM3JlN3dJb3R4WnVCaEpiWGoydC84NnBwOC94Mk1PTXJ2a2g1Zm4wY3hNNlVpRUx2Uk9sdWg1em9VV2prT2wKRUd6RzJxZEpubmNWK09reGt4c3JLbURzTzdDMXZaUWlhOGZmdGpLM0FvSUJBRXRkTjNvdHJXczdJVGtnWk5sNwpPYzdYWm9sVnU2dkowNXRYRUxVVVJHSm5zNEU0QTZNWUpHMXRXUWg0aE5mTTdwLzZST0NiOE43QjFxdTVMQkp1CnJMZnZRSVRVZXVJKzFvZ1FaUlUwc2NITWRESDg4TUZqeXZQc1p2Q1d4WUZPUmpLMmlxeWtkRzJ2eCttRWc1bGYKaEdwNTFtK1hhUHBXbm5LZ2xVMDFFZHlUem15bHdDeCtubmR2MFkwRTVoWFRmbzdLVHNxL01CUWlXNGpUNGtjawpsQTFQbm1WSDFoRWdpdXJFS2dVSmdlR0tnMFdYTEppQUYrN0ZKN3NXdzNzSGJ1alJyWFJoR1FUQ1hCeUFMR3UvCmwxRkZNZnVYM0k3WXFmT25BV3VuWHdsQUUzSnh3c1VwdkNWaytBb1ZPYW0yS01TMzBYaXMzZElJV2NlUXBzRkYKVFlrQ2dnRUJBT3lXSE5RV2U4YW04bGdWdkdIaHVsZGdaWEhhNnJ6WUdBRTZxa0dGUmdFdUtObDlVNURsWkNRdQozNEJ1RWJQdjJsWFQ1OHJvRlgydFVUWnBDMGtMMW1OSHlxWTRwaXFMcTJSQU9rS3NwYkxNSXMvcGd2dlVyZ09wCkdMVDZ4dUhrWUJ3anNNaW1aNlBWQmJEZFgxUkN4by9UWmJtZ1FKVlFWMFd5R0FQbnZNYkUreWJ1bE90M1lXNDMKM0YwVG40OUhqeWdyQ2JwVGVDUHlnTng5NDNyQ00zUmxEb2pyYnovQ1B2ZmNpQWhYbXVwQWordy9XMUlpSUNjOAo5bWpBcnFxZHZKL2d0Nk1FQVRlZXhtaHREY0hkZUpTMkYrZm5SRDZWYklyc2U2cDMwWTdLK00wbTloNWR5T2o2Ck96REMyL05uR3F2N0thc3k1a2o2S2E4TWt3aGZqOUVDZ2dFQURGeDZ5bjdiUHJjYVpzWkI3eDgvOUc5RmFwUEUKNjZJRUpqYU9TR1lPeDQ0dVlsQnhaM2dGQ1VGbWpBSTZwUFRKNTZhdVRrTk5DSjdXUUw3OHFBL2JEb3d1S0tVbwpVQUZ1TFQzVEpuZWJmYlNFM1g3UHM0Z3QwUThwK1VNVDlid2trY2ZUTmYydlBkZ0h2a1c1VFNzcld6NEt4K1hoClhyZWJOMUdCMG1rclZjeENkc3U1S3hTYlZINUZrV2hCTzExdFVDRDdkeFdiNGw0REFJYzZtQWNOTEVENVVOb0kKNmk5NU1zU1hUelNiWTJXVm1CTGdlRTEvTkhSQXFwQzlQOFhyYVVKSXpHdmlQazhFczlpQjVIZ2ZSR0xYZ21FdwpVTUpYUlJzNWY3bVJkK2JXUVFQQmlkN01NbExla1VQclgwUGp2S1JrYTZMcms5Q0NJa0d6eHdSbERRPT0KLS0tLS1FTkQgUlNBIFBSSVZBVEUgS0VZLS0tLS0K"
+
+---
+# Source: apisix/templates/admin-credentials-secret.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: apisix-admin-credentials
+  namespace: default
+  labels:
+    helm.sh/chart: apisix-3.1.0
+    
+    app.kubernetes.io/name: apisix
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/version: "3.21.0"
+    app.kubernetes.io/managed-by: Helm
+type: Opaque
+data:
+  admin: Z3ozTVUxMHZ6eEQwelBwTVA0OXNCNjJmWmgwN0FFZDQ=
+  viewer: Q3NJdHJOOVRsY1ZJeDNPdE51Z2JxamdKV1JZbHZOa3E=
+
+---
+# Source: apisix/templates/configmap.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: apisix
+  namespace: default
+data:
+  config.yaml: |-
+    #
+    # Licensed to the Apache Software Foundation (ASF) under one or more
+    # contributor license agreements.  See the NOTICE file distributed with
+    # this work for additional information regarding copyright ownership.
+    # The ASF licenses this file to You under the Apache License, Version 2.0
+    # (the "License"); you may not use this file except in compliance with
+    # the License.  You may obtain a copy of the License at
+    #
+    #     http://www.apache.org/licenses/LICENSE-2.0
+    #
+    # Unless required by applicable law or agreed to in writing, software
+    # distributed under the License is distributed on an "AS IS" BASIS,
+    # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    # See the License for the specific language governing permissions and
+    # limitations under the License.
+    #
+    apisix:    # universal configurations
+      node_listen:    # APISIX listening port
+        - 9080
+      enable_heartbeat: true
+      enable_admin: true
+      enable_admin_cors: true
+      enable_debug: false
+
+      enable_control: true
+      control:
+        ip: "127.0.0.1"
+        port: 9090
+
+      enable_dev_mode: false                       # Sets nginx worker_processes to 1 if set to true
+      enable_reuseport: true                       # Enable nginx SO_REUSEPORT switch if set to true.
+      enable_ipv6: true # Enable nginx IPv6 resolver
+      enable_http2: true
+      enable_server_tokens: true # Whether the APISIX version number should be shown in Server header
+      show_upstream_status_in_response_header: false # when true, all upstream statuses are written to `X-APISIX-Upstream-Status`; otherwise only 5xx codes
+
+      proxy_cache:                         # Proxy Caching configuration
+        cache_ttl: 10s # The default caching time if the upstream does not specify the cache time
+        zones:                             # The parameters of a cache
+          - cache_levels: "1:2"
+            disk_path: /tmp/disk_cache_one
+            disk_size: 1G
+            memory_size: 50m
+            name: disk_cache_one
+          - memory_size: 50m
+            name: memory_cache
+
+      delete_uri_tail_slash: false    # delete the '/' at the end of the URI
+      # The URI normalization in servlet is a little different from the RFC's.
+      # See https://github.com/jakartaee/servlet/blob/master/spec/src/main/asciidoc/servlet-spec-body.adoc#352-uri-path-canonicalization,
+      # which is used under Tomcat.
+      # Turn this option on if you want to be compatible with servlet when matching URI path.
+      normalize_uri_like_servlet: false
+
+      # fine tune the parameters of LRU cache for some features like secret
+      lru:
+        secret:
+          ttl: 300 # seconds
+          count: 512
+          neg_ttl: 60
+          neg_count: 512
+
+      tracing: false    # Enable comprehensive request lifecycle tracing (SSL/SNI, rewrite, access, header_filter, body_filter, and log).
+                                               # When disabled, OpenTelemetry collects only a single span per request.
+
+      router:
+        http: radixtree_host_uri  # radixtree_uri: match route by uri(base on radixtree)
+                                    # radixtree_host_uri: match route by host + uri(base on radixtree)
+                                    # radixtree_uri_with_parameter: match route by uri with parameters
+        ssl: 'radixtree_sni'        # radixtree_sni: match route by SNI(base on radixtree)
+
+      proxy_mode: http
+      dns_resolver_valid: 30
+      resolver_timeout: 5
+      enable_resolv_search_opt: true
+      ssl:
+        enable: false
+        listen:
+          - port: 9443
+            enable_http3: false
+        ssl_protocols: "TLSv1.2 TLSv1.3"
+        ssl_ciphers: "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA256:ECDHE-ECDSA-AES128-SHA:ECDHE-RSA-AES128-SHA:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES256-SHA:ECDHE-RSA-AES256-SHA:DHE-RSA-AES128-SHA256:DHE-RSA-AES256-SHA256:AES128-GCM-SHA256:AES256-GCM-SHA384:AES128-SHA256:AES256-SHA256:AES128-SHA:AES256-SHA:DES-CBC3-SHA"
+        ssl_session_tickets: false
+
+      
+      trusted_addresses:
+        - 127.0.0.1
+      
+
+    nginx_config:    # config for render the template to genarate nginx.conf
+      error_log: "/dev/stderr"
+      error_log_level: "warn"    # warn,error
+      worker_processes: "auto"
+      enable_cpu_affinity: true
+      worker_rlimit_nofile: 20480  # the number of files a worker process can open, should be larger than worker_connections
+      worker_shutdown_timeout: "240s"   # timeout for a graceful shutdown of worker processes
+      max_pending_timers: 16384   # increase it if you see "too many pending timers" error
+      max_running_timers: 4096    # increase it if you see "lua_max_running_timers are not enough" error
+      event:
+        worker_connections: 10620
+      stream:
+        enable_access_log: false
+      http:
+        enable_access_log: true
+        access_log: "/dev/stdout"
+        access_log_format: '$remote_addr - $remote_user [$time_local] $http_host \"$request\" $status $body_bytes_sent $request_time \"$http_referer\" \"$http_user_agent\" $upstream_addr $upstream_status $upstream_response_time \"$upstream_scheme://$upstream_host$upstream_uri\"'
+        access_log_format_escape: default
+        keepalive_timeout: "60s"
+        client_header_timeout: 60s     # timeout for reading client request header, then 408 (Request Time-out) error is returned to the client
+        client_body_timeout: 60s       # timeout for reading client request body, then 408 (Request Time-out) error is returned to the client
+        send_timeout: 10s              # timeout for transmitting a response to the client.then the connection is closed
+        client_max_body_size: 0   # The maximum allowed size of the client request body.
+                                       # If exceeded, the 413 (Request Entity Too Large) error is returned to the client.
+                                       # Note that unlike Nginx, we don't limit the body size by default.
+        underscores_in_headers: "on"   # default enables the use of underscores in client request header fields
+        real_ip_header: "X-Real-IP"    # http://nginx.org/en/docs/http/ngx_http_realip_module.html#real_ip_header
+        real_ip_recursive: "off"    # http://nginx.org/en/docs/http/ngx_http_realip_module.html#real_ip_recursive
+        real_ip_from:                  # http://nginx.org/en/docs/http/ngx_http_realip_module.html#set_real_ip_from
+          - "127.0.0.1"
+          - "unix:"
+        proxy_ssl_server_name: true  # send the server name (SNI) when establishing a TLS connection with the proxied HTTPS upstream
+        upstream:
+          keepalive: 320                     # The maximum number of idle keepalive connections to upstream servers per worker process
+          keepalive_requests: 1000    # The maximum number of requests that can be served through one keepalive connection
+          keepalive_timeout: 60s      # Timeout during which an idle keepalive connection to an upstream server will stay open
+        charset: utf-8    # Adds the specified charset to the "Content-Type" response header field
+        variables_hash_max_size: 2048    # Sets the maximum size of the variables hash table
+
+    graphql:
+      max_size: 1048576    # the maximum size limitation of graphql in bytes
+
+    deployment:
+      role: traditional
+      role_traditional:
+        config_provider: etcd
+      admin:
+        enable_admin_ui: true
+        allow_admin:    # http://nginx.org/en/docs/http/ngx_http_access_module.html#allow
+          - "127.0.0.1/24"
+        admin_listen:
+          ip: "0.0.0.0"
+          port: 9180
+        # Admin API keys. Keys that are not set in apisix.admin.credentials come from
+        # a Secret through the APISIX_ADMIN_KEY / APISIX_VIEWER_KEY environment variables.
+        admin_key:
+          # admin: can everything for configuration data
+          - name: "admin"
+            key: ${{APISIX_ADMIN_KEY}}
+            role: admin
+          # viewer: only can view configuration data
+          - name: "viewer"
+            key: ${{APISIX_VIEWER_KEY}}
+            role: viewer
+      etcd:
+        host:                          # it's possible to define multiple etcd hosts addresses of the same etcd cluster.
+          - "http://apisix-etcd.default.svc.cluster.local:2379"
+        prefix: "/apisix"    # configuration prefix in etcd
+        timeout: 30    # The timeout in seconds when connect/read/write to etcd
+        watch_timeout: 50    # The timeout in seconds when watch etcd
+        startup_retry: 2    # the number of retry to etcd during the startup
+     
+
+---
+# Source: apisix/charts/etcd/templates/svc-headless.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: apisix-etcd-headless
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: etcd
+    app.kubernetes.io/version: 3.6.4
+    helm.sh/chart: etcd-12.0.18
+    app.kubernetes.io/component: etcd
+  annotations:
+    service.alpha.kubernetes.io/tolerate-unready-endpoints: "true"
+spec:
+  type: ClusterIP
+  clusterIP: None
+  publishNotReadyAddresses: true
+  ports:
+    - name: client
+      port: 2379
+      targetPort: client
+    - name: peer
+      port: 2380
+      targetPort: peer
+  selector:
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/name: etcd
+    app.kubernetes.io/component: etcd
+
+---
+# Source: apisix/charts/etcd/templates/svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: apisix-etcd
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: etcd
+    app.kubernetes.io/version: 3.6.4
+    helm.sh/chart: etcd-12.0.18
+    app.kubernetes.io/component: etcd
+spec:
+  type: ClusterIP
+  sessionAffinity: None
+  ports:
+    - name: "client"
+      port: 2379
+      targetPort: client
+      nodePort: null
+    - name: "peer"
+      port: 2380
+      targetPort: peer
+      nodePort: null
+  selector:
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/name: etcd
+    app.kubernetes.io/component: etcd
+
+---
+# Source: apisix/templates/service-admin.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: apisix-admin
+  namespace: default
+  annotations:
+  labels:
+    helm.sh/chart: apisix-3.1.0
+    
+    app.kubernetes.io/name: apisix
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/version: "3.21.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/service: apisix-admin
+spec:
+  type: ClusterIP
+  ports:
+  - name: apisix-admin
+    port: 9180
+    targetPort: 9180
+    protocol: TCP
+  selector:
+    
+    app.kubernetes.io/name: apisix
+    app.kubernetes.io/instance: apisix
+
+
+---
+# Source: apisix/templates/service-control.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: apisix-control
+  namespace: default
+  annotations:
+  labels:
+    helm.sh/chart: apisix-3.1.0
+    
+    app.kubernetes.io/name: apisix
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/version: "3.21.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/service: apisix-control
+spec:
+  type: ClusterIP
+  ports:
+  - name: apisix-control
+    port: 9090
+    targetPort: 9090
+    protocol: TCP
+  selector:
+    
+    app.kubernetes.io/name: apisix
+    app.kubernetes.io/instance: apisix
+
+
+---
+# Source: apisix/templates/service-gateway.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: apisix-gateway
+  namespace: default
+  annotations:
+  labels:
+    helm.sh/chart: apisix-3.1.0
+    
+    app.kubernetes.io/name: apisix
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/version: "3.21.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/service: apisix-gateway
+spec:
+  type: NodePort
+  externalTrafficPolicy: Cluster
+  ports:
+  - name: apisix-gateway
+    port: 80
+    targetPort: 9080
+    protocol: TCP
+  selector:
+    
+    app.kubernetes.io/name: apisix
+    app.kubernetes.io/instance: apisix
+
+---
+# Source: apisix/templates/deployment.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apisix
+  namespace: default
+  labels:
+    helm.sh/chart: apisix-3.1.0
+    
+    app.kubernetes.io/name: apisix
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/version: "3.21.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      
+      app.kubernetes.io/name: apisix
+      app.kubernetes.io/instance: apisix
+  template:
+    metadata:
+      annotations:
+        checksum/config: 319a5afa853ee43d8c80264eef84e0bf03fe259a43d4d9913bc4049e7ba7c2e3
+      labels:
+        
+        app.kubernetes.io/name: apisix
+        app.kubernetes.io/instance: apisix
+        apisix-etcd-client: "true"
+    spec:
+      serviceAccountName: default
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: apisix
+          image: "apache/apisix:3.21.0-ubuntu"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APISIX_ADMIN_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: apisix-admin-credentials
+                  key: admin
+            - name: APISIX_VIEWER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: apisix-admin-credentials
+                  key: viewer
+
+          ports:
+            - name: http
+              containerPort: 9080
+              protocol: TCP
+            - name: tls
+              containerPort: 9443
+              protocol: TCP
+            - name: admin
+              containerPort: 9180
+              protocol: TCP
+            - name: control
+              containerPort: 9090
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            tcpSocket:
+              port: 9080
+            timeoutSeconds: 1
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                - /bin/sh
+                - -c
+                - sleep 30
+          volumeMounts:
+            - mountPath: /usr/local/apisix/conf/config.yaml
+              name: apisix-config
+              subPath: config.yaml
+          resources:
+            {}
+      hostNetwork: false
+      initContainers:
+        - name: wait-etcd
+          image: busybox:1.28
+          command: ['sh', '-c', "until nc -z apisix-etcd.default.svc.cluster.local 2379; do echo waiting for etcd `date`; sleep 2; done;"]
+      volumes:
+        - configMap:
+            name: apisix
+          name: apisix-config
+
+---
+# Source: apisix/charts/etcd/templates/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: apisix-etcd
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: etcd
+    app.kubernetes.io/version: 3.6.4
+    helm.sh/chart: etcd-12.0.18
+    app.kubernetes.io/component: etcd
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/name: etcd
+      app.kubernetes.io/component: etcd
+  serviceName: apisix-etcd-headless
+  podManagementPolicy: Parallel
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: apisix
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: etcd
+        app.kubernetes.io/version: 3.6.4
+        helm.sh/chart: etcd-12.0.18
+        app.kubernetes.io/component: etcd
+      annotations:
+        checksum/token-secret: 8f19d8c8d1b0f2a2dfd78863b9914f3f9ee5b0eb88f432670a70e127c900f8a6
+    spec:
+      
+      automountServiceAccountToken: false
+      affinity:
+        podAffinity:
+          
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/instance: apisix
+                    app.kubernetes.io/name: etcd
+                    app.kubernetes.io/component: etcd
+                topologyKey: kubernetes.io/hostname
+              weight: 1
+        nodeAffinity:
+          
+      securityContext:
+        fsGroup: 1001
+        fsGroupChangePolicy: Always
+        supplementalGroups: []
+        sysctls: []
+      serviceAccountName: "apisix-etcd"
+      containers:
+        - name: etcd
+          image: docker.io/bitnamilegacy/etcd:latest
+          imagePullPolicy: "IfNotPresent"
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: MY_POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: MY_POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: MY_STS_NAME
+              value: "apisix-etcd"
+            - name: ETCD_ON_K8S
+              value: "yes"
+            - name: ETCD_START_FROM_SNAPSHOT
+              value: "no"
+            - name: ETCD_DISASTER_RECOVERY
+              value: "no"
+            - name: ETCD_NAME
+              value: "$(MY_POD_NAME)"
+            - name: ETCD_DATA_DIR
+              value: "/bitnami/etcd/data"
+            - name: ETCD_LOG_LEVEL
+              value: "info"
+            - name: ALLOW_NONE_AUTHENTICATION
+              value: "yes"
+            - name: ETCD_AUTH_TOKEN
+              value: "jwt,priv-key=/opt/bitnami/etcd/certs/token/jwt-token.pem,sign-method=RS256,ttl=10m"
+            - name: ETCD_ADVERTISE_CLIENT_URLS
+              value: "http://$(MY_POD_NAME).apisix-etcd-headless.default.svc.cluster.local:2379,http://apisix-etcd.default.svc.cluster.local:2379"
+            - name: ETCD_LISTEN_CLIENT_URLS
+              value: "http://0.0.0.0:2379"
+            - name: ETCD_INITIAL_ADVERTISE_PEER_URLS
+              value: "http://$(MY_POD_NAME).apisix-etcd-headless.default.svc.cluster.local:2380"
+            - name: ETCD_LISTEN_PEER_URLS
+              value: "http://0.0.0.0:2380"
+            - name: ETCD_AUTO_COMPACTION_MODE
+              value: "periodic"
+            - name: ETCD_AUTO_COMPACTION_RETENTION
+              value: "1h"
+            - name: ETCD_INITIAL_CLUSTER_TOKEN
+              value: "etcd-cluster-k8s"
+            - name: ETCD_INITIAL_CLUSTER
+              value: "apisix-etcd-0=http://apisix-etcd-0.apisix-etcd-headless.default.svc.cluster.local:2380,apisix-etcd-1=http://apisix-etcd-1.apisix-etcd-headless.default.svc.cluster.local:2380,apisix-etcd-2=http://apisix-etcd-2.apisix-etcd-headless.default.svc.cluster.local:2380"
+            - name: ETCD_CLUSTER_DOMAIN
+              value: "apisix-etcd-headless.default.svc.cluster.local"
+          envFrom:
+          ports:
+            - name: client
+              containerPort: 2379
+              protocol: TCP
+            - name: peer
+              containerPort: 2380
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              port: 2379
+              path: /livez
+              scheme: "HTTP"
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 5
+            successThreshold: 1
+            failureThreshold: 5
+          readinessProbe:
+            exec:
+              command:
+                - /opt/bitnami/scripts/etcd/healthcheck.sh
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+            successThreshold: 1
+            failureThreshold: 5
+          resources:
+            limits:
+              cpu: 375m
+              ephemeral-storage: 2Gi
+              memory: 384Mi
+            requests:
+              cpu: 250m
+              ephemeral-storage: 50Mi
+              memory: 256Mi
+          volumeMounts:
+            - name: empty-dir
+              mountPath: /opt/bitnami/etcd/conf/
+              subPath: app-conf-dir
+            - name: empty-dir
+              mountPath: /tmp
+              subPath: tmp-dir
+            - name: data
+              mountPath: /bitnami/etcd
+            - name: etcd-jwt-token
+              mountPath: /opt/bitnami/etcd/certs/token/
+              readOnly: true
+      volumes:
+        - name: empty-dir
+          emptyDir: {}
+        - name: etcd-jwt-token
+          secret:
+            secretName: apisix-etcd-jwt-token
+            defaultMode: 256
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: "8Gi"
+        
+
+---
+# Source: apisix/templates/apisix-config-cm.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+# Source: apisix/templates/clusterrole.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+# Source: apisix/templates/clusterrolebinding.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+# Source: apisix/templates/hpa.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+# Source: apisix/templates/ingress-admin.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+# Source: apisix/templates/ingress-control.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+# Source: apisix/templates/ingress-controller-gatewayproxy.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# GatewayProxy for the bundled ingress controller. Only this chart knows the
+# Admin API Service name and where the admin key is stored, so it creates the
+# GatewayProxy instead of the controller chart. Apart from the provider service
+# and auth, the fields follow charts/apisix-ingress-controller/templates/gatewayproxy.yaml
+# and are read from ingress-controller.gatewayProxy; keep the two in sync.
+
+---
+# Source: apisix/templates/ingress.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+# Source: apisix/templates/pdb.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+# Source: apisix/templates/service-metrics.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+# Source: apisix/templates/service-monitor.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+# Source: apisix/templates/serviceaccount.yaml
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+# Source: apisix/charts/etcd/templates/preupgrade-hook-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: apisix-etcd-pre-upgrade
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: etcd
+    app.kubernetes.io/version: 3.6.4
+    helm.sh/chart: etcd-12.0.18
+    app.kubernetes.io/component: etcd-pre-upgrade-job
+  annotations:
+    helm.sh/hook: pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  template:
+    metadata:
+      labels:
+        apisix-etcd-client: "true"
+        app.kubernetes.io/instance: apisix
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: etcd
+        app.kubernetes.io/version: 3.6.4
+        helm.sh/chart: etcd-12.0.18
+        app.kubernetes.io/component: etcd-pre-upgrade-job
+      annotations:
+        checksum/token-secret: 665ee70a480be271e70efca2cfd5bb6600f7e8fd7a5a058ef2864a2260a883b6
+    spec:
+      
+      automountServiceAccountToken: false
+      affinity:
+        podAffinity:
+          
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/instance: apisix
+                    app.kubernetes.io/name: etcd
+                    app.kubernetes.io/component: etcd-pre-upgrade-job
+                topologyKey: kubernetes.io/hostname
+              weight: 1
+        nodeAffinity:
+          
+      securityContext:
+        fsGroup: 1001
+        fsGroupChangePolicy: Always
+        supplementalGroups: []
+        sysctls: []
+      restartPolicy: Never
+      containers:
+        - name: pre-upgrade-job
+          image: docker.io/bitnamilegacy/etcd:latest
+          imagePullPolicy: "IfNotPresent"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              add: []
+              drop:
+              - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+            seLinuxOptions: {}
+            seccompProfile:
+              type: RuntimeDefault
+          command: [ "/opt/bitnami/scripts/etcd/entrypoint.sh" ]
+          args: [ "/opt/bitnami/scripts/etcd/preupgrade.sh" ]
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: ETCD_ON_K8S
+              value: "yes"
+            - name: ETCD_DATA_DIR
+              value: "/bitnami/etcd/data"
+            - name: ETCD_INITIAL_CLUSTER
+              value: "apisix-etcd-0=http://apisix-etcd-0.apisix-etcd-headless.default.svc.cluster.local:2379,apisix-etcd-1=http://apisix-etcd-1.apisix-etcd-headless.default.svc.cluster.local:2379,apisix-etcd-2=http://apisix-etcd-2.apisix-etcd-headless.default.svc.cluster.local:2379"
+          envFrom:
+          resources:
+            limits:
+              cpu: 375m
+              ephemeral-storage: 2Gi
+              memory: 384Mi
+            requests:
+              cpu: 250m
+              ephemeral-storage: 50Mi
+              memory: 256Mi
+          volumeMounts:
+            - name: empty-dir
+              mountPath: /opt/bitnami/etcd/conf/
+              subPath: app-conf-dir
+            - name: empty-dir
+              mountPath: /tmp
+              subPath: tmp-dir
+            - name: etcd-jwt-token
+              mountPath: /opt/bitnami/etcd/certs/token/
+              readOnly: true
+      volumes:
+        - name: empty-dir
+          emptyDir: {}
+        - name: etcd-jwt-token
+          secret:
+            secretName: apisix-etcd-jwt-token
+            defaultMode: 256
+

@@ -1,0 +1,1054 @@
+---
+# Source: graylog/charts/opensearch/templates/poddisruptionbudget.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: "opensearch-cluster-master-pdb"
+  labels:
+    helm.sh/chart: opensearch-3.7.0
+    app.kubernetes.io/name: opensearch
+    app.kubernetes.io/instance: kong
+    app.kubernetes.io/version: "3.7.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: opensearch-cluster-master
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opensearch
+      app.kubernetes.io/instance: kong
+
+---
+# Source: graylog/charts/community-operator/templates/database_roles.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mongodb-database
+  namespace:  default 
+
+
+---
+# Source: graylog/charts/community-operator/templates/operator_roles.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mongodb-kubernetes-operator
+  namespace: default
+
+
+---
+# Source: graylog/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kong-graylog
+  labels:
+    helm.sh/chart: graylog-3.1.3
+    app.kubernetes.io/name: graylog
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "7.2.3"
+---
+# Source: graylog/templates/mongodb-community.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: kong-graylog-mongodb
+type: Opaque
+stringData:
+  password: "CDIIU3ijiB6P8MnIHiLK"
+---
+# Source: graylog/templates/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: kong-graylog
+  labels:
+    helm.sh/chart: graylog-3.1.3
+    app.kubernetes.io/name: graylog
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "7.2.3"
+type: Opaque
+data:
+  graylog-root-username: "YWRtaW4="
+  graylog-password-secret: "cTdjcWdtMDA0QU9xb21CWA=="
+  graylog-password-sha2: "MTEwNjQwNDkwMTM2MjgwY2FmMDk0ZDczMjVjOGFjZjc0NmMzYjhlNGY2ZWE1MjMwYTJiZTYzMmJiOTliZjg4Ng=="
+
+---
+# Source: graylog/charts/opensearch/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opensearch-cluster-master-config
+  labels:
+    helm.sh/chart: opensearch-3.7.0
+    app.kubernetes.io/name: opensearch
+    app.kubernetes.io/instance: kong
+    app.kubernetes.io/version: "3.7.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: opensearch-cluster-master
+data:
+  opensearch.yml: |
+    cluster.name: opensearch-cluster
+    
+    # Bind to all interfaces because we don't know what IP address Docker will assign to us.
+    network.host: 0.0.0.0
+    
+    # Setting network.host to a non-loopback address enables the annoying bootstrap checks. "Single-node" mode disables them again.
+    # Implicitly done if ".singleNode" is set to "true".
+    # discovery.type: single-node
+    
+    # Start OpenSearch Security Demo Configuration
+    # WARNING: revise all the lines below before you go into production
+    # plugins:
+    #   security:
+    #     ssl:
+    #       transport:
+    #         pemcert_filepath: esnode.pem
+    #         pemkey_filepath: esnode-key.pem
+    #         pemtrustedcas_filepath: root-ca.pem
+    #         enforce_hostname_verification: false
+    #       http:
+    #         enabled: true
+    #         pemcert_filepath: esnode.pem
+    #         pemkey_filepath: esnode-key.pem
+    #         pemtrustedcas_filepath: root-ca.pem
+    #     allow_unsafe_democertificates: true
+    #     allow_default_init_securityindex: true
+    #     authcz:
+    #       admin_dn:
+    #         - CN=kirk,OU=client,O=client,L=test,C=de
+    #     audit.type: internal_opensearch
+    #     enable_snapshot_restore_privilege: true
+    #     check_snapshot_restore_write_privileges: true
+    #     restapi:
+    #       roles_enabled: ["all_access", "security_rest_api_access"]
+    #     system_indices:
+    #       enabled: true
+    #       indices:
+    #         [
+    #           ".opendistro-alerting-config",
+    #           ".opendistro-alerting-alert*",
+    #           ".opendistro-anomaly-results*",
+    #           ".opendistro-anomaly-detector*",
+    #           ".opendistro-anomaly-checkpoints",
+    #           ".opendistro-anomaly-detection-state",
+    #           ".opendistro-reports-*",
+    #           ".opendistro-notifications-*",
+    #           ".opendistro-notebooks",
+    #           ".opendistro-asynchronous-search-response*",
+    #         ]
+    ######## End OpenSearch Security Demo Configuration ########
+    
+---
+# Source: graylog/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kong-graylog
+  labels:
+    
+    helm.sh/chart: graylog-3.1.3
+    app.kubernetes.io/name: graylog
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "7.2.3"
+data:
+  log4j2.xml: |-
+    <?xml version="1.0" encoding="UTF-8"?>
+    <Configuration packages="org.graylog2.log4j" shutdownHook="disable">
+        <Appenders>
+            <Console name="STDOUT" target="SYSTEM_OUT">
+                <PatternLayout pattern="%d %-7level [%c{1}] - %m - %X%n"/>
+            </Console>
+            <RollingFile name="rolling-file" fileName="/usr/share/graylog/log/server.log" filePattern="/usr/share/graylog/log/server.log.%i.gz">
+                <PatternLayout>
+                    <Pattern>%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5p [%c{1}] %m%n</Pattern>
+                </PatternLayout>
+                <Policies>
+                    <SizeBasedTriggeringPolicy size="50MB"/>
+                </Policies>
+                <DefaultRolloverStrategy max="10" fileIndex="min"/>
+            </RollingFile>
+            <!-- Internal Graylog log appender. Please do not disable. This makes internal log messages available via REST calls. -->
+            <Memory name="graylog-internal-logs" bufferSizeBytes="50MB"/>
+            <!-- Rotate audit logs daily -->
+            <RollingFile name="AUDITLOG" fileName="/usr/share/graylog/log/audit.log" filePattern="/usr/share/graylog/log/audit-%d{yyyy-MM-dd}.log.gz">
+                <PatternLayout>
+                    <Pattern>%d [%c{1}] - %m - %X%n</Pattern>
+                </PatternLayout>
+                <Policies>
+                    <TimeBasedTriggeringPolicy />
+                </Policies>
+            </RollingFile>
+        </Appenders>
+        <Loggers>
+            <!-- Application Loggers -->
+            <Logger name="org.graylog2" level="warn"/>
+            <Logger name="com.github.joschi.jadconfig" level="warn"/>
+            <!-- This emits a harmless warning for ActiveDirectory every time which we can't work around :( -->
+            <Logger name="org.apache.directory.api.ldap.model.message.BindRequestImpl" level="error"/>
+            <!-- Prevent DEBUG message about Lucene Expressions not found. -->
+            <Logger name="org.elasticsearch.script" level="warn"/>
+            <!-- Disable messages from the version check -->
+            <Logger name="org.graylog2.periodical.VersionCheckThread" level="off"/>
+            <!-- Suppress crazy byte array dump of Drools -->
+            <Logger name="org.drools.compiler.kie.builder.impl.KieRepositoryImpl" level="warn"/>
+            <!-- Silence chatty natty -->
+            <Logger name="com.joestelmach.natty.Parser" level="warn"/>
+            <!-- Silence Kafka log chatter -->
+            <Logger name="kafka.log.Log" level="warn"/>
+            <Logger name="kafka.log.OffsetIndex" level="warn"/>
+            <!-- Silence useless session validation messages -->
+            <Logger name="org.apache.shiro.session.mgt.AbstractValidatingSessionManager" level="warn"/>
+            <Root level="warn">
+                <AppenderRef ref="STDOUT"/>
+            </Root>
+            <!-- Security Loggers -->
+          <Logger name="org.graylog2.security.realm.PasswordAuthenticator" level="trace" additivity="false">
+                <AppenderRef ref="AUDITLOG"/>
+            </Logger>
+            <Logger name="org.graylog2.security.realm.AccessTokenAuthenticator" level="trace" additivity="false">
+                <AppenderRef ref="AUDITLOG"/>
+            </Logger>
+            <Logger name="org.graylog2.security.realm.RootAccountRealm" level="trace" additivity="false">
+                <AppenderRef ref="AUDITLOG"/>
+            </Logger>
+            <Logger name="org.graylog2.shared.security.ShiroAuthorizationFilter" level="trace" additivity="false">
+                <AppenderRef ref="AUDITLOG"/>
+            </Logger>
+        </Loggers>
+    </Configuration>
+  graylog.conf: |-
+    node_id_file = /usr/share/graylog/data/journal/node-id
+    root_username = admin
+    root_email = 
+    root_timezone = UTC
+    http_enable_cors = false
+  
+    http_bind_address = 0.0.0.0:9000
+    elasticsearch_hosts = http://opensearch-cluster-master-headless.default.svc.cluster.local:9200
+    elasticsearch_discovery_enabled = false
+    allow_leading_wildcard_searches = false
+    allow_highlighting = false
+    output_batch_size = 500
+    output_flush_interval = 1
+    output_fault_count_threshold = 5
+    output_fault_penalty_seconds = 30
+    processbuffer_processors = 5
+    outputbuffer_processors = 3
+    processor_wait_strategy = blocking
+    ring_size = 65536
+    inputbuffer_ring_size = 65536
+    inputbuffer_processors = 2
+    inputbuffer_wait_strategy = blocking
+    message_journal_enabled = true
+    # Do not change `message_journal_dir` location
+    message_journal_dir = /usr/share/graylog/data/journal
+    message_journal_max_size = 5gb
+    message_journal_max_age = 12h
+    message_journal_segment_age = 1h
+    message_journal_segment_size = 100mb
+    lb_recognition_period_seconds = 3
+    # Use a replica set instead of a single host
+    mongodb_max_connections = 1000
+    mongodb_threads_allowed_to_block_multiplier = 5
+    # Email transport
+    transport_email_enabled = false
+    transport_email_hostname = 
+    transport_email_port = 2587
+    transport_email_use_auth = true
+    transport_email_use_tls = true
+    transport_email_use_ssl = false
+    transport_email_auth_username = 
+    transport_email_auth_password = 
+    transport_email_subject_prefix = [graylog]
+    transport_email_from_email = 
+    gc_warning_threshold = 1s
+    content_packs_dir = /usr/share/graylog/data/contentpacks
+    proxied_requests_thread_pool_size = 32
+    data_dir = /usr/share/graylog/data
+  entrypoint.sh: |-
+    #!/usr/bin/env bash
+
+    GRAYLOG_HOME=/usr/share/graylog
+    export GRAYLOG_PLUGIN_DIR=${GRAYLOG_HOME}/plugin
+    # Graylog 4.0.2 images move plugin dir to `plugins-default`
+    find ${GRAYLOG_HOME}/plugins-default/ -type f -exec cp {} ${GRAYLOG_PLUGIN_DIR} \;
+    # Download plugins
+    # Start Graylog
+    echo "Starting graylog"
+    if [[ ! -z "${POD_NAME}" ]]
+    then
+      if echo "${POD_NAME}" | grep "\\-0$" >/dev/null
+      then
+        export GRAYLOG_IS_LEADER="true"
+      else
+        export GRAYLOG_IS_LEADER="false"
+      fi
+    fi
+    # Original docker-entrypoint.sh in Graylog Docker will error while executing since you can't chown readonly files in `config`
+    # exec /docker-entrypoint.sh graylog
+    echo "Graylog Home ${GRAYLOG_HOME}"
+    echo "Graylog Leader ${GRAYLOG_IS_LEADER}"
+    echo "Graylog Plugin Dir ${GRAYLOG_PLUGIN_DIR}"
+    exec "${JAVA_HOME}/bin/java" \
+      ${GRAYLOG_SERVER_JAVA_OPTS} \
+      -jar \
+      -Dlog4j.configurationFile=${GRAYLOG_HOME}/config/log4j2.xml \
+      -Djava.library.path=${GRAYLOG_HOME}/lib/sigar/ \
+      -Dgraylog2.installation_source=docker \
+      ${GRAYLOG_HOME}/graylog.jar \
+      server \
+      -f ${GRAYLOG_HOME}/config/graylog.conf
+
+---
+# Source: graylog/charts/community-operator/templates/database_roles.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: mongodb-database
+  namespace:  default 
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    verbs:
+      - get
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - patch
+      - delete
+      - get
+
+
+---
+# Source: graylog/charts/community-operator/templates/operator_roles.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind:  Role 
+metadata:
+  name: mongodb-kubernetes-operator
+  namespace: default
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  - services
+  - configmaps
+  - secrets
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - apps
+  resources:
+  - statefulsets
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - mongodbcommunity.mongodb.com
+  resources:
+  - mongodbcommunity
+  - mongodbcommunity/status
+  - mongodbcommunity/spec
+  - mongodbcommunity/finalizers
+  verbs:
+  - get
+  - patch
+  - list
+  - update
+  - watch
+
+
+---
+# Source: graylog/templates/role.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kong-graylog
+  labels:
+    app.kubernetes.io/name: graylog
+    helm.sh/chart: graylog-3.1.3
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/version: "7.2.3"
+rules:
+- apiGroups:
+    - ""
+  resources:
+    - pods
+    - secrets
+  verbs:
+    - get
+    - list
+    - patch
+---
+# Source: graylog/charts/community-operator/templates/database_roles.yaml
+kind: RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: mongodb-database
+  namespace:  default 
+subjects:
+  - kind: ServiceAccount
+    name: mongodb-database
+roleRef:
+  kind: Role
+  name: mongodb-database
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# Source: graylog/charts/community-operator/templates/operator_roles.yaml
+kind:  RoleBinding 
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: mongodb-kubernetes-operator
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: mongodb-kubernetes-operator
+  namespace: default
+roleRef:
+  kind:  Role 
+  name: mongodb-kubernetes-operator
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# Source: graylog/templates/rolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kong-graylog
+  labels:
+    helm.sh/chart: graylog-3.1.3
+    app.kubernetes.io/name: graylog
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "7.2.3"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kong-graylog
+subjects:
+- kind: ServiceAccount
+  name: kong-graylog
+---
+# Source: graylog/charts/opensearch/templates/service.yaml
+kind: Service
+apiVersion: v1
+metadata:
+  name: opensearch-cluster-master
+  labels:
+    helm.sh/chart: opensearch-3.7.0
+    app.kubernetes.io/name: opensearch
+    app.kubernetes.io/instance: kong
+    app.kubernetes.io/version: "3.7.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: opensearch-cluster-master
+  annotations:
+    {}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: opensearch
+    app.kubernetes.io/instance: kong
+  ports:
+  - name: http
+    protocol: TCP
+    port: 9200
+  - name: transport
+    protocol: TCP
+    port: 9300
+  - name: metrics
+    protocol: TCP
+    port: 9600
+
+---
+# Source: graylog/charts/opensearch/templates/service.yaml
+kind: Service
+apiVersion: v1
+metadata:
+  name: opensearch-cluster-master-headless
+  labels:
+    helm.sh/chart: opensearch-3.7.0
+    app.kubernetes.io/name: opensearch
+    app.kubernetes.io/instance: kong
+    app.kubernetes.io/version: "3.7.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: opensearch-cluster-master
+  annotations:
+    service.alpha.kubernetes.io/tolerate-unready-endpoints: "true"
+spec:
+  clusterIP: None # This is needed for statefulset hostnames like opensearch-0 to resolve
+  # Create endpoints also if the related pod isn't ready
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/name: opensearch
+    app.kubernetes.io/instance: kong
+  ports:
+  - name: http
+    port: 9200
+  - name: transport
+    port: 9300
+  - name: metrics
+    port: 9600
+
+---
+# Source: graylog/templates/headless-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong-graylog
+  labels:
+    helm.sh/chart: graylog-3.1.3
+    app.kubernetes.io/name: graylog
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "7.2.3"
+  annotations:
+    service.alpha.kubernetes.io/tolerate-unready-endpoints: "true"
+spec:
+  ports:
+    - name: graylog
+      port: 9000
+  type: ClusterIP
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/name: graylog
+    app.kubernetes.io/instance: "kong"
+
+---
+# Source: graylog/templates/master-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong-graylog-master
+  labels:
+    helm.sh/chart: graylog-3.1.3
+    app.kubernetes.io/name: graylog
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "7.2.3"
+    graylog-role: "master"
+spec:
+  ports:
+    - name: graylog
+      port: 9000
+      protocol: TCP
+      targetPort: 9000
+  selector:
+    app.kubernetes.io/name: graylog
+    app.kubernetes.io/instance: "kong"
+    statefulset.kubernetes.io/pod-name: kong-graylog-0
+  type: "ClusterIP"
+---
+# Source: graylog/templates/web-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong-graylog-web
+  labels:
+    helm.sh/chart: graylog-3.1.3
+    app.kubernetes.io/name: graylog
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "7.2.3"
+    app.kubernetes.io/component: "web"
+spec:
+  ports:
+    - name: graylog
+      port: 9000
+      protocol: TCP
+      targetPort: 9000
+    - name: gelf
+      port: 12201
+      protocol: TCP
+      targetPort: 12201
+  selector:
+    app.kubernetes.io/name: graylog
+    app.kubernetes.io/instance: "kong"
+  type: "ClusterIP"
+---
+# Source: graylog/charts/community-operator/templates/operator.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    email: support@mongodb.com
+  labels:
+    owner: mongodb
+  name: mongodb-kubernetes-operator
+  namespace: default
+spec:
+  replicas:  1
+  selector:
+    matchLabels:
+      name: mongodb-kubernetes-operator
+  strategy:
+    rollingUpdate:
+      maxUnavailable: 1
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        name: mongodb-kubernetes-operator
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchExpressions:
+                  - key: name
+                    operator: In
+                    values:
+                      - mongodb-kubernetes-operator
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - command:
+            - /usr/local/bin/entrypoint
+          env:
+            - name: WATCH_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: OPERATOR_NAME
+              value: mongodb-kubernetes-operator
+            - name: AGENT_IMAGE
+              value: "quay.io/mongodb/mongodb-agent-ubi:108.0.6.8796-1"
+            - name: VERSION_UPGRADE_HOOK_IMAGE
+              value: "quay.io/mongodb/mongodb-kubernetes-operator-version-upgrade-post-start-hook:1.0.10"
+            - name: READINESS_PROBE_IMAGE
+              value: "quay.io/mongodb/mongodb-kubernetes-readinessprobe:1.0.23"
+            - name: MONGODB_IMAGE
+              value: mongodb-community-server
+            - name: MONGODB_REPO_URL
+              value: docker.io/mongodb
+            - name: MDB_IMAGE_TYPE
+              value: ubi8
+          image: quay.io/mongodb/mongodb-kubernetes-operator:0.13.0
+          imagePullPolicy: Always
+          name: mongodb-kubernetes-operator
+          resources:
+            limits:
+              cpu: 1100m
+              memory: 1Gi
+            requests:
+              cpu: 500m
+              memory: 200Mi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 2000
+      serviceAccountName: mongodb-kubernetes-operator
+
+---
+# Source: graylog/charts/opensearch/templates/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: opensearch-cluster-master
+  labels:
+    helm.sh/chart: opensearch-3.7.0
+    app.kubernetes.io/name: opensearch
+    app.kubernetes.io/instance: kong
+    app.kubernetes.io/version: "3.7.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: opensearch-cluster-master
+  annotations:
+    majorVersion: "3"
+spec:
+  serviceName: opensearch-cluster-master-headless
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opensearch
+      app.kubernetes.io/instance: kong
+  replicas: 3
+  podManagementPolicy: Parallel
+  updateStrategy:
+    type: RollingUpdate
+  volumeClaimTemplates:
+  - metadata:
+      name: opensearch-cluster-master
+    spec:
+      accessModes:
+      - "ReadWriteOnce"
+      resources:
+        requests:
+          storage: "8Gi"
+  template:
+    metadata:
+      name: "opensearch-cluster-master"
+      labels:
+        helm.sh/chart: opensearch-3.7.0
+        app.kubernetes.io/name: opensearch
+        app.kubernetes.io/instance: kong
+        app.kubernetes.io/version: "3.7.0"
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: opensearch-cluster-master
+      annotations:
+        configchecksum: 72520effee01da1f5dd6a410450773b09089b86d07195c8ae28c0033d4fe603
+    spec:
+      securityContext:
+        fsGroup: 1000
+        runAsUser: 1000
+      automountServiceAccountToken: false
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 1
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchExpressions:
+                - key: app.kubernetes.io/instance
+                  operator: In
+                  values:
+                  - kong
+                - key: app.kubernetes.io/name
+                  operator: In
+                  values:
+                  - opensearch
+      terminationGracePeriodSeconds: 120
+      volumes:
+      - name: config
+        configMap:
+          name: opensearch-cluster-master-config
+      - emptyDir: {}
+        name: config-emptydir
+      enableServiceLinks: true
+      initContainers:
+      - name: fsgroup-volume
+        image: "busybox:latest"
+        imagePullPolicy: "IfNotPresent"
+        command: ['sh', '-c']
+        args:
+          - 'chown -R 1000:1000 /usr/share/opensearch/data'
+        securityContext:
+          runAsUser: 0
+        resources:
+          {}
+        volumeMounts:
+          - name: "opensearch-cluster-master"
+            mountPath: /usr/share/opensearch/data
+      - name: configfile
+        image: "opensearchproject/opensearch:3.7.0"
+        imagePullPolicy: "IfNotPresent"
+        command:
+        - sh
+        - -c
+        - |
+          #!/usr/bin/env bash
+          cp -r /tmp/configfolder/*  /tmp/config/
+        securityContext:
+          capabilities:
+            drop:
+            - ALL
+          runAsNonRoot: true
+          runAsUser: 1000
+        resources:
+          {}
+        volumeMounts:
+          - mountPath: /tmp/config/
+            name: config-emptydir
+          - name: config
+            mountPath: /tmp/configfolder/opensearch.yml
+            subPath: opensearch.yml
+      containers:
+      - name: "opensearch"
+        securityContext:
+          capabilities:
+            drop:
+            - ALL
+          runAsNonRoot: true
+          runAsUser: 1000
+
+        image: "opensearchproject/opensearch:3.7.0"
+        imagePullPolicy: "IfNotPresent"
+        readinessProbe:
+          failureThreshold: 3
+          periodSeconds: 5
+          tcpSocket:
+            port: 9200
+          timeoutSeconds: 3
+        startupProbe:
+          failureThreshold: 30
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          tcpSocket:
+            port: 9200
+          timeoutSeconds: 3
+        ports:
+        - name: http
+          containerPort: 9200
+        - name: transport
+          containerPort: 9300
+        - name: metrics
+          containerPort: 9600
+        resources:
+          requests:
+            cpu: 100m
+            memory: 100Mi
+        env:
+        - name: node.name
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: cluster.initial_master_nodes
+          value: "opensearch-cluster-master-0,opensearch-cluster-master-1,opensearch-cluster-master-2,"
+        - name: discovery.seed_hosts
+          value: "opensearch-cluster-master-headless"
+        - name: cluster.name
+          value: "opensearch-cluster"
+        - name: network.host
+          value: "0.0.0.0"
+        - name: OPENSEARCH_JAVA_OPTS
+          value: "-Xmx128M -Xms128M -XX:-UseBASE64Intrinsics"
+        - name: node.roles
+          value: "master,ingest,data,remote_cluster_client,"
+        - name: plugins.security.ssl.http.enabled
+          value: "false"
+        - name: plugins.security.disabled
+          value: "true"
+        - name: OPENSEARCH_INITIAL_ADMIN_PASSWORD
+          value: Graylog@2024
+        volumeMounts:
+        - name: "opensearch-cluster-master"
+          mountPath: /usr/share/opensearch/data
+        - name: config-emptydir
+          mountPath: /usr/share/opensearch/config/opensearch.yml
+          subPath: opensearch.yml
+
+---
+# Source: graylog/templates/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kong-graylog
+  labels:
+    helm.sh/chart: graylog-3.1.3
+    app.kubernetes.io/name: graylog
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "7.2.3"
+spec:
+  serviceName: kong-graylog
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: graylog
+      app.kubernetes.io/instance: "kong"
+      app.kubernetes.io/managed-by: "Helm"
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: graylog-3.1.3
+        app.kubernetes.io/name: graylog
+        app.kubernetes.io/instance: "kong"
+        app.kubernetes.io/managed-by: "Helm"
+        app.kubernetes.io/version: "7.2.3"
+      annotations:
+    spec:
+      serviceAccountName: kong-graylog
+
+      securityContext:
+        fsGroup: 1100
+        fsGroupChangePolicy: Always
+      initContainers:
+        - name: "setup"
+          image: alpine
+          imagePullPolicy: IfNotPresent
+          # Graylog journal will recursive in every subdirectories. Any invalid format directories will cause errors
+          command:
+            - /bin/sh
+            - -c
+            - |
+              rm -rf /usr/share/graylog/data/journal/lost+found
+              GRAYLOG_HOME=/usr/share/graylog
+              chown -R 1100:1100 ${GRAYLOG_HOME}/data/
+          securityContext:
+            runAsUser: 0 # We require permission to change the volume owner
+          env:
+          volumeMounts:
+            - name: journal
+              mountPath: /usr/share/graylog/data/journal
+      containers:
+        - name: graylog-server
+          image: "graylog/graylog:7.2.3"
+          imagePullPolicy: "IfNotPresent"
+          command:
+            - /entrypoint.sh
+          env:
+            # Kubernetes Auto Master Selection
+            # https://go2docs.graylog.org/5-0/downloading_and_installing_graylog/docker_installation.htm#KubernetesAutomaticMasterSelection
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: GRAYLOG_SERVER_JAVA_OPTS
+              value: "-Dlog4j2.formatMsgNoLookups=true -Djdk.tls.acknowledgeCloseNotify=true -XX:+UnlockExperimentalVMOptions -XX:-OmitStackTraceInFastThrow -XX:+UseG1GC -server -XX:-UseBASE64Intrinsics -Xms16g -Xmx16g"
+            - name: GRAYLOG_PASSWORD_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: kong-graylog
+                  key: graylog-password-secret
+            - name: GRAYLOG_ROOT_PASSWORD_SHA2
+              valueFrom:
+                secretKeyRef:
+                  name: kong-graylog
+                  key: graylog-password-sha2
+            - name: GRAYLOG_MONGODB_URI
+              valueFrom:
+                secretKeyRef:
+                  name: kong-graylog-mongodb-graylog-graylog # format: <metadata.name>-<auth-db>-<username>
+                  key: connectionString.standard
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            runAsGroup: 1100
+            runAsNonRoot: true
+            runAsUser: 1100
+            seccompProfile:
+              type: RuntimeDefault
+          ports:
+            - containerPort: 9000
+              name: graylog
+            - containerPort: 12201
+              name: gelf
+              protocol: TCP
+          resources:
+            limits:
+              cpu: "1"
+            requests:
+              cpu: 200m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /api
+              port: 9000
+            initialDelaySeconds: 60
+            periodSeconds: 60
+            failureThreshold: 3
+            successThreshold: 1
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api
+              port: 9000
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 3
+            successThreshold: 1
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /api/system/lbstatus
+              port: 9000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+            successThreshold: 1
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: journal
+              mountPath: /usr/share/graylog/data/journal
+            - name: config
+              mountPath: /usr/share/graylog/config
+            - name: entrypoint
+              mountPath: /entrypoint.sh
+              subPath: entrypoint.sh
+      terminationGracePeriodSeconds: 120
+      volumes:
+        - name: config
+          configMap:
+            name: kong-graylog
+            items:
+              - key: graylog.conf
+                path: graylog.conf
+                mode: 292 # 0444
+              - key: log4j2.xml
+                path: log4j2.xml
+                mode: 292 # 0444
+        - name: entrypoint
+          configMap:
+            name: kong-graylog
+            items:
+              - key: entrypoint.sh
+                path: entrypoint.sh
+                mode: 365 # 0555
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: journal
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: "20Gi"
+
+---
+# Source: graylog/templates/mongodb-community.yaml
+apiVersion: mongodbcommunity.mongodb.com/v1
+kind: MongoDBCommunity
+metadata:
+  name: kong-graylog-mongodb
+spec:
+  members: 3
+  type: ReplicaSet
+  version: "7.0.28"
+  security:
+    authentication:
+      modes: ["SCRAM"] # Standard password authentication
+  users:
+    - name: graylog
+      db: graylog
+      passwordSecretRef:
+        # This secret will be created by the operator
+        name: kong-graylog-mongodb
+      roles:
+        - name: readWrite
+          db: graylog
+        # Graylog 7.2 converts cluster_events to a capped collection via collMod/convertToCapped.
+        - name: dbAdmin
+          db: graylog
+        - name: clusterMonitor
+          db: admin
+      scramCredentialsSecretName: graylog
+  additionalConnectionStringConfig:
+    authSource: "graylog"
+    connectTimeoutMS: "300000"
+  statefulSet:
+    spec:
+      template:
+        spec:
+      volumeClaimTemplates:
+        - metadata:
+            name: data-volume
+          spec:
+            resources:
+              requests:
+                storage: 8Gi

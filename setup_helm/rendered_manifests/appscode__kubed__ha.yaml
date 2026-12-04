@@ -1,0 +1,233 @@
+---
+# Source: kubed/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kubed
+  namespace: default
+  labels:
+    helm.sh/chart: kubed-v0.13.2
+    app.kubernetes.io/name: kubed
+    app.kubernetes.io/instance: kubed
+    app.kubernetes.io/version: "v0.13.2"
+    app.kubernetes.io/managed-by: Helm
+---
+# Source: kubed/templates/apiregistration.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: kubed-apiserver-cert
+  namespace: default
+  labels:
+    helm.sh/chart: kubed-v0.13.2
+    app.kubernetes.io/name: kubed
+    app.kubernetes.io/instance: kubed
+    app.kubernetes.io/version: "v0.13.2"
+    app.kubernetes.io/managed-by: Helm
+type: Opaque
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUROekNDQWgrZ0F3SUJBZ0lSQUtyMU9vQjY3R1pYN2tQTHo4MUc2MjR3RFFZSktvWklodmNOQVFFTEJRQXcKRFRFTE1Ba0dBMVVFQXhNQ1kyRXdIaGNOTWpZeE1qQTBNVEkwTmpFeVdoY05Nell4TWpBeE1USTBOakV5V2pBUQpNUTR3REFZRFZRUURFd1ZyZFdKbFpEQ0NBU0l3RFFZSktvWklodmNOQVFFQkJRQURnZ0VQQURDQ0FRb0NnZ0VCCkFPSGs1TlFrZk5MTWNVTGJJNXIrUFNwenZ0VWhkWXZNTTJQOW00U1ZNMUxMOXdyQ05HZHJYU2pJTkg2YnQ0TlEKR2wrM0w1RE0vRDhlY1BVaDIzZmk1MFBRSWhIL0c4YXJPTXR3bHh1UnphYnRQQWRycTF5aFQvWUJuU3hzNExTago0V2trNFpqK0FsNGlVMGI2UGNwOEZiRlE2Wm0zakIxMEdzTDgyS0p2TlIvZnhoc0pXdllQSHJjUWs2TGs0bUdhCklOejhMU09zZnNiQzVVYUpoRjAva09JaTdMcHpFNEpiVUZyQ1RNRURXQ01GUDR4UzUxVTUzRTE0TTlmcjFNOGcKOTRQQ3ptb2h5S05sQWE3NmFOWFkyT3k3RHI1V0E0SlpLRUhrWmlTdkF4Rm1JVy9TWUk0c2Ric2d5YzJDSUR2ZApNNmZnS3QwWHp5TnBWQ2RIRUtXbk0va0NBd0VBQWFPQmpqQ0JpekFPQmdOVkhROEJBZjhFQkFNQ0JhQXdIUVlEClZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01Bd0dBMVVkRXdFQi93UUNNQUF3SHdZRFZSMGoKQkJnd0ZvQVVYTHpXbG9zMWt1cmFzU2F2cFh3b1JZNzJqMkV3S3dZRFZSMFJCQ1F3SW9JTmEzVmlaV1F1WkdWbQpZWFZzZElJUmEzVmlaV1F1WkdWbVlYVnNkQzV6ZG1Nd0RRWUpLb1pJaHZjTkFRRUxCUUFEZ2dFQkFDTzdERXZwCmd4ejRxSFBXbHBYeE9TaVVzS1ZMNWlXeXAxVytvUTlDQ3huN3dMTHdYR3ExWVN3WFg3YUZ6T2pNeDU4WHdZakIKWjRGMDR1K3Nsem4zQU1TL0hIQ0tPaGUyalVCZ2l4Vmh0alROd2Q5UEFjYzlFSUlxcFNWaVQ4dm1SYkpjS0VSVwpMelcvejh0NDhBK3dOQjM3Z1JwMUxkQlYzNnpzWkhQQys5MCtZU3p5UnNwOUQydW5mR3YxWmNUWU1JK3p2Y2pRCm0xSmdXR3FQRGR2NkNVNFRBS1k5dWFybUt0eGVUNDB1NU9iTGordWs2cURGWDU0L3FQOEdtaVJTeG1yZ3Q4L2QKTFFNck5DNnl1amJ6WjAveUZHS2hrY3NkWlV0dXd2VG5yNC9PUHcvd0tMVGhlNVRvcGFBTjhjMVZzclEvd3hTbwpmcWZyRFVDVVY1YUVEUUU9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBNGVUazFDUjgwc3h4UXRzam12NDlLbk8rMVNGMWk4d3pZLzJiaEpVelVzdjNDc0kwCloydGRLTWcwZnB1M2cxQWFYN2N2a016OFB4NXc5U0hiZCtMblE5QWlFZjhieHFzNHkzQ1hHNUhOcHUwOEIydXIKWEtGUDlnR2RMR3pndEtQaGFTVGhtUDRDWGlKVFJ2bzl5bndWc1ZEcG1iZU1IWFFhd3Z6WW9tODFIOS9HR3dsYQo5ZzhldHhDVG91VGlZWm9nM1B3dEk2eCt4c0xsUm9tRVhUK1E0aUxzdW5NVGdsdFFXc0pNd1FOWUl3VS9qRkxuClZUbmNUWGd6MSt2VXp5RDNnOExPYWlISW8yVUJydnBvMWRqWTdMc092bFlEZ2xrb1FlUm1KSzhERVdZaGI5SmcKaml4MXV5REp6WUlnTzkwenArQXEzUmZQSTJsVUowY1FwYWN6K1FJREFRQUJBb0lCQUJCVFJZSmJaMkNvcThyTwp6RGVkc00xS1NORmR0Z0ZneEVTeFd3cnRsQ1JPQ2Zya3ZDVjVQenRTU2hEdHIxNkxGeUl4dXFYMnI5MkpQLy94CjdzclptQ2h3emZXS1ZVeVBWVVJ4VFBVT0hYOE1pQmtWTVVZNWdPNDJMRkM5OGFObkcwUkpDUkRRZlZxbVA3OG4KdzAxelF2SVVvZWZ5WkVCQXJYL0lCdDZwQzMxK2E0SFpvVlZCbGhBS3JTVFM2ZGMvZ3I0UThqeWRCUTlJQTNGYgpSL2w0dGRiemxEd2ZxNVQwK3IvT2FCQllFMStBVjN0Y2ZTQjVzaGwvQ0hXVy9uc213VnN6Q3hIS0djTnFZRVVuCnI0OUdnK085dUg4cU1Xd2RUVGpEUUEyTXhhN2hIU1VjYmtJZStuOUIydjVpMWNyZXRwZEhVNXQrc0JZa1JZVGcKZ2Zyc0NuMENnWUVBNmFhYmVMNnc1bmFPaXp4aXdBSVRoZ1pjL3ZrNFA3R20rRTR3REFwZU1Wb1hxakZhSGxUawpBQVpzYTk3akdZNmtFa1Y2RnhOWnlvNHJ4emNXMWlRQ2xtVjBCUndZZERRMisrR096OTBzdk94SnRiQzk1RlFUClN2Nnh2LzB0QlRSejJ2MGYwMDY5b0lrMGI3ajRoOUNOSnlXYnF6and1S2EwZzMrenpGTWtjNWNDZ1lFQTk0QloKVVErOFRkSDBDR1F5K0FITk95TmoxYldhQWxtSVlpWXB1Y3ErckpKQlB2djZPQk53QTg1TTZjTFN4UXNnR2V5LwpLdFJYMEVnelhZenordEt3VGoxQnlCL3d2anllQTRXSkxhOElwd3FKQWs4REJQeGRDS0FWc0NWN09RZm94MitSClJkcUd2bCtCTExnUkZ2ZDk0R2QveDZWVGFlVllwRVYwWURtY1J1OENnWUVBanVjaWdiZ0hrLzBBODdITUorbGQKTFlTb3poMTVSS09RSHFBYmpOR3VpSHEwckpnZ3FScDhsSE5aVHFSMHU0WGRYWHQyejdRN0g4TFNqYlpvMWpJUwpEeEFmNUp3cGJMRWV5L0ZKbW1LSTRVZVhVWE8yd0hhWGtpK3lZVjBrY3VHQTFuZ29SZUlMNHFyb0Vrak1ZS3l5CkdEWk5QbXpGOWZtbndDR1R3eTA2eHlNQ2dZQUJqMGlBejBXVGcvZ3l1VmJzNHk0RTZtTXRySmhNM1gyVGlNUUkKakxPSTZOOEtZNUlmR2xoQlhlSjBNcXNiWE1lV0FqenVLeXBtZ0ozNlAvSWxxWUE4N2Z2bEkvWmpiSVJlWjFBRwovcXhpU1JtMTd3T0kyNEpHbEtPdVdYNGVUT04xcGtsWEZGcDNCcWtNdkJnM2VkWE1QVHE3NmxuTk9Bbkg5endWCmd5ZHQ5d0tCZ1FDUmtRQy9peXV5SldYTWQrR3owSi9PV0VvREM5UXFuTTJCVzltQnZMeXJZcDNyS0lVaUNiZDkKbEs0eUpOOWxldTFRdm5xL1N5Y1hXb3FCcmM3Y0J6bjJXU2Z1Z0ZrU0EwVnVMTnVxSnNYSS9INkJ3NlBIZVlXNQpMc0xhTzlRV2RUUmwxVlA4RkZmek5JeUNTTlFYZUlwcmVmUmhLU3RYa3QrbTNZcCtuaWtNYVE9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=
+
+---
+# Source: kubed/templates/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: kubed
+  namespace: default
+  labels:
+    helm.sh/chart: kubed-v0.13.2
+    app.kubernetes.io/name: kubed
+    app.kubernetes.io/instance: kubed
+    app.kubernetes.io/version: "v0.13.2"
+    app.kubernetes.io/managed-by: Helm
+data:
+
+---
+# Source: kubed/templates/cluster-role.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kubed
+  labels:
+    helm.sh/chart: kubed-v0.13.2
+    app.kubernetes.io/name: kubed
+    app.kubernetes.io/instance: kubed
+    app.kubernetes.io/version: "v0.13.2"
+    app.kubernetes.io/managed-by: Helm
+rules:
+- apiGroups: [""]
+  resources:
+  - configmaps
+  - secrets
+  verbs: ["get", "create", "patch", "delete", "list", "watch"]
+- apiGroups: [""]
+  resources:
+  - namespaces
+  verbs: ["get", "list", "watch"]
+- apiGroups: [""]
+  resources:
+  - nodes
+  verbs: ["list"]
+- apiGroups: [""]
+  resources:
+  - events
+  verbs: ["create"]
+
+---
+# Source: kubed/templates/apiregistration.yaml
+# to delegate authentication and authorization
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kubed-apiserver-auth-delegator
+  labels:
+    helm.sh/chart: kubed-v0.13.2
+    app.kubernetes.io/name: kubed
+    app.kubernetes.io/instance: kubed
+    app.kubernetes.io/version: "v0.13.2"
+    app.kubernetes.io/managed-by: Helm
+roleRef:
+  kind: ClusterRole
+  apiGroup: rbac.authorization.k8s.io
+  name: system:auth-delegator
+subjects:
+- kind: ServiceAccount
+  name: kubed
+  namespace: default
+
+---
+# Source: kubed/templates/cluster-role-binding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kubed
+  labels:
+    helm.sh/chart: kubed-v0.13.2
+    app.kubernetes.io/name: kubed
+    app.kubernetes.io/instance: kubed
+    app.kubernetes.io/version: "v0.13.2"
+    app.kubernetes.io/managed-by: Helm
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kubed
+subjects:
+- kind: ServiceAccount
+  name: kubed
+  namespace: default
+
+---
+# Source: kubed/templates/apiregistration.yaml
+# to read the config for terminating authentication
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kubed-apiserver-extension-server-authentication-reader
+  namespace: kube-system
+  labels:
+    helm.sh/chart: kubed-v0.13.2
+    app.kubernetes.io/name: kubed
+    app.kubernetes.io/instance: kubed
+    app.kubernetes.io/version: "v0.13.2"
+    app.kubernetes.io/managed-by: Helm
+roleRef:
+  kind: Role
+  apiGroup: rbac.authorization.k8s.io
+  name: extension-apiserver-authentication-reader
+subjects:
+- kind: ServiceAccount
+  name: kubed
+  namespace: default
+
+---
+# Source: kubed/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubed
+  namespace: default
+  labels:
+    helm.sh/chart: kubed-v0.13.2
+    app.kubernetes.io/name: kubed
+    app.kubernetes.io/instance: kubed
+    app.kubernetes.io/version: "v0.13.2"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  ports:
+  # Port used to expose admission webhook apiserver
+  - name: api
+    port: 443
+    targetPort: 8443
+  selector:
+    app.kubernetes.io/name: kubed
+    app.kubernetes.io/instance: kubed
+
+---
+# Source: kubed/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubed
+  namespace: default
+  labels:
+    helm.sh/chart: kubed-v0.13.2
+    app.kubernetes.io/name: kubed
+    app.kubernetes.io/instance: kubed
+    app.kubernetes.io/version: "v0.13.2"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kubed
+      app.kubernetes.io/instance: kubed
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kubed
+        app.kubernetes.io/instance: kubed
+      annotations:
+        checksum/apiregistration.yaml: eee9b8c2b383b72673b2d72c9836baedefaccf1f96b397ec05de0a14a652468b
+    spec:
+      serviceAccountName: kubed
+      containers:
+      - name: kubed
+        securityContext:
+          {}
+        image: appscode/kubed:v0.13.2
+        imagePullPolicy: IfNotPresent
+        args:
+        - run
+        - --v=3
+        - --secure-port=8443
+        - --audit-log-path=-
+        - --tls-cert-file=/var/serving-cert/tls.crt
+        - --tls-private-key-file=/var/serving-cert/tls.key
+        - --use-kubeapiserver-fqdn-for-aks=true
+        - --enable-analytics=true
+        - --cluster-name=unicorn
+        ports:
+        - containerPort: 8443
+        resources:
+          {}
+        volumeMounts:
+        - name: config
+          mountPath: /srv/kubed
+        - name: scratch
+          mountPath: /tmp
+        - mountPath: /var/serving-cert
+          name: serving-cert
+      volumes:
+      - name: config
+        secret:
+          secretName: kubed
+      - name: scratch
+        emptyDir: {}
+      - name: serving-cert
+        secret:
+          defaultMode: 420
+          secretName: kubed-apiserver-cert
+      securityContext:
+        fsGroup: 65535

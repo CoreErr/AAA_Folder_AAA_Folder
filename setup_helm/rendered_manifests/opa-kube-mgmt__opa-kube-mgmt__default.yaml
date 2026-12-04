@@ -1,0 +1,222 @@
+---
+# Source: opa-kube-mgmt/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: opa-kube-mgmt
+  labels:
+    app: opa-kube-mgmt
+    chart: opa-kube-mgmt-11.0.14
+    release: "opa-kube-mgmt"
+    heritage: "Helm"
+
+---
+# Source: opa-kube-mgmt/templates/webhookconfiguration.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: opa-kube-mgmt-cert
+  labels:
+    app: opa-kube-mgmt
+    chart: "opa-kube-mgmt-11.0.14"
+    release: "opa-kube-mgmt"
+    heritage: "Helm"
+type: Opaque
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURVVENDQWptZ0F3SUJBZ0lRVm1rRVVuditIaHdTV0ZwcXZuVGpXekFOQmdrcWhraUc5dzBCQVFzRkFEQWIKTVJrd0Z3WURWUVFERXhCdmNHRXRZV1J0YVhOemFXOXVMV05oTUI0WERUSTJNVEl3TkRFeU5EZzFOVm9YRFRNMgpNVEl3TVRFeU5EZzFOVm93SkRFaU1DQUdBMVVFQXhNWmIzQmhMV3QxWW1VdGJXZHRkQzVrWldaaGRXeDBMbk4yCll6Q0NBU0l3RFFZSktvWklodmNOQVFFQkJRQURnZ0VQQURDQ0FRb0NnZ0VCQUszYXZoSW1LL2pYd1JUUk5JS0gKYUNYZHZwSjlIWExIdEtXZlZROVJRVDlDdUVsczBrRVNWMm16OVI5UjQ2eDhDOEtud0FMMUxSaVVCLy8yRnNnUQpxUm5sNGRzOXhwS292QmVDczExQWpzWFBiMGJOb21qdzFDcFVxejI3SnhvU09la0UvNGt1WlF0TjV1STFzdGJCCnd4SWw2VG9NQTRFSFFGTUppZmJhcjZweXRpV0FUdWZtU0NzTG5FaGZId0JYajJSdHc2cWxmbkRwT0t3V3MrakoKZVpOQ2kyWEk3dGczRjZOSVoxTWRqNldvOUF0RlNYZFM4YnNSdVNMOG1RWE1oOHVkRUhOb0M1YTJQMng4VGcreQplcU1NVDJRa291NFllMmhacTJoSENRT0lTYkdIcVE5VW5rSW5MUTRDalFkbXVJeFF4OGNQcnN5RkpWNDlFbGk2ClVKRUNBd0VBQWFPQmh6Q0JoREFPQmdOVkhROEJBZjhFQkFNQ0JhQXdIUVlEVlIwbEJCWXdGQVlJS3dZQkJRVUgKQXdFR0NDc0dBUVVGQndNQ01Bd0dBMVVkRXdFQi93UUNNQUF3SHdZRFZSMGpCQmd3Rm9BVW1Fc0FYQ1FSYktLMApBTWxsUjgrK1I2NW9jOTh3SkFZRFZSMFJCQjB3RzRJWmIzQmhMV3QxWW1VdGJXZHRkQzVrWldaaGRXeDBMbk4yCll6QU5CZ2txaGtpRzl3MEJBUXNGQUFPQ0FRRUFpWmV3ZXhiWEtSZUpZSXJzM0wxTnJoc2dpZjBWOHU1dmFsa1AKODlTL3o4SU9kREowdmlZWnViMU1QS2k3UU9DOENTT2I0OEo1Ry9DaGdoSDlvTlVSdHNjNEVKdE84Y0xtYTBsbQovRTV1SjY4T1JrOWEwVzdIWURzei9FU1FranJ0K2dRSHdnMnRuNkdObllWNnRjZUVOVVkveGN1WVdBWHVSR3NTCmZQU1E5MlhQQ3RKUFlOZ2xqWkl4VFdWWFFIRjh5TjhWSk9YNkpNVEppVnZjTXNaM216allDZENubmFGb2J2V2cKc2tLOTl4eFFXU2tYdHRlTmxZaERZSUo5Nkt3Y3hYbXhkY3NUdHhSbGN5SXZLYWxDNmt3S241OUZyYzZJU1duWQo1V21abXVEaXhGWExBendNL2Myb3ZsWFZBSFUrYW9BMjI5VThaWFI0NmRReC8vclpQQT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBcmRxK0VpWXIrTmZCRk5FMGdvZG9KZDIra24wZGNzZTBwWjlWRDFGQlAwSzRTV3pTClFSSlhhYlAxSDFIanJId0x3cWZBQXZVdEdKUUgvL1lXeUJDcEdlWGgyejNHa3FpOEY0S3pYVUNPeGM5dlJzMmkKYVBEVUtsU3JQYnNuR2hJNTZRVC9pUzVsQzAzbTRqV3kxc0hERWlYcE9nd0RnUWRBVXdtSjl0cXZxbksySllCTwo1K1pJS3d1Y1NGOGZBRmVQWkczRHFxVitjT2s0ckJhejZNbDVrMEtMWmNqdTJEY1hvMGhuVXgyUHBhajBDMFZKCmQxTHh1eEc1SXZ5WkJjeUh5NTBRYzJnTGxyWS9iSHhPRDdKNm93eFBaQ1NpN2hoN2FGbXJhRWNKQTRoSnNZZXAKRDFTZVFpY3REZ0tOQjJhNGpGREh4dyt1eklVbFhqMFNXTHBRa1FJREFRQUJBb0lCQUF5UjlNMDJJbGJITHNnMQpDaUZuN2ZGUzg1eisyOXE1TXNnSTJhc1dXbXZiQkowV2Q2dEp5clV6VkVWVDgreThPVk4xTW81a01NTUdyUDltClNTWmxBZjBENEkwc0RjZjcyRUd3Nnd3U2gyQXBDK2dvSlJhR1Z5aktYMmxDdDJTTXJkQTUwc29WNXl0bWtndUkKQzJxNHJzU0lwakRTdm93ZFBKcmtaU3ZLaXduOVM3dDhSMlZvUUp5RElFTGh2VXVuYS9yVlU4NlhkYldacGN1YwpXWEphZkluYURhVTMrNkFnbHpyWU54WmRjWmhGNFNGWnJvVDdGdlBjNkJIL0RTMnJLU1RCSTEzbjEzSUNlanh0Cnc4QmFNang0ZUpCVktULzRwQ2ZsbWtoVXhpZVY4MFNUUnc5a0dmQVkzNlVoWXRmSUZZZ1ZGWXBMZjdMQ1hvUnQKRS8wOWRUc0NnWUVBeHNhd05wTUszL3dLWUdreWhmcEFrd1doVThQUkwxVmVaY2FjUHl6UzZlenFMWnh1Sk9EOQpvL3QzNkNVdzlTZzRQUGlKbHpKRGVZT0p0bm5MNlNNcm9EWC9TR0FNZmg0eFA0NFdWWmdITnhkK1lLU1Rtbkh3CmpIRU84dnpvOURIMWpZcFJCUndTd3B4YWJmRmZYV0lYN2U1UWxjMk9Xd284SzRSOGI0YWZiRmNDZ1lFQTMrZGoKaVlGQ0RmSlpMRFExMm9Jc3VVK1M1SEJxL3pwRGRqT2VVMnFobkovcFExT0xoMFBtNkpIOXVFZXhWdkpGbTZTTwo2bzQ3YkVlamRYOVhRSGtFYmdnVXl4Sll6aXlsRTg4cHY5ZWw4QU04bjFCNlZvU0pMQ3pEWUhGQTA4ZUx1RFU3CkNVUVpCaURGcC9ZeVZBWGErSWVucXZIQUd1L243bUdZTTlYSUdWY0NnWUVBcjF1cEtQd2ZvK25kM1ovd2luRnoKZGtDSlNqUjkzcHdaWXdBTDUwL0w0Y0szOVBVRDFsVUdiaHZ5ZEVJYkpxd01zUDB4cE1rYTdhQTFaVjJkbmxjQQpyWjMxVUF3citUYjVpMi8yRkJ6Q2dMK2hKZkVLcGozT1VKZU04S0JkZ3RCd0tDWFZ4QVE0S0tkMnYzY3BBbUQvCmEwL0tsOTEzc0trZTIrVk5RYllwL3BFQ2dZRUEzNUtOTWFCLzlLMHBuWm9FckV1UG5QcDRFdUt0OUd5Wk1FNGEKcWZDdnIxVjk5bHhWMXB0VzFxUHdWVEpCUWpCb2tTR2dFMVl5djh4SXkrcDdsVVZCeHgwS3BqdUxzVk9qQWtTNQp5M1hwbTkrZmlQVXpNM0RrQjlncXZ3SlhXU0RId3doa0NyeVV3Q201TkI0QjR5UjFvZlRTMXo3T05CZVozODVUCnpHNkxmOEVDZ1lBOStTREloeUN0ODVSYUQwWDFTK29oQ2FwSTRZNnVOa1ZrVUJXbXRndHlHREJSNEQybHNSN1kKOVJuK3VJaUd3bHJiOGdEOU9jNHlaWkF1bnYzVVVYUnFmYzhwNlhLMXE3VmZxckJhMGNBMHl1eEc0d0J0dm1ETQpJVW1lNXdob2lwZk4rdFlmT0ZOaGQ0YVM1c0hxZVNrRWRSR1FsdFFBdFRjVFFJUUx6N2RHekE9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=
+
+---
+# Source: opa-kube-mgmt/templates/rbac-mgmt.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  labels:
+    app: opa-kube-mgmt
+    chart: opa-kube-mgmt-11.0.14
+    release: opa-kube-mgmt
+    component: mgmt
+  name: opa-kube-mgmt-mgmt
+  namespace: default
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list", "watch", "update", "patch"]
+
+---
+# Source: opa-kube-mgmt/templates/rbac-mgmt.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    app: opa-kube-mgmt
+    chart: opa-kube-mgmt-11.0.14
+    release: opa-kube-mgmt
+    component: mgmt
+  name: opa-kube-mgmt-mgmt
+  namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: opa-kube-mgmt-mgmt
+subjects:
+  - kind: ServiceAccount
+    name: opa-kube-mgmt
+    namespace: default
+---
+# Source: opa-kube-mgmt/templates/service.yaml
+kind: Service
+apiVersion: v1
+metadata:
+  name: opa-kube-mgmt
+  labels:
+    app: opa-kube-mgmt
+    chart: "opa-kube-mgmt-11.0.14"
+    release: "opa-kube-mgmt"
+    heritage: "Helm"
+spec:
+  selector:
+    app: opa-kube-mgmt
+  ports:
+  - name: opa
+    port: 8181
+    targetPort: opa
+
+---
+# Source: opa-kube-mgmt/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opa-kube-mgmt
+  labels:
+    app: opa-kube-mgmt
+    chart: "opa-kube-mgmt-11.0.14"
+    release: "opa-kube-mgmt"
+    heritage: "Helm"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: opa-kube-mgmt
+  template:
+    metadata:
+      annotations:
+      labels:
+        app: opa-kube-mgmt
+      name: opa-kube-mgmt
+    spec:
+      initContainers:
+        - name: initpolicy
+          image: openpolicyagent/kube-mgmt:11.0.14
+          imagePullPolicy: IfNotPresent
+          resources:
+            {}
+          command:
+          - /bin/sh
+          - -c
+          - |
+            tr -dc 'A-F0-9' < /dev/urandom | dd bs=1 count=32 2>/dev/null > /bootstrap/mgmt-token
+            TOKEN=`cat /bootstrap/mgmt-token`
+            cat > /bootstrap/authz.rego <<EOF
+            package system.authz
+            import rego.v1
+            default allow := false
+            # Allow anonymous access to the default policy decision.
+            allow if { input.path = [""]; input.method == "POST" }
+            allow if { input.path = [""]; input.method == "GET" }
+            # This is only used for health check in liveness and readiness probe
+            allow if { input.path = ["health"]; input.method == "GET" }
+            allow if { input.identity == "$TOKEN" }
+            EOF
+          volumeMounts:
+            - name: bootstrap
+              mountPath: /bootstrap
+      containers:
+        - name: opa
+          ports:
+          - name: opa
+            containerPort: 8181
+          image: "openpolicyagent/opa:1.19.0"
+          imagePullPolicy: IfNotPresent
+          env:
+          resources:
+            {}
+          args:
+            - "run"
+            - "--server"
+            - "--tls-cert-file=/certs/tls.crt"
+            - "--tls-private-key-file=/certs/tls.key"
+            - "--addr=0.0.0.0:8181"
+            - "--log-level=info"
+            - "--log-format=json"
+            - "--authentication=token"
+            - "--authorization=basic"
+            - "--ignore=.*"
+            - "/bootstrap"
+          volumeMounts:
+            - name: certs
+              readOnly: true
+              mountPath: /certs
+            - name: bootstrap
+              readOnly: true
+              mountPath: /bootstrap
+          readinessProbe:
+            httpGet:
+              path: /health
+              scheme: HTTPS
+              port: opa
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              scheme: HTTPS
+              port: opa
+            initialDelaySeconds: 10
+            periodSeconds: 15
+        - name: mgmt
+          image: openpolicyagent/kube-mgmt:11.0.14
+          imagePullPolicy: IfNotPresent
+          startupProbe:
+
+            failureThreshold: 5
+            httpGet:
+              path: /health
+              port: 8181
+              scheme: HTTPS
+            initialDelaySeconds: 20
+            successThreshold: 1
+            timeoutSeconds: 10
+          env:
+          resources:
+            
+            {}
+          args:
+            - --opa-auth-token-file=/bootstrap/mgmt-token
+            - --opa-url=https://127.0.0.1:8181/v1
+            - --opa-allow-insecure
+            - "--namespaces=default"
+            - "--enable-data=true"
+            - "--enable-policies=true"
+
+            - "--replicate-path=kubernetes"
+            - "--replicate-ignore-namespaces="
+          volumeMounts:
+            - name: bootstrap
+              readOnly: true
+              mountPath: /bootstrap
+      serviceAccountName: opa-kube-mgmt
+      volumes:
+        - name: certs
+          secret:
+            secretName: opa-kube-mgmt-cert
+        - name: bootstrap
+          emptyDir: {}
+      affinity:
+        {}
+      nodeSelector:
+        {}
+      tolerations:
+        []
+      topologySpreadConstraints:
+        []

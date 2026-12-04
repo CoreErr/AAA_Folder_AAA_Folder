@@ -1,0 +1,1186 @@
+---
+# Source: thanos/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+automountServiceAccountToken: true
+metadata:
+  name: thanos-thanos
+  namespace: default
+  labels:
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/part-of: thanos
+  annotations:
+    {}
+
+---
+# Source: thanos/templates/receive/configmap-hashrings.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: thanos-receive-hashrings
+  namespace: default
+  labels:
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/part-of: thanos
+    app.kubernetes.io/component: receive
+  annotations:
+    
+data:
+  hashrings.json: |
+    [
+      {
+        "endpoints": [
+          "thanos-receive-0.thanos-receive-headless.default.svc.cluster.local:10901",
+          "thanos-receive-1.thanos-receive-headless.default.svc.cluster.local:10901",
+          "thanos-receive-2.thanos-receive-headless.default.svc.cluster.local:10901"
+        ]
+      }
+    ]
+
+---
+# Source: thanos/templates/compactor/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: thanos-compactor
+  namespace: default
+  labels:
+    app.kubernetes.io/component: compactor
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/part-of: thanos
+  annotations:
+    
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 10902
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/component: compactor
+
+---
+# Source: thanos/templates/query/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: thanos-query
+  namespace: default
+  labels:
+    app.kubernetes.io/component: query
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/part-of: thanos
+  annotations:
+    
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 9090
+      targetPort: http
+    - name: grpc
+      port: 10901
+      targetPort: grpc
+  selector:
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/component: query
+
+---
+# Source: thanos/templates/receive/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: thanos-receive
+  namespace: default
+  labels:
+    app.kubernetes.io/component: receive
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/part-of: thanos
+  annotations:
+    
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 10902
+      targetPort: http
+    - name: remote-write
+      port: 10908
+      targetPort: remote-write
+  selector:
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/component: receive
+
+---
+# Source: thanos/templates/receive/service.yaml
+# Headless Service backing the StatefulSet: stable per-pod DNS for the hashring
+# endpoints. Like the per-shard Store Gateway Services, it intentionally omits
+# the `app.kubernetes.io/component: receive` metadata label so the shared
+# ServiceMonitor selects only the ClusterIP Service above and does not scrape
+# every pod twice.
+apiVersion: v1
+kind: Service
+metadata:
+  name: thanos-receive-headless
+  namespace: default
+  labels:
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/part-of: thanos
+  annotations:
+    
+spec:
+  clusterIP: None
+  type: ClusterIP
+  ports:
+    - name: grpc
+      port: 10901
+      targetPort: grpc
+  selector:
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/component: receive
+
+---
+# Source: thanos/templates/storegateway/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: thanos-storegateway
+  namespace: default
+  labels:
+    app.kubernetes.io/component: storegateway
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/part-of: thanos
+  annotations:
+    
+spec:
+  type: ClusterIP
+  ports:
+    # nodePorts are only valid on the aggregate Service while it has a cluster
+    # IP: sharding turns it headless, and the per-shard Services below cannot
+    # share one fixed node port.
+    - name: http
+      port: 10902
+      targetPort: http
+    - name: grpc
+      port: 10901
+      targetPort: grpc
+  selector:
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/component: storegateway
+
+---
+# Source: thanos/templates/query/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: thanos-query
+  namespace: default
+  labels:
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/part-of: thanos
+    app.kubernetes.io/component: query
+  annotations:
+    
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: thanos
+      app.kubernetes.io/instance: thanos
+      app.kubernetes.io/component: query
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: thanos
+        app.kubernetes.io/instance: thanos
+        app.kubernetes.io/part-of: thanos
+        app.kubernetes.io/component: query
+        
+      annotations:
+    spec:
+      serviceAccountName: thanos-thanos
+      
+      
+      
+      
+      containers:
+        - name: query
+          image: "quay.io/thanos/thanos:v0.42.5"
+          imagePullPolicy: IfNotPresent
+          args:
+            - query
+            - --http-address=0.0.0.0:9090
+            - --grpc-address=0.0.0.0:10901
+            # - --endpoint=thanos-storegateway:10901
+            - --endpoint=dnssrv+_grpc._tcp.thanos-storegateway.default.svc.cluster.local
+            - --endpoint=dnssrv+_grpc._tcp.thanos-receive-headless.default.svc.cluster.local
+            - --query.replica-label=prometheus_replica
+            - --query.replica-label=receive_replica
+            - --query.replica-label=ruler_replica
+            - "--log.level=info"
+          
+          
+          ports:
+            - name: http
+              containerPort: 9090
+            - name: grpc
+              containerPort: 10901
+          
+          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+          resources:
+            {}
+          
+          readinessProbe:
+            httpGet:
+              path: "/-/ready"
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+            successThreshold: 1
+          livenessProbe:
+            httpGet:
+              path: "/-/healthy"
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+            successThreshold: 1
+          startupProbe:
+            httpGet:
+              path: "/-/ready"
+              port: http
+            initialDelaySeconds: 0
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+            successThreshold: 1
+        
+      
+      
+      
+      
+      
+      
+      
+
+---
+# Source: thanos/templates/compactor/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: thanos-compactor
+  namespace: default
+  labels:
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/part-of: thanos
+    app.kubernetes.io/component: compactor
+  annotations:
+    
+spec:
+  serviceName: thanos-compactor
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: thanos
+      app.kubernetes.io/instance: thanos
+      app.kubernetes.io/component: compactor
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: thanos
+        app.kubernetes.io/instance: thanos
+        app.kubernetes.io/part-of: thanos
+        app.kubernetes.io/component: compactor
+        
+      annotations:
+        checksum/objstore-configuration: f421be6813c69c5fbfdf6517b8e989814c7d9c441620d2d4148a3c123f3c4d07
+    spec:
+      serviceAccountName: thanos-thanos
+      
+      
+      
+      
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: compactor
+          image: "quay.io/thanos/thanos:v0.42.5"
+          imagePullPolicy: IfNotPresent
+          args:
+            - compact
+            - --http-address=0.0.0.0:10902
+            - --objstore.config-file=/etc/thanos/objstore.yml
+            - --data-dir=/var/thanos/compact
+            - --wait
+            - --retention.resolution-raw=30d
+            - --retention.resolution-5m=90d
+            - --retention.resolution-1h=365d
+            - "--log.level=info"
+            - "--log.format=logfmt"
+            - "--consistency-delay=30m"
+          
+          
+          ports:
+            - name: http
+              containerPort: 10902
+          volumeMounts:
+            - name: data
+              mountPath: /var/thanos/compact
+            - name: objstore
+              mountPath: /etc/thanos
+              readOnly: true
+            
+          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+          resources:
+            {}
+          
+          readinessProbe:
+            httpGet:
+              path: "/-/ready"
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+            successThreshold: 1
+          livenessProbe:
+            httpGet:
+              path: "/-/healthy"
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+            successThreshold: 1
+          startupProbe:
+            httpGet:
+              path: "/-/ready"
+              port: http
+            initialDelaySeconds: 0
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+            successThreshold: 1
+        
+      
+      
+      
+      
+      
+      
+      volumes:
+        - name: objstore
+          secret:
+            secretName: thanos-objstore
+            items:
+              - key: objstore.yml
+                path: objstore.yml
+        
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels:
+          app.kubernetes.io/name: thanos
+          app.kubernetes.io/instance: thanos
+          app.kubernetes.io/part-of: thanos
+          app.kubernetes.io/component: compactor
+      spec:
+        accessModes:
+          - "ReadWriteOnce"        
+        resources:
+          requests:
+            storage: 10Gi
+
+---
+# Source: thanos/templates/receive/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: thanos-receive
+  namespace: default
+  labels:
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/part-of: thanos
+    app.kubernetes.io/component: receive
+  annotations:
+    
+spec:
+  serviceName: thanos-receive-headless
+  replicas: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: thanos
+      app.kubernetes.io/instance: thanos
+      app.kubernetes.io/component: receive
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: thanos
+        app.kubernetes.io/instance: thanos
+        app.kubernetes.io/part-of: thanos
+        app.kubernetes.io/component: receive
+        
+      annotations:
+        checksum/hashrings: d8d2a67fd751c78b7a49626ee75b9cc7e28c24fefb7846933cca1a9eae55628c
+        checksum/objstore-configuration: f421be6813c69c5fbfdf6517b8e989814c7d9c441620d2d4148a3c123f3c4d07
+    spec:
+      serviceAccountName: thanos-thanos
+      
+      
+      
+      
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: receive
+          image: "quay.io/thanos/thanos:v0.42.5"
+          imagePullPolicy: IfNotPresent
+          args:
+            - receive
+            - --http-address=0.0.0.0:10902
+            - --grpc-address=0.0.0.0:10901
+            - --remote-write.address=0.0.0.0:10908
+            - --objstore.config-file=/etc/thanos/objstore.yml
+            - --tsdb.path=/var/thanos/receive
+            - --label=receive_replica="$(POD_NAME)"
+            - --receive.hashrings-file=/etc/thanos/hashrings.json
+            - --receive.hashrings-algorithm=ketama
+            - --receive.local-endpoint=$(NAME).thanos-receive-headless.$(NAMESPACE).svc.cluster.local:10901
+            - --tsdb.retention=24h
+            - --tsdb.wal-compression
+          ports:
+            - name: grpc
+              containerPort: 10901
+            - name: http
+              containerPort: 10902
+            - name: remote-write
+              containerPort: 10908
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            
+          
+          volumeMounts:
+            - name: data
+              mountPath: /var/thanos/receive
+            - name: thanos-config
+              mountPath: /etc/thanos
+              readOnly: true
+            
+          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+          resources:
+            {}
+          
+          readinessProbe:
+            httpGet:
+              path: "/-/ready"
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+            successThreshold: 1
+          livenessProbe:
+            httpGet:
+              path: "/-/healthy"
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+            successThreshold: 1
+          startupProbe:
+            httpGet:
+              path: "/-/ready"
+              port: http
+            initialDelaySeconds: 0
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+            successThreshold: 1
+        
+      
+      
+      
+      
+      
+      
+      volumes:
+        - name: thanos-config
+          projected:
+            sources:
+              - secret:
+                  name: thanos-objstore
+                  items:
+                    - key: objstore.yml
+                      path: objstore.yml
+              - configMap:
+                  name: thanos-receive-hashrings
+                  items:
+                    - key: hashrings.json
+                      path: hashrings.json
+        
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels:
+          app.kubernetes.io/name: thanos
+          app.kubernetes.io/instance: thanos
+          app.kubernetes.io/part-of: thanos
+          app.kubernetes.io/component: receive
+      spec:
+        accessModes:
+          - "ReadWriteOnce"        
+        resources:
+          requests:
+            storage: 10Gi
+
+---
+# Source: thanos/templates/storegateway/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: thanos-storegateway
+  namespace: default
+  labels:
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/part-of: thanos
+    app.kubernetes.io/component: storegateway
+  annotations:
+    
+spec:
+  serviceName: thanos-storegateway
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: thanos
+      app.kubernetes.io/instance: thanos
+      app.kubernetes.io/component: storegateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: thanos
+        app.kubernetes.io/instance: thanos
+        app.kubernetes.io/part-of: thanos
+        app.kubernetes.io/component: storegateway
+        
+      annotations:
+        checksum/objstore-configuration: f421be6813c69c5fbfdf6517b8e989814c7d9c441620d2d4148a3c123f3c4d07
+    spec:
+      serviceAccountName: thanos-thanos
+      
+      
+      
+      
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: storegateway
+          image: "quay.io/thanos/thanos:v0.42.5"
+          imagePullPolicy: IfNotPresent
+          args:
+            - store
+            - --grpc-address=0.0.0.0:10901
+            - --http-address=0.0.0.0:10902
+            - --objstore.config-file=/etc/thanos/objstore.yml
+            - --data-dir=/var/thanos/store
+          
+          
+          ports:
+            - name: grpc
+              containerPort: 10901
+            - name: http
+              containerPort: 10902
+          volumeMounts:
+            - name: data
+              mountPath: /var/thanos/store
+            - name: objstore
+              mountPath: /etc/thanos/objstore.yml
+              subPath: objstore.yml
+              readOnly: true
+            
+          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+          resources:
+            {}
+          
+          readinessProbe:
+            httpGet:
+              path: "/-/ready"
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+            successThreshold: 1
+          livenessProbe:
+            httpGet:
+              path: "/-/healthy"
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+            successThreshold: 1
+          startupProbe:
+            httpGet:
+              path: "/-/ready"
+              port: http
+            initialDelaySeconds: 0
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+            successThreshold: 1
+        
+      
+      
+      
+      
+      
+      
+      volumes:
+        - name: objstore
+          secret:
+            secretName: thanos-objstore
+            items:
+              - key: objstore.yml
+                path: objstore.yml
+        
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels:
+          app.kubernetes.io/name: thanos
+          app.kubernetes.io/instance: thanos
+          app.kubernetes.io/part-of: thanos
+          app.kubernetes.io/component: storegateway
+      spec:
+        accessModes:
+          - "ReadWriteOnce"        
+        resources:
+          requests:
+            storage: 10Gi
+
+---
+# Source: thanos/templates/compactor/vpa.yaml
+# WARNING: VerticalPodAutoscaler CRD not detected on this cluster. Skipping VPA creation for compactor.
+
+---
+# Source: thanos/templates/receive/vpa.yaml
+# WARNING: VerticalPodAutoscaler CRD not detected on this cluster. Skipping VPA creation for receive.
+
+---
+# Source: thanos/templates/prometheusrule/rule.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: thanos-rules
+  namespace: default
+  labels:
+    app.kubernetes.io/name: thanos
+    app.kubernetes.io/instance: thanos
+    app.kubernetes.io/part-of: thanos
+spec:
+  groups:  
+    - name: thanos-compact
+      rules:
+      - alert: ThanosCompactMultipleRunning
+        annotations:
+          description: No more than one Thanos Compact instance should be running at once.
+            There are {{$value}} instances running.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanoscompactmultiplerunning
+          summary: Thanos Compact has multiple instances running.
+        expr: sum by (job) (up{job=~".*thanos.*compact.*"}) > 1
+        for: 5m
+        labels:
+          severity: warning
+      - alert: ThanosCompactHalted
+        annotations:
+          description: Thanos Compact {{$labels.job}} has failed to run and now is halted.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanoscompacthalted
+          summary: Thanos Compact has failed to run and is now halted.
+        expr: thanos_compact_halted{job=~".*thanos.*compact.*"} == 1
+        for: 5m
+        labels:
+          severity: warning
+      - alert: ThanosCompactHighCompactionFailures
+        annotations:
+          description: Thanos Compact {{$labels.job}} is failing to execute {{$value | humanize}}%
+            of compactions.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanoscompacthighcompactionfailures
+          summary: Thanos Compact is failing to execute compactions.
+        expr: |
+          (
+            sum by (job) (rate(thanos_compact_group_compactions_failures_total{job=~".*thanos.*compact.*"}[5m]))
+          /
+            sum by (job) (rate(thanos_compact_group_compactions_total{job=~".*thanos.*compact.*"}[5m]))
+          * 100 > 5
+          )
+        for: 15m
+        labels:
+          severity: warning
+      - alert: ThanosCompactBucketHighOperationFailures
+        annotations:
+          description: Thanos Compact {{$labels.job}} Bucket is failing to execute {{$value
+            | humanize}}% of operations.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanoscompactbuckethighoperationfailures
+          summary: Thanos Compact Bucket is having a high number of operation failures.
+        expr: |
+          (
+            sum by (job) (rate(thanos_objstore_bucket_operation_failures_total{job=~".*thanos.*compact.*"}[5m]))
+          /
+            sum by (job) (rate(thanos_objstore_bucket_operations_total{job=~".*thanos.*compact.*"}[5m]))
+          * 100 > 5
+          )
+        for: 15m
+        labels:
+          severity: warning
+      - alert: ThanosCompactHasNotRun
+        annotations:
+          description: Thanos Compact {{$labels.job}} has not uploaded anything for 24 hours.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanoscompacthasnotrun
+          summary: Thanos Compact has not uploaded anything for last 24 hours.
+        expr: (time() - max by (job) (max_over_time(thanos_objstore_bucket_last_successful_upload_time{job=~".*thanos.*compact.*"}[24h])))
+          / 60 / 60 > 24
+        labels:
+          severity: warning
+    - name: thanos-query
+      rules:
+      - alert: ThanosQueryHttpRequestQueryErrorRateHigh
+        annotations:
+          description: Thanos Query {{$labels.job}} is failing to handle {{$value | humanize}}%
+            of "query" requests.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosqueryhttprequestqueryerrorratehigh
+          summary: Thanos Query is failing to handle requests.
+        expr: |
+          (
+            sum by (job) (rate(http_requests_total{code=~"5..", job=~".*thanos.*query.*", handler="query"}[5m]))
+          /
+            sum by (job) (rate(http_requests_total{job=~".*thanos.*query.*", handler="query"}[5m]))
+          ) * 100 > 5
+        for: 5m
+        labels:
+          severity: critical
+      - alert: ThanosQueryHttpRequestQueryRangeErrorRateHigh
+        annotations:
+          description: Thanos Query {{$labels.job}} is failing to handle {{$value | humanize}}%
+            of "query_range" requests.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosqueryhttprequestqueryrangeerrorratehigh
+          summary: Thanos Query is failing to handle requests.
+        expr: |
+          (
+            sum by (job) (rate(http_requests_total{code=~"5..", job=~".*thanos.*query.*", handler="query_range"}[5m]))
+          /
+            sum by (job) (rate(http_requests_total{job=~".*thanos.*query.*", handler="query_range"}[5m]))
+          ) * 100 > 5
+        for: 5m
+        labels:
+          severity: critical
+      - alert: ThanosQueryGrpcServerErrorRate
+        annotations:
+          description: Thanos Query {{$labels.job}} is failing to handle {{$value | humanize}}%
+            of requests.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosquerygrpcservererrorrate
+          summary: Thanos Query is failing to handle requests.
+        expr: |
+          (
+            sum by (job) (rate(grpc_server_handled_total{grpc_code=~"Unknown|ResourceExhausted|Internal|Unavailable|DataLoss|DeadlineExceeded", job=~".*thanos.*query.*"}[5m]))
+          /
+            sum by (job) (rate(grpc_server_started_total{job=~".*thanos.*query.*"}[5m]))
+          * 100 > 5
+          )
+        for: 5m
+        labels:
+          severity: warning
+      - alert: ThanosQueryGrpcClientErrorRate
+        annotations:
+          description: Thanos Query {{$labels.job}} is failing to send {{$value | humanize}}%
+            of requests.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosquerygrpcclienterrorrate
+          summary: Thanos Query is failing to send requests.
+        expr: |
+          (
+            sum by (job) (rate(grpc_client_handled_total{grpc_code!="OK", job=~".*thanos.*query.*"}[5m]))
+          /
+            sum by (job) (rate(grpc_client_started_total{job=~".*thanos.*query.*"}[5m]))
+          ) * 100 > 5
+        for: 5m
+        labels:
+          severity: warning
+      - alert: ThanosQueryHighDNSFailures
+        annotations:
+          description: Thanos Query {{$labels.job}} have {{$value | humanize}}% of failing
+            DNS queries for store endpoints.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosqueryhighdnsfailures
+          summary: Thanos Query is having high number of DNS failures.
+        expr: |
+          (
+            sum by (job) (rate(thanos_query_store_apis_dns_failures_total{job=~".*thanos.*query.*"}[5m]))
+          /
+            sum by (job) (rate(thanos_query_store_apis_dns_lookups_total{job=~".*thanos.*query.*"}[5m]))
+          ) * 100 > 1
+        for: 15m
+        labels:
+          severity: warning
+      - alert: ThanosQueryInstantLatencyHigh
+        annotations:
+          description: Thanos Query {{$labels.job}} has a 99th percentile latency of {{$value}}
+            seconds for instant queries.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosqueryinstantlatencyhigh
+          summary: Thanos Query has high latency for queries.
+        expr: |
+          (
+            histogram_quantile(0.99, sum by (job, le) (rate(http_request_duration_seconds_bucket{job=~".*thanos.*query.*", handler="query"}[5m]))) > 40
+          and
+            sum by (job) (rate(http_request_duration_seconds_bucket{job=~".*thanos.*query.*", handler="query"}[5m])) > 0
+          )
+        for: 10m
+        labels:
+          severity: critical
+      - alert: ThanosQueryRangeLatencyHigh
+        annotations:
+          description: Thanos Query {{$labels.job}} has a 99th percentile latency of {{$value}}
+            seconds for range queries.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosqueryrangelatencyhigh
+          summary: Thanos Query has high latency for queries.
+        expr: |
+          (
+            histogram_quantile(0.99, sum by (job, le) (rate(http_request_duration_seconds_bucket{job=~".*thanos.*query.*", handler="query_range"}[5m]))) > 90
+          and
+            sum by (job) (rate(http_request_duration_seconds_count{job=~".*thanos.*query.*", handler="query_range"}[5m])) > 0
+          )
+        for: 10m
+        labels:
+          severity: critical
+      - alert: ThanosQueryOverload
+        annotations:
+          description: Thanos Query {{$labels.job}} has been overloaded for more than 15
+            minutes. This may be a symptom of excessive simultaneous complex requests, low
+            performance of the Prometheus API, or failures within these components. Assess
+            the health of the Thanos query instances, the connected Prometheus instances,
+            look for potential senders of these requests and then contact support.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosqueryoverload
+          summary: Thanos query reaches its maximum capacity serving concurrent requests.
+        expr: |
+          (
+            max_over_time(thanos_query_concurrent_gate_queries_max{job=~".*thanos.*query.*"}[5m]) - avg_over_time(thanos_query_concurrent_gate_queries_in_flight{job=~".*thanos.*query.*"}[5m]) < 1
+          )
+        for: 15m
+        labels:
+          severity: warning
+    - name: thanos-receive
+      rules:
+      - alert: ThanosReceiveHttpRequestErrorRateHigh
+        annotations:
+          description: Thanos Receive {{$labels.job}} is failing to handle {{$value | humanize}}%
+            of requests.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosreceivehttprequesterrorratehigh
+          summary: Thanos Receive is failing to handle requests.
+        expr: |
+          (
+            sum by (job) (rate(http_requests_total{code=~"5..", job=~".*thanos.*receive.*", handler="receive"}[5m]))
+          /
+            sum by (job) (rate(http_requests_total{job=~".*thanos.*receive.*", handler="receive"}[5m]))
+          ) * 100 > 5
+        for: 5m
+        labels:
+          severity: critical
+      - alert: ThanosReceiveHttpRequestLatencyHigh
+        annotations:
+          description: Thanos Receive {{$labels.job}} has a 99th percentile latency of {{
+            $value }} seconds for requests.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosreceivehttprequestlatencyhigh
+          summary: Thanos Receive has high HTTP requests latency.
+        expr: |
+          (
+            histogram_quantile(0.99, sum by (job, le) (rate(http_request_duration_seconds_bucket{job=~".*thanos.*receive.*", handler="receive"}[5m]))) > 10
+          and
+            sum by (job) (rate(http_request_duration_seconds_count{job=~".*thanos.*receive.*", handler="receive"}[5m])) > 0
+          )
+        for: 10m
+        labels:
+          severity: critical
+      - alert: ThanosReceiveHighReplicationFailures
+        annotations:
+          description: Thanos Receive {{$labels.job}} is failing to replicate {{$value |
+            humanize}}% of requests.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosreceivehighreplicationfailures
+          summary: Thanos Receive is having high number of replication failures.
+        expr: |
+          thanos_receive_replication_factor{job=~".*thanos.*receive.*"} > 1
+            and
+          (
+            (
+              sum by (job) (rate(thanos_receive_replications_total{result="error", job=~".*thanos.*receive.*"}[5m]))
+            /
+              sum by (job) (rate(thanos_receive_replications_total{job=~".*thanos.*receive.*"}[5m]))
+            )
+            >
+            (
+              max by (job) (floor((thanos_receive_replication_factor{job=~".*thanos.*receive.*"}+1) / 2))
+            /
+              max by (job) (thanos_receive_hashring_nodes{job=~".*thanos.*receive.*"})
+            )
+          ) * 100
+        for: 5m
+        labels:
+          severity: warning
+      - alert: ThanosReceiveHighForwardRequestFailures
+        annotations:
+          description: Thanos Receive {{$labels.job}} is failing to forward {{$value | humanize}}%
+            of requests.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosreceivehighforwardrequestfailures
+          summary: Thanos Receive is failing to forward requests.
+        expr: |
+          (
+            sum by (job) (rate(thanos_receive_forward_requests_total{result="error", job=~".*thanos.*receive.*"}[5m]))
+          /
+            sum by (job) (rate(thanos_receive_forward_requests_total{job=~".*thanos.*receive.*"}[5m]))
+          ) * 100 > 20
+        for: 5m
+        labels:
+          severity: info
+      - alert: ThanosReceiveHighHashringFileRefreshFailures
+        annotations:
+          description: Thanos Receive {{$labels.job}} is failing to refresh hashring file,
+            {{$value | humanize}} of attempts failed.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosreceivehighhashringfilerefreshfailures
+          summary: Thanos Receive is failing to refresh hasring file.
+        expr: |
+          (
+            sum by (job) (rate(thanos_receive_hashrings_file_errors_total{job=~".*thanos.*receive.*"}[5m]))
+          /
+            sum by (job) (rate(thanos_receive_hashrings_file_refreshes_total{job=~".*thanos.*receive.*"}[5m]))
+          > 0
+          )
+        for: 15m
+        labels:
+          severity: warning
+      - alert: ThanosReceiveConfigReloadFailure
+        annotations:
+          description: Thanos Receive {{$labels.job}} has not been able to reload hashring
+            configurations.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosreceiveconfigreloadfailure
+          summary: Thanos Receive has not been able to reload configuration.
+        expr: avg by (job) (thanos_receive_config_last_reload_successful{job=~".*thanos.*receive.*"})
+          != 1
+        for: 5m
+        labels:
+          severity: warning
+      - alert: ThanosReceiveNoUpload
+        annotations:
+          description: Thanos Receive {{$labels.instance}} has not uploaded latest data
+            to object storage.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosreceivenoupload
+          summary: Thanos Receive has not uploaded latest data to object storage.
+        expr: |
+          (up{job=~".*thanos.*receive.*"} - 1)
+          + on (job, instance)
+          (sum by (job, instance) (increase(thanos_shipper_uploads_total{job=~".*thanos.*receive.*"}[3h])) == 0)
+          and on (job, instance)
+          (time() - process_start_time_seconds{job=~".*thanos.*receive.*"} > 3 * 3600)
+        for: 3h
+        labels:
+          severity: critical
+      - alert: ThanosReceiveLimitsConfigReloadFailure
+        annotations:
+          description: Thanos Receive {{$labels.job}} has not been able to reload the limits
+            configuration.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosreceivelimitsconfigreloadfailure
+          summary: Thanos Receive has not been able to reload the limits configuration.
+        expr: sum by(job) (increase(thanos_receive_limits_config_reload_err_total{job=~".*thanos.*receive.*"}[5m]))
+          > 0
+        for: 5m
+        labels:
+          severity: warning
+      - alert: ThanosReceiveLimitsHighMetaMonitoringQueriesFailureRate
+        annotations:
+          description: Thanos Receive {{$labels.job}} is failing for {{$value | humanize}}%
+            of meta monitoring queries.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosreceivelimitshighmetamonitoringqueriesfailurerate
+          summary: Thanos Receive has not been able to update the number of head series.
+        expr: (sum by(job) (increase(thanos_receive_metamonitoring_failed_queries_total{job=~".*thanos.*receive.*"}[5m]))
+          / 20) * 100 > 20
+        for: 5m
+        labels:
+          severity: warning
+      - alert: ThanosReceiveTenantLimitedByHeadSeries
+        annotations:
+          description: Thanos Receive tenant {{$labels.tenant}} is limited by head series.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosreceivetenantlimitedbyheadseries
+          summary: A Thanos Receive tenant is limited by head series.
+        expr: sum by(job, tenant) (increase(thanos_receive_head_series_limited_requests_total{job=~".*thanos.*receive.*"}[5m]))
+          > 0
+        for: 5m
+        labels:
+          severity: warning
+    - name: thanos-store
+      rules:
+      - alert: ThanosStoreGrpcErrorRate
+        annotations:
+          description: Thanos Store {{$labels.job}} is failing to handle {{$value | humanize}}%
+            of requests.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosstoregrpcerrorrate
+          summary: Thanos Store is failing to handle gRPC requests.
+        expr: |
+          (
+            sum by (job) (rate(grpc_server_handled_total{grpc_code=~"Unknown|Internal|Unavailable|DataLoss|DeadlineExceeded", job=~".*thanos.*store.*"}[5m]))
+          /
+            sum by (job) (rate(grpc_server_started_total{job=~".*thanos.*store.*"}[5m]))
+          * 100 > 5
+          )
+        for: 5m
+        labels:
+          severity: warning
+      - alert: ThanosStoreSeriesGateLatencyHigh
+        annotations:
+          description: Thanos Store {{$labels.job}} has a 99th percentile latency of {{$value}}
+            seconds for store series gate requests.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosstoreseriesgatelatencyhigh
+          summary: Thanos Store has high latency for store series gate requests.
+        expr: |
+          (
+            histogram_quantile(0.99, sum by (job, le) (rate(thanos_bucket_store_series_gate_duration_seconds_bucket{job=~".*thanos.*store.*"}[5m]))) > 2
+          and
+            sum by (job) (rate(thanos_bucket_store_series_gate_duration_seconds_count{job=~".*thanos.*store.*"}[5m])) > 0
+          )
+        for: 10m
+        labels:
+          severity: warning
+      - alert: ThanosStoreBucketHighOperationFailures
+        annotations:
+          description: Thanos Store {{$labels.job}} Bucket is failing to execute {{$value
+            | humanize}}% of operations.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosstorebuckethighoperationfailures
+          summary: Thanos Store Bucket is failing to execute operations.
+        expr: |
+          (
+            sum by (job) (rate(thanos_objstore_bucket_operation_failures_total{job=~".*thanos.*store.*"}[5m]))
+          /
+            sum by (job) (rate(thanos_objstore_bucket_operations_total{job=~".*thanos.*store.*"}[5m]))
+          * 100 > 5
+          )
+        for: 15m
+        labels:
+          severity: warning
+      - alert: ThanosStoreObjstoreOperationLatencyHigh
+        annotations:
+          description: Thanos Store {{$labels.job}} Bucket has a 99th percentile latency
+            of {{$value}} seconds for the bucket operations.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosstoreobjstoreoperationlatencyhigh
+          summary: Thanos Store is having high latency for bucket operations.
+        expr: |
+          (
+            histogram_quantile(0.99, sum by (job, le) (rate(thanos_objstore_bucket_operation_duration_seconds_bucket{job=~".*thanos.*store.*"}[5m]))) > 2
+          and
+            sum by (job) (rate(thanos_objstore_bucket_operation_duration_seconds_count{job=~".*thanos.*store.*"}[5m])) > 0
+          )
+        for: 10m
+        labels:
+          severity: warning
+    - name: thanos-component-absent
+      rules:
+      - alert: ThanosCompactIsDown
+        annotations:
+          description: ThanosCompact has disappeared. Prometheus target for the component
+            cannot be discovered.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanoscompactisdown
+          summary: Thanos component has disappeared.
+        expr: |
+          absent(up{job=~".*thanos.*compact.*"} == 1)
+        for: 5m
+        labels:
+          severity: critical
+      - alert: ThanosQueryIsDown
+        annotations:
+          description: ThanosQuery has disappeared. Prometheus target for the component
+            cannot be discovered.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosqueryisdown
+          summary: Thanos component has disappeared.
+        expr: |
+          absent(up{job=~".*thanos.*query.*"} == 1)
+        for: 5m
+        labels:
+          severity: critical
+      - alert: ThanosReceiveIsDown
+        annotations:
+          description: ThanosReceive has disappeared. Prometheus target for the component
+            cannot be discovered.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosreceiveisdown
+          summary: Thanos component has disappeared.
+        expr: |
+          absent(up{job=~".*thanos.*receive.*"} == 1)
+        for: 5m
+        labels:
+          severity: critical
+      - alert: ThanosStoreIsDown
+        annotations:
+          description: ThanosStore has disappeared. Prometheus target for the component
+            cannot be discovered.
+          runbook_url: https://github.com/thanos-io/thanos/tree/main/mixin/runbook.md#alert-name-thanosstoreisdown
+          summary: Thanos component has disappeared.
+        expr: |
+          absent(up{job=~".*thanos.*store.*"} == 1)
+        for: 5m
+        labels:
+          severity: critical

@@ -1,0 +1,1966 @@
+---
+# Source: vertical-pod-autoscaler/templates/admission-controller/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vertical-pod-autoscaler-admission-controller
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: admission-controller
+---
+# Source: vertical-pod-autoscaler/templates/recommender/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vertical-pod-autoscaler-recommender
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: recommender
+---
+# Source: vertical-pod-autoscaler/templates/updater/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vertical-pod-autoscaler-updater
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: updater
+---
+# Source: vertical-pod-autoscaler/templates/admission-controller/tls-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: vertical-pod-autoscaler-admission-controller-tls
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: admission-controller
+type: Opaque
+data:
+  ca.crt: "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURXVENDQWtHZ0F3SUJBZ0lRWDNmUXBreVVXbUFGOURpUnoyd0tiekFOQmdrcWhraUc5dzBCQVFzRkFEQTMKTVRVd013WURWUVFERXl4MlpYSjBhV05oYkMxd2IyUXRZWFYwYjNOallXeGxjaTFoWkcxcGMzTnBiMjR0WTI5dQpkSEp2Ykd4bGNqQWVGdzB5TmpFeU1EUXhNalEyTlRGYUZ3MHlOekV5TURReE1qUTJOVEZhTURjeE5UQXpCZ05WCkJBTVRMSFpsY25ScFkyRnNMWEJ2WkMxaGRYUnZjMk5oYkdWeUxXRmtiV2x6YzJsdmJpMWpiMjUwY205c2JHVnkKTUlJQklqQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUF0eElIK093Y0g0c3RBd3p4NUpxbwp2bDlnNHpnbjFLRXlvWUNnL3BoM3pRWXVUUXVpakE1Tk5wZFNOekkvQk9IVjJxMXJlT3ljM3FPQmh2SVVtOVJBCmZtbUZIcHNLSklvNkhkbTdRUnlOR3g3TWJ6bGZuNUVSOU5QcTlTYWI0emx5enc0bURqNGFhcnNHVVdlaDRUYWUKdlFDdTM1OG44bjB0dkR3cU84UEJXWDBNaTNOVHlwcXVpc3VydzVldnNuZ3JLUzFJVjVRNWFBVVh1d1FPejU2LwpRTE9tWW10Wk5yU1hDcUlLUzFMSWtLblQrem1RM2xBY0FEWnZyVTJhQ0JodFhybldtSXg0QStHNEhVNXdDSEg4Ck9iT05tS3JRc0NjY3VzbnZsOUNLRzBXMGtDaGhYRWl2Y1EwWHdncEdLNG9CRWxmMTc2b0pzTXppbFpaRmx0a3YKeVFJREFRQUJvMkV3WHpBT0JnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFRwpDQ3NHQVFVRkJ3TUNNQThHQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGQ1R3eStlUzNWZGEvOHU4ClR6MGM3eDBrVW92RE1BMEdDU3FHU0liM0RRRUJDd1VBQTRJQkFRQ3ZPR2NQbDU4cnppWitnczhQekh0ZkROREgKK3I0azFCbHVkNUFabE5FMTBFM3VnYzhLWFBpY2dweisxdmdnUi94OTlCS0dnbnZLRnBzUG9yZEZwM1RBTC9mSApFM2N3N3Y4d2hYTmRlaWFWSmRXY0g1UlNSUjFnZjNNOHBGWUxZbzI1UEZjRzJyVitkcHlhdmE2N05BanVZbzJpCmd2QUIxUGVsSitPNVpZeUtYa3A4dEorVjBPVmFMMGpXTitxajV5UU9abWsxVTZSYWQ0b0kwY2gwZHpSY2ExamoKejdwS2UxbDJ5dUpCNEJXTjV3akEwUEdnaVlPK2xLRFgyUmdFcFZRYUg4L0RZSkJ6Zmh5cWJkaVNkcjV0bXd4aAp3L0NwNU5kUUpxb3V2bEFrVXZHZ1ZyYi8wUnRUc1lYQjk3bmtNZUlWWnVoSVM4TnJFSFhvUHl1Zy9ZN1AKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo="
+  tls.crt: "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURhVENDQWxHZ0F3SUJBZ0lRUmVtcUFyL3lWTXFzaDB3S2dKTXJ5REFOQmdrcWhraUc5dzBCQVFzRkFEQTMKTVRVd013WURWUVFERXl4MlpYSjBhV05oYkMxd2IyUXRZWFYwYjNOallXeGxjaTFoWkcxcGMzTnBiMjR0WTI5dQpkSEp2Ykd4bGNqQWVGdzB5TmpFeU1EUXhNalEyTlRGYUZ3MHlOekV5TURReE1qUTJOVEZhTUNJeElEQWVCZ05WCkJBTVRGM1p3WVMxM1pXSm9iMjlyTG1SbFptRjFiSFF1YzNaak1JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0MKQVE4QU1JSUJDZ0tDQVFFQTc0K2RUcGFGL3ZLVnBQYjE0R01QMUFQaml5SEhnVjNnVk9NczdWazBVNVk2S3JBTQprRjBFNlhTYUR2VG11TVYvU240UG9ET0JDNDR0bkFDRkE2cExnVWx6NmFMaCtUVWhYaENxVnlDdVo5cW1oQUplCmNYeURad3U3VFErbWg2WUdGRDJQOE1neW8waVFEMVh0empOSEw3WVZOdVlvbGtvVU5SMGh0UU14Yk1mcy81VU4KQXlCS3RjUzMxK29tcHd2QjBPL1lDVlVtYlNqa0RIemI0eW9zb3pRZ2YvckFyZXVHQkJyNitxSDl5VGRZakNXdApKalJBd2hnT0VMbEF6aEV2RjVRWlBha2xaYzFVWHFsb2JiQ2IvUGhGTkVrRGoxR1EwMDVzNk9oTC9JRWREaEd1CmtYbGlmSGliQXF5MVBCTllrV3kyY2oxNGZlQURxc1hlVTVWTmFRSURBUUFCbzRHRk1JR0NNQTRHQTFVZER3RUIKL3dRRUF3SUZvREFkQmdOVkhTVUVGakFVQmdnckJnRUZCUWNEQVFZSUt3WUJCUVVIQXdJd0RBWURWUjBUQVFILwpCQUl3QURBZkJnTlZIU01FR0RBV2dCUWs4TXZua3QxWFd2L0x2RTg5SE84ZEpGS0x3ekFpQmdOVkhSRUVHekFaCmdoZDJjR0V0ZDJWaWFHOXZheTVrWldaaGRXeDBMbk4yWXpBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVFFQW1KL0cKUXdYUDZvYVB1cjhMc1lXeDhJa3JBenRObTdCTERDbFdUUGpIeUp2REJodzJyUGVPMUphRWoyeTZlMXIyMEUwcAp6dXVNaXFRWTRzc0NxN1JWUHdlaVBmeHVNVytheGJFVExSOU5lTmdKRWFsb1JrWnhVUklTYm9sQjVUWkNaZGZZCmZ6VXY4SDA4dDFDeVNaUkJKS09QekNaZk1GTWttNFNKOFNIL3pDVktnR3doeHJYdXJqZVEwRWRYYnNSaU14UkUKSElvK2F3TFpKSVk4K2NWWDdCQ0FsZWVBbmgvNFhXOUJ1RnBZeVlYektGZjM3aDI1ekFEVnhhdWs1TU9pNHpydAozdC8xeEpKbFZyZXpIbXBFKzJvR0VSRE0wd2lLWHU4SG43NUFSRUtzMEUzWjB3R2l6d0hmMDFja09sQ0lGb2hsCitLTk5hRmtVaVp2cnc4M1liZz09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K"
+  tls.key: "LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFb2dJQkFBS0NBUUVBNzQrZFRwYUYvdktWcFBiMTRHTVAxQVBqaXlISGdWM2dWT01zN1ZrMFU1WTZLckFNCmtGMEU2WFNhRHZUbXVNVi9TbjRQb0RPQkM0NHRuQUNGQTZwTGdVbHo2YUxoK1RVaFhoQ3FWeUN1WjlxbWhBSmUKY1h5RFp3dTdUUSttaDZZR0ZEMlA4TWd5bzBpUUQxWHR6ak5ITDdZVk51WW9sa29VTlIwaHRRTXhiTWZzLzVVTgpBeUJLdGNTMzErb21wd3ZCME8vWUNWVW1iU2prREh6YjR5b3NvelFnZi9yQXJldUdCQnI2K3FIOXlUZFlqQ1d0CkpqUkF3aGdPRUxsQXpoRXZGNVFaUGFrbFpjMVVYcWxvYmJDYi9QaEZORWtEajFHUTAwNXM2T2hML0lFZERoR3UKa1hsaWZIaWJBcXkxUEJOWWtXeTJjajE0ZmVBRHFzWGVVNVZOYVFJREFRQUJBb0lCQUV6MFVOK0lhZlhxZmxpMgpQbWk4MmI1Tkc0QzdzcWRqZlNjM3JOeDN6ZC9WLzh4cnJqV0h0QWE4ZnFxMFVCTmwyZ3lYYnpTU3B1OEwxcW5vCjN0RzlHREVwWTlOWEVBa3FZSlFqZlZ5c3NtbkpLcmw0TzFkd1hKT3pDSkZxS0NBbUhJak85OWlzcnR1VitUVDcKOFA3T3FSengvR0djME1mcWR4QlMwZHVnY1hXVUtucUZGTDh5TjF6aVBsdjhDekZoVTZPeCs2cGRweWhZNFR3WAo4VWZDYUhyY2ZYZE84TVBackVaTTM4QUJBRDR0ZERaYlROeFUzNSsxcVBEUzFpcVozOWtDbXByUENKZEhVSGNiClRSODV6U3lkSGFBV3NidzFrNTZ2T3NVUDlJWjRMMG9qZHQwdGNBSlZXRVovaWhZaW9MT1M2a3g5SnRuTUQ2bXMKYnBaNEtWc0NnWUVBOTVCa3ZQS050ZlVWVXczYnI2VWt1V1IvNU56eUxHS2J2VVcrYlhOWnZMVk45M3hncTZqawp2LzcwdlBaUjFiMjBoSm9ub1hFRVdQNytRSFJwZFlmMm9CTS8vZmNSQ0dYQ3AvL0JzdFplSlV1RTI0VE9KUHgxCkZNK0t0MXRhVUp6enpKMmIzK1lLcFhydVJJSkZBM3BmVDJjUFFFSzNLS1lBMlVrZWFDelJ2MmNDZ1lFQTk3bG8KTW56eGtadXJKeWpFTlF2SVJJWkZGK2txL2MrVEZhZkFjNVdJVUJwa3BUVVdwSmlnVDZxYWlOYmJEdGRPTWNHcAplRUpZTXNJa2pRUTNWeHB5MWRuTERoVklqUmFEd1JySCtBREdkYmNldHdvUUE5Q3BPMWFTQXZMQ25CTmQyQjRVCkl6WDdGbThhdk10RzRxeXRCd3FGd3Y3MU9kUDdTVVZ5bkZSRkdxOENnWUJiUGJLREdQbzFwOEJXUGZOTHh4ZkQKNUZCbXJ5L3FQK1dhV293V2xyN3FHQUJHU0did25XekJmbHdCRU4rVVlUaVk3cC9RbG5DOXhDMDg0Q3JHRUhoTApBdzFBc3NCcVVlYnVPQXJSdU1RMkJxRk9ycUd6YkFCU3pUTVk1T2hpY1paQlFZMWpkY3RTdGYzKzdldzFuZkptCnQxc2RtZmtiV0NOVDhlanRDQ2U5M1FLQmdGYWYwZXpkdmdkaHZQN0xoWmpiRHVQUFkvZlJoRVFPd3VzdXB1Q0UKS0krQ096RitGL1hrblNKZWtQMUt6SDByRXQvWlRhNk0zSlNiU1BhNnc3TkV2MlZDYkh2M08xQ0N6LzNGcEtsMwpjKzZUNHp5MFd4ZEtidk1kK1o3b1R0OE84cUR4RzYrWVg3M2ZpaVQ4bkVRRmg5ZlBlU2pQeU9hNDFzVXZjTDF6CnhscG5Bb0dBWm9BZnlLOUh3R0ptclZpSmt2Rkk2SFgxNXZBS2oweUNuTDcwdnU1VkNhY3RxeG90RkNncXZiTjMKblFvQzA5d3B4RHdRL3ZrZXB2cXRETldySW1VT1pKUU5USVJJR2hYTklVZy9BQVRIb1FpcVJwdHNHZkhUM2U1WQpyQmxneVBnOUdkem8vUXhNZTV2N1JWWkx1SlIzTEFVa2xsYzRHRTJkdUlaV1lpQlhNMHM9Ci0tLS0tRU5EIFJTQSBQUklWQVRFIEtFWS0tLS0tCg=="
+
+---
+# Source: vertical-pod-autoscaler/templates/admission-controller/clusterrole.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: vertical-pod-autoscaler-admission-controller
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: admission-controller
+rules:
+  # system:vpa-target-reader
+  - apiGroups:
+      - "*"
+    resources:
+      - "*/scale"
+    verbs:
+      - get
+      - watch
+  - apiGroups:
+      - ""
+    resources:
+      - replicationcontrollers
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - apps
+    resources:
+      - daemonsets
+      - deployments
+      - replicasets
+      - statefulsets
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - batch
+    resources:
+      - jobs
+      - cronjobs
+    verbs:
+      - get
+      - list
+      - watch
+  # system:vpa-admission-controller
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+      - configmaps
+      - nodes
+      - limitranges
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - "admissionregistration.k8s.io"
+    resources:
+      - mutatingwebhookconfigurations
+    verbs:
+      - create
+      - delete
+      - get
+      - list
+      - patch
+  - apiGroups:
+      - "poc.autoscaling.k8s.io"
+    resources:
+      - verticalpodautoscalers
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - "autoscaling.k8s.io"
+    resources:
+      - verticalpodautoscalers
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - "coordination.k8s.io"
+    resources:
+      - leases
+    verbs:
+      - create
+      - update
+      - get
+      - list
+      - watch
+
+---
+# Source: vertical-pod-autoscaler/templates/recommender/clusterrole.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: vertical-pod-autoscaler-recommender
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: recommender
+rules:
+  # system:metrics-reader
+  - apiGroups:
+      - "metrics.k8s.io"
+    resources:
+      - pods
+    verbs:
+      - get
+      - list
+  # system:vpa-actor
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+      - nodes
+      - limitranges
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - ""
+      - events.k8s.io
+    resources:
+      - events
+    verbs:
+      - create
+      - get
+      - list
+      - watch
+      - patch
+      - update
+  - apiGroups:
+      - "poc.autoscaling.k8s.io"
+    resources:
+      - verticalpodautoscalers
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - "autoscaling.k8s.io"
+    resources:
+      - verticalpodautoscalers
+    verbs:
+      - get
+      - list
+      - watch
+  # system:vpa-status-actor
+  - apiGroups:
+      - "autoscaling.k8s.io"
+    resources:
+      - verticalpodautoscalers/status
+    verbs:
+      - get
+      - patch
+  # system:vpa-checkpoint-actor
+  - apiGroups:
+      - "poc.autoscaling.k8s.io"
+    resources:
+      - verticalpodautoscalercheckpoints
+    verbs:
+      - get
+      - list
+      - watch
+      - create
+      - patch
+      - delete
+  - apiGroups:
+      - "autoscaling.k8s.io"
+    resources:
+      - verticalpodautoscalercheckpoints
+    verbs:
+      - get
+      - list
+      - watch
+      - create
+      - patch
+      - delete
+  - apiGroups:
+      - ""
+    resources:
+      - namespaces
+    verbs:
+      - get
+      - list
+  # system:vpa-target-reader
+  - apiGroups:
+      - "*"
+    resources:
+      - "*/scale"
+    verbs:
+      - get
+      - watch
+  - apiGroups:
+      - ""
+    resources:
+      - replicationcontrollers
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - apps
+    resources:
+      - daemonsets
+      - deployments
+      - replicasets
+      - statefulsets
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - batch
+    resources:
+      - jobs
+      - cronjobs
+    verbs:
+      - get
+      - list
+      - watch
+  # system:leader-locking-vpa-recommender
+  - apiGroups:
+      - "coordination.k8s.io"
+    resources:
+      - leases
+    verbs:
+      - create
+  - apiGroups:
+      - "coordination.k8s.io"
+    resourceNames:
+      - vpa-recommender
+      - vpa-recommender-lease
+    resources:
+      - leases
+    verbs:
+      - get
+      - watch
+      - update
+
+---
+# Source: vertical-pod-autoscaler/templates/updater/clusterrole.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: vertical-pod-autoscaler-updater
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: updater
+rules:
+  # system:vpa-actor
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+      - nodes
+      - limitranges
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - ""
+      - events.k8s.io
+    resources:
+      - events
+    verbs:
+      - create
+      - get
+      - list
+      - watch
+      - patch
+      - update
+  - apiGroups:
+      - "poc.autoscaling.k8s.io"
+    resources:
+      - verticalpodautoscalers
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - "autoscaling.k8s.io"
+    resources:
+      - verticalpodautoscalers
+    verbs:
+      - get
+      - list
+      - watch
+  # system:vpa-target-reader
+  - apiGroups:
+      - "*"
+    resources:
+      - "*/scale"
+    verbs:
+      - get
+      - watch
+  - apiGroups:
+      - ""
+    resources:
+      - replicationcontrollers
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - apps
+    resources:
+      - daemonsets
+      - deployments
+      - replicasets
+      - statefulsets
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - batch
+    resources:
+      - jobs
+      - cronjobs
+    verbs:
+      - get
+      - list
+      - watch
+  # system:evictioner
+  - apiGroups:
+      - "apps"
+      - "extensions"
+    resources:
+      - replicasets
+    verbs:
+      - get
+  - apiGroups:
+      - ""
+    resources:
+      - pods/eviction
+    verbs:
+      - create
+  # system:vpa-status-reader
+  - apiGroups:
+      - "coordination.k8s.io"
+    resources:
+      - leases
+    verbs:
+      - get
+      - list
+      - watch
+  # system:leader-locking-vpa-updater
+  - apiGroups:
+      - "coordination.k8s.io"
+    resources:
+      - leases
+    verbs:
+      - create
+  - apiGroups:
+      - "coordination.k8s.io"
+    resourceNames:
+      - vpa-updater
+    resources:
+      - leases
+    verbs:
+      - get
+      - watch
+      - update
+  # system:vpa-updater-in-place
+  - apiGroups:
+      - ""
+    resources:
+      - pods/resize
+      - pods
+    verbs:
+      - patch
+
+---
+# Source: vertical-pod-autoscaler/templates/admission-controller/clusterrolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: vertical-pod-autoscaler-admission-controller
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: admission-controller
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: vertical-pod-autoscaler-admission-controller
+subjects:
+  - kind: ServiceAccount
+    name: vertical-pod-autoscaler-admission-controller
+    namespace: "default"
+
+---
+# Source: vertical-pod-autoscaler/templates/recommender/clusterrolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: vertical-pod-autoscaler-recommender
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: recommender
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: vertical-pod-autoscaler-recommender
+subjects:
+  - kind: ServiceAccount
+    name: vertical-pod-autoscaler-recommender
+    namespace: "default"
+
+---
+# Source: vertical-pod-autoscaler/templates/updater/clusterrolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: vertical-pod-autoscaler-updater
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: updater
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: vertical-pod-autoscaler-updater
+subjects:
+  - kind: ServiceAccount
+    name: vertical-pod-autoscaler-updater
+    namespace: "default"
+
+---
+# Source: vertical-pod-autoscaler/templates/admission-controller/metrics-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: vertical-pod-autoscaler-admission-controller-metrics
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: admission-controller
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8944
+      targetPort: http-metrics
+      protocol: TCP
+      name: http-metrics
+  selector:
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/component: admission-controller
+
+---
+# Source: vertical-pod-autoscaler/templates/admission-controller/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: vpa-webhook
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: admission-controller
+spec:
+  type: ClusterIP
+  sessionAffinity: None
+  ports:
+    - port: 443
+      targetPort: https
+      protocol: TCP
+      name: https
+  selector:
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/component: admission-controller
+
+---
+# Source: vertical-pod-autoscaler/templates/recommender/metrics-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: vertical-pod-autoscaler-recommender-metrics
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: recommender
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8942
+      targetPort: http-metrics
+      protocol: TCP
+      name: http-metrics
+  selector:
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/component: recommender
+
+---
+# Source: vertical-pod-autoscaler/templates/updater/metrics-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: vertical-pod-autoscaler-updater-metrics
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: updater
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8943
+      targetPort: http-metrics
+      protocol: TCP
+      name: http-metrics
+  selector:
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/component: updater
+
+---
+# Source: vertical-pod-autoscaler/templates/admission-controller/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vertical-pod-autoscaler-admission-controller
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: admission-controller
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vertical-pod-autoscaler
+      app.kubernetes.io/instance: vertical-pod-autoscaler
+      app.kubernetes.io/component: admission-controller
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: vertical-pod-autoscaler
+        app.kubernetes.io/instance: vertical-pod-autoscaler
+        app.kubernetes.io/component: admission-controller
+      annotations:
+        checksum/tls-secret: bd2789cf1e5172c205eeb4528aaa6d90d83dd7e6844c7ed87ffa30cdb766bc4d
+    spec:
+      enableServiceLinks: false
+      
+      serviceAccountName: vertical-pod-autoscaler-admission-controller
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: admission-controller
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 65534
+            runAsNonRoot: true
+            runAsUser: 65534
+          image: registry.k8s.io/autoscaling/vpa-admission-controller:1.5.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - --address=:8944
+            - --port=8000
+            - --client-ca-file=/tls-secret/ca.crt
+            - --tls-cert-file=/tls-secret/tls.crt
+            - --tls-private-key=/tls-secret/tls.key
+            - --v=2
+          env:
+            - name: NAMESPACE
+              value: "default"
+          ports:
+            - name: https
+              containerPort: 8000
+              protocol: TCP
+            - name: http-metrics
+              containerPort: 8944
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health-check
+              port: http-metrics
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+            successThreshold: 1
+          readinessProbe:
+            httpGet:
+              path: /health-check
+              port: http-metrics
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+            successThreshold: 1
+          resources:
+            {}
+          volumeMounts:
+            - name: tls-secret
+              mountPath: /tls-secret
+              readOnly: true
+      volumes:
+        - name: tls-secret
+          secret:
+            secretName: vertical-pod-autoscaler-admission-controller-tls
+
+---
+# Source: vertical-pod-autoscaler/templates/recommender/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vertical-pod-autoscaler-recommender
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: recommender
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vertical-pod-autoscaler
+      app.kubernetes.io/instance: vertical-pod-autoscaler
+      app.kubernetes.io/component: recommender
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: vertical-pod-autoscaler
+        app.kubernetes.io/instance: vertical-pod-autoscaler
+        app.kubernetes.io/component: recommender
+    spec:
+      enableServiceLinks: false
+      
+      serviceAccountName: vertical-pod-autoscaler-recommender
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: recommender
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 65534
+            runAsNonRoot: true
+            runAsUser: 65534
+          image: registry.k8s.io/autoscaling/vpa-recommender:1.5.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - --address=:8942
+            - --v=2
+          ports:
+            - name: http-metrics
+              containerPort: 8942
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health-check
+              port: http-metrics
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+            successThreshold: 1
+          readinessProbe:
+            httpGet:
+              path: /health-check
+              port: http-metrics
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+            successThreshold: 1
+          resources:
+            {}
+          volumeMounts:
+      volumes:
+
+---
+# Source: vertical-pod-autoscaler/templates/updater/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vertical-pod-autoscaler-updater
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: updater
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vertical-pod-autoscaler
+      app.kubernetes.io/instance: vertical-pod-autoscaler
+      app.kubernetes.io/component: updater
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: vertical-pod-autoscaler
+        app.kubernetes.io/instance: vertical-pod-autoscaler
+        app.kubernetes.io/component: updater
+    spec:
+      enableServiceLinks: false
+      
+      serviceAccountName: vertical-pod-autoscaler-updater
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: updater
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 65534
+            runAsNonRoot: true
+            runAsUser: 65534
+          image: registry.k8s.io/autoscaling/vpa-updater:1.5.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - --address=:8943
+            - --v=2
+          env:
+            - name: NAMESPACE
+              value: "default"
+          ports:
+            - name: http-metrics
+              containerPort: 8943
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health-check
+              port: http-metrics
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+            successThreshold: 1
+          readinessProbe:
+            httpGet:
+              path: /health-check
+              port: http-metrics
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+            successThreshold: 1
+          resources:
+            {}
+          volumeMounts:
+      volumes:
+---
+# Source: vertical-pod-autoscaler/templates/crds/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vertical-pod-autoscaler-crds
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: crds
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+
+---
+# Source: vertical-pod-autoscaler/templates/crds/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vertical-pod-autoscaler-crds
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: crds
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+data:
+  verticalpodautoscalercheckpoints.yaml: |
+    apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    metadata:
+      name: verticalpodautoscalercheckpoints.autoscaling.k8s.io
+      labels:
+        helm.sh/chart: vertical-pod-autoscaler-11.1.1
+        app.kubernetes.io/name: vertical-pod-autoscaler
+        app.kubernetes.io/instance: vertical-pod-autoscaler
+        app.kubernetes.io/version: "1.5.0"
+        app.kubernetes.io/managed-by: Helm
+      annotations:
+        api-approved.kubernetes.io: https://github.com/kubernetes/kubernetes/pull/63797
+        controller-gen.kubebuilder.io/version: v0.16.5
+    spec:
+      group: autoscaling.k8s.io
+      names:
+        kind: VerticalPodAutoscalerCheckpoint
+        listKind: VerticalPodAutoscalerCheckpointList
+        plural: verticalpodautoscalercheckpoints
+        shortNames:
+        - vpacheckpoint
+        singular: verticalpodautoscalercheckpoint
+      scope: Namespaced
+      versions:
+      - name: v1
+        schema:
+          openAPIV3Schema:
+            description: |-
+              VerticalPodAutoscalerCheckpoint is the checkpoint of the internal state of VPA that
+              is used for recovery after recommender's restart.
+            properties:
+              apiVersion:
+                description: |-
+                  APIVersion defines the versioned schema of this representation of an object.
+                  Servers should convert recognized schemas to the latest internal value, and
+                  may reject unrecognized values.
+                  More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+                type: string
+              kind:
+                description: |-
+                  Kind is a string value representing the REST resource this object represents.
+                  Servers may infer this from the endpoint the client submits requests to.
+                  Cannot be updated.
+                  In CamelCase.
+                  More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+                type: string
+              metadata:
+                type: object
+              spec:
+                description: |-
+                  Specification of the checkpoint.
+                  More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
+                properties:
+                  containerName:
+                    description: Name of the checkpointed container.
+                    type: string
+                  vpaObjectName:
+                    description: Name of the VPA object that stored VerticalPodAutoscalerCheckpoint
+                      object.
+                    type: string
+                type: object
+              status:
+                description: Data of the checkpoint.
+                properties:
+                  cpuHistogram:
+                    description: Checkpoint of histogram for consumption of CPU.
+                    properties:
+                      bucketWeights:
+                        description: Map from bucket index to bucket weight.
+                        type: object
+                        x-kubernetes-preserve-unknown-fields: true
+                      referenceTimestamp:
+                        description: Reference timestamp for samples collected within
+                          this histogram.
+                        format: date-time
+                        nullable: true
+                        type: string
+                      totalWeight:
+                        description: Sum of samples to be used as denominator for weights
+                          from BucketWeights.
+                        type: number
+                    type: object
+                  firstSampleStart:
+                    description: Timestamp of the fist sample from the histograms.
+                    format: date-time
+                    nullable: true
+                    type: string
+                  lastSampleStart:
+                    description: Timestamp of the last sample from the histograms.
+                    format: date-time
+                    nullable: true
+                    type: string
+                  lastUpdateTime:
+                    description: The time when the status was last refreshed.
+                    format: date-time
+                    nullable: true
+                    type: string
+                  memoryHistogram:
+                    description: Checkpoint of histogram for consumption of memory.
+                    properties:
+                      bucketWeights:
+                        description: Map from bucket index to bucket weight.
+                        type: object
+                        x-kubernetes-preserve-unknown-fields: true
+                      referenceTimestamp:
+                        description: Reference timestamp for samples collected within
+                          this histogram.
+                        format: date-time
+                        nullable: true
+                        type: string
+                      totalWeight:
+                        description: Sum of samples to be used as denominator for weights
+                          from BucketWeights.
+                        type: number
+                    type: object
+                  totalSamplesCount:
+                    description: Total number of samples in the histograms.
+                    type: integer
+                  version:
+                    description: Version of the format of the stored data.
+                    type: string
+                type: object
+            type: object
+        served: true
+        storage: true
+      - name: v1beta2
+        schema:
+          openAPIV3Schema:
+            description: |-
+              VerticalPodAutoscalerCheckpoint is the checkpoint of the internal state of VPA that
+              is used for recovery after recommender's restart.
+            properties:
+              apiVersion:
+                description: |-
+                  APIVersion defines the versioned schema of this representation of an object.
+                  Servers should convert recognized schemas to the latest internal value, and
+                  may reject unrecognized values.
+                  More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+                type: string
+              kind:
+                description: |-
+                  Kind is a string value representing the REST resource this object represents.
+                  Servers may infer this from the endpoint the client submits requests to.
+                  Cannot be updated.
+                  In CamelCase.
+                  More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+                type: string
+              metadata:
+                type: object
+              spec:
+                description: |-
+                  Specification of the checkpoint.
+                  More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
+                properties:
+                  containerName:
+                    description: Name of the checkpointed container.
+                    type: string
+                  vpaObjectName:
+                    description: Name of the VPA object that stored VerticalPodAutoscalerCheckpoint
+                      object.
+                    type: string
+                type: object
+              status:
+                description: Data of the checkpoint.
+                properties:
+                  cpuHistogram:
+                    description: Checkpoint of histogram for consumption of CPU.
+                    properties:
+                      bucketWeights:
+                        description: Map from bucket index to bucket weight.
+                        type: object
+                        x-kubernetes-preserve-unknown-fields: true
+                      referenceTimestamp:
+                        description: Reference timestamp for samples collected within
+                          this histogram.
+                        format: date-time
+                        nullable: true
+                        type: string
+                      totalWeight:
+                        description: Sum of samples to be used as denominator for weights
+                          from BucketWeights.
+                        type: number
+                    type: object
+                  firstSampleStart:
+                    description: Timestamp of the fist sample from the histograms.
+                    format: date-time
+                    nullable: true
+                    type: string
+                  lastSampleStart:
+                    description: Timestamp of the last sample from the histograms.
+                    format: date-time
+                    nullable: true
+                    type: string
+                  lastUpdateTime:
+                    description: The time when the status was last refreshed.
+                    format: date-time
+                    nullable: true
+                    type: string
+                  memoryHistogram:
+                    description: Checkpoint of histogram for consumption of memory.
+                    properties:
+                      bucketWeights:
+                        description: Map from bucket index to bucket weight.
+                        type: object
+                        x-kubernetes-preserve-unknown-fields: true
+                      referenceTimestamp:
+                        description: Reference timestamp for samples collected within
+                          this histogram.
+                        format: date-time
+                        nullable: true
+                        type: string
+                      totalWeight:
+                        description: Sum of samples to be used as denominator for weights
+                          from BucketWeights.
+                        type: number
+                    type: object
+                  totalSamplesCount:
+                    description: Total number of samples in the histograms.
+                    type: integer
+                  version:
+                    description: Version of the format of the stored data.
+                    type: string
+                type: object
+            type: object
+        served: false
+        storage: false
+    
+  verticalpodautoscalers.yaml: |
+    apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    metadata:
+      name: verticalpodautoscalers.autoscaling.k8s.io
+      labels:
+        helm.sh/chart: vertical-pod-autoscaler-11.1.1
+        app.kubernetes.io/name: vertical-pod-autoscaler
+        app.kubernetes.io/instance: vertical-pod-autoscaler
+        app.kubernetes.io/version: "1.5.0"
+        app.kubernetes.io/managed-by: Helm
+      annotations:
+        api-approved.kubernetes.io: https://github.com/kubernetes/kubernetes/pull/63797
+        controller-gen.kubebuilder.io/version: v0.16.5
+    spec:
+      group: autoscaling.k8s.io
+      names:
+        kind: VerticalPodAutoscaler
+        listKind: VerticalPodAutoscalerList
+        plural: verticalpodautoscalers
+        shortNames:
+        - vpa
+        singular: verticalpodautoscaler
+      scope: Namespaced
+      versions:
+      - additionalPrinterColumns:
+        - jsonPath: .spec.updatePolicy.updateMode
+          name: Mode
+          type: string
+        - jsonPath: .status.recommendation.containerRecommendations[0].target.cpu
+          name: CPU
+          type: string
+        - jsonPath: .status.recommendation.containerRecommendations[0].target.memory
+          name: Mem
+          type: string
+        - jsonPath: .status.conditions[?(@.type=='RecommendationProvided')].status
+          name: Provided
+          type: string
+        - jsonPath: .metadata.creationTimestamp
+          name: Age
+          type: date
+        name: v1
+        schema:
+          openAPIV3Schema:
+            description: |-
+              VerticalPodAutoscaler is the configuration for a vertical pod
+              autoscaler, which automatically manages pod resources based on historical and
+              real time resource utilization.
+            properties:
+              apiVersion:
+                description: |-
+                  APIVersion defines the versioned schema of this representation of an object.
+                  Servers should convert recognized schemas to the latest internal value, and
+                  may reject unrecognized values.
+                  More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+                type: string
+              kind:
+                description: |-
+                  Kind is a string value representing the REST resource this object represents.
+                  Servers may infer this from the endpoint the client submits requests to.
+                  Cannot be updated.
+                  In CamelCase.
+                  More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+                type: string
+              metadata:
+                type: object
+              spec:
+                description: |-
+                  Specification of the behavior of the autoscaler.
+                  More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
+                properties:
+                  recommenders:
+                    description: |-
+                      Recommender responsible for generating recommendation for this object.
+                      List should be empty (then the default recommender will generate the
+                      recommendation) or contain exactly one recommender.
+                    items:
+                      description: |-
+                        VerticalPodAutoscalerRecommenderSelector points to a specific Vertical Pod Autoscaler recommender.
+                        In the future it might pass parameters to the recommender.
+                      properties:
+                        name:
+                          description: Name of the recommender responsible for generating
+                            recommendation for this object.
+                          type: string
+                      required:
+                      - name
+                      type: object
+                    type: array
+                  resourcePolicy:
+                    description: |-
+                      Controls how the autoscaler computes recommended resources.
+                      The resource policy may be used to set constraints on the recommendations
+                      for individual containers.
+                      If any individual containers need to be excluded from getting the VPA recommendations, then
+                      it must be disabled explicitly by setting mode to "Off" under containerPolicies.
+                      If not specified, the autoscaler computes recommended resources for all containers in the pod,
+                      without additional constraints.
+                    properties:
+                      containerPolicies:
+                        description: Per-container resource policies.
+                        items:
+                          description: |-
+                            ContainerResourcePolicy controls how autoscaler computes the recommended
+                            resources for a specific container.
+                          properties:
+                            containerName:
+                              description: |-
+                                Name of the container or DefaultContainerResourcePolicy, in which
+                                case the policy is used by the containers that don't have their own
+                                policy specified.
+                              type: string
+                            controlledResources:
+                              description: |-
+                                Specifies the type of recommendations that will be computed
+                                (and possibly applied) by VPA.
+                                If not specified, the default of [ResourceCPU, ResourceMemory] will be used.
+                              items:
+                                description: ResourceName is the name identifying various
+                                  resources in a ResourceList.
+                                type: string
+                              type: array
+                            controlledValues:
+                              description: |-
+                                Specifies which resource values should be controlled.
+                                The default is "RequestsAndLimits".
+                              enum:
+                              - RequestsAndLimits
+                              - RequestsOnly
+                              type: string
+                            maxAllowed:
+                              additionalProperties:
+                                anyOf:
+                                - type: integer
+                                - type: string
+                                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                x-kubernetes-int-or-string: true
+                              description: |-
+                                Specifies the maximum amount of resources that will be recommended
+                                for the container. The default is no maximum.
+                              type: object
+                            minAllowed:
+                              additionalProperties:
+                                anyOf:
+                                - type: integer
+                                - type: string
+                                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                x-kubernetes-int-or-string: true
+                              description: |-
+                                Specifies the minimal amount of resources that will be recommended
+                                for the container. The default is no minimum.
+                              type: object
+                            mode:
+                              description: Whether autoscaler is enabled for the container.
+                                The default is "Auto".
+                              enum:
+                              - Auto
+                              - "Off"
+                              type: string
+                          type: object
+                        type: array
+                    type: object
+                  targetRef:
+                    description: |-
+                      TargetRef points to the controller managing the set of pods for the
+                      autoscaler to control - e.g. Deployment, StatefulSet. VerticalPodAutoscaler
+                      can be targeted at controller implementing scale subresource (the pod set is
+                      retrieved from the controller's ScaleStatus) or some well known controllers
+                      (e.g. for DaemonSet the pod set is read from the controller's spec).
+                      If VerticalPodAutoscaler cannot use specified target it will report
+                      ConfigUnsupported condition.
+                      Note that VerticalPodAutoscaler does not require full implementation
+                      of scale subresource - it will not use it to modify the replica count.
+                      The only thing retrieved is a label selector matching pods grouped by
+                      the target resource.
+                    properties:
+                      apiVersion:
+                        description: apiVersion is the API version of the referent
+                        type: string
+                      kind:
+                        description: 'kind is the kind of the referent; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+                        type: string
+                      name:
+                        description: 'name is the name of the referent; More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names'
+                        type: string
+                    required:
+                    - kind
+                    - name
+                    type: object
+                    x-kubernetes-map-type: atomic
+                  updatePolicy:
+                    description: |-
+                      Describes the rules on how changes are applied to the pods.
+                      If not specified, all fields in the `PodUpdatePolicy` are set to their
+                      default values.
+                    properties:
+                      evictionRequirements:
+                        description: |-
+                          EvictionRequirements is a list of EvictionRequirements that need to
+                          evaluate to true in order for a Pod to be evicted. If more than one
+                          EvictionRequirement is specified, all of them need to be fulfilled to allow eviction.
+                        items:
+                          description: |-
+                            EvictionRequirement defines a single condition which needs to be true in
+                            order to evict a Pod
+                          properties:
+                            changeRequirement:
+                              description: EvictionChangeRequirement refers to the relationship
+                                between the new target recommendation for a Pod and its
+                                current requests, what kind of change is necessary for
+                                the Pod to be evicted
+                              enum:
+                              - TargetHigherThanRequests
+                              - TargetLowerThanRequests
+                              type: string
+                            resources:
+                              description: |-
+                                Resources is a list of one or more resources that the condition applies
+                                to. If more than one resource is given, the EvictionRequirement is fulfilled
+                                if at least one resource meets `changeRequirement`.
+                              items:
+                                description: ResourceName is the name identifying various
+                                  resources in a ResourceList.
+                                type: string
+                              type: array
+                          required:
+                          - changeRequirement
+                          - resources
+                          type: object
+                        type: array
+                      minReplicas:
+                        description: |-
+                          Minimal number of replicas which need to be alive for Updater to attempt
+                          pod eviction (pending other checks like PDB). Only positive values are
+                          allowed. Overrides global '--min-replicas' flag.
+                        format: int32
+                        type: integer
+                      updateMode:
+                        description: |-
+                          Controls when autoscaler applies changes to the pod resources.
+                          The default is 'Auto'.
+                        enum:
+                        - "Off"
+                        - Initial
+                        - Recreate
+                        - InPlaceOrRecreate
+                        - Auto
+                        type: string
+                    type: object
+                required:
+                - targetRef
+                type: object
+              status:
+                description: Current information about the autoscaler.
+                properties:
+                  conditions:
+                    description: |-
+                      Conditions is the set of conditions required for this autoscaler to scale its target,
+                      and indicates whether or not those conditions are met.
+                    items:
+                      description: |-
+                        VerticalPodAutoscalerCondition describes the state of
+                        a VerticalPodAutoscaler at a certain point.
+                      properties:
+                        lastTransitionTime:
+                          description: |-
+                            lastTransitionTime is the last time the condition transitioned from
+                            one status to another
+                          format: date-time
+                          type: string
+                        message:
+                          description: |-
+                            message is a human-readable explanation containing details about
+                            the transition
+                          type: string
+                        reason:
+                          description: reason is the reason for the condition's last transition.
+                          type: string
+                        status:
+                          description: status is the status of the condition (True, False,
+                            Unknown)
+                          type: string
+                        type:
+                          description: type describes the current condition
+                          type: string
+                      required:
+                      - status
+                      - type
+                      type: object
+                    type: array
+                  recommendation:
+                    description: |-
+                      The most recently computed amount of resources recommended by the
+                      autoscaler for the controlled pods.
+                    properties:
+                      containerRecommendations:
+                        description: Resources recommended by the autoscaler for each
+                          container.
+                        items:
+                          description: |-
+                            RecommendedContainerResources is the recommendation of resources computed by
+                            autoscaler for a specific container. Respects the container resource policy
+                            if present in the spec. In particular the recommendation is not produced for
+                            containers with `ContainerScalingMode` set to 'Off'.
+                          properties:
+                            containerName:
+                              description: Name of the container.
+                              type: string
+                            lowerBound:
+                              additionalProperties:
+                                anyOf:
+                                - type: integer
+                                - type: string
+                                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                x-kubernetes-int-or-string: true
+                              description: |-
+                                Minimum recommended amount of resources. Observes ContainerResourcePolicy.
+                                This amount is not guaranteed to be sufficient for the application to operate in a stable way, however
+                                running with less resources is likely to have significant impact on performance/availability.
+                              type: object
+                            target:
+                              additionalProperties:
+                                anyOf:
+                                - type: integer
+                                - type: string
+                                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                x-kubernetes-int-or-string: true
+                              description: Recommended amount of resources. Observes ContainerResourcePolicy.
+                              type: object
+                            uncappedTarget:
+                              additionalProperties:
+                                anyOf:
+                                - type: integer
+                                - type: string
+                                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                x-kubernetes-int-or-string: true
+                              description: |-
+                                The most recent recommended resources target computed by the autoscaler
+                                for the controlled pods, based only on actual resource usage, not taking
+                                into account the ContainerResourcePolicy.
+                                May differ from the Recommendation if the actual resource usage causes
+                                the target to violate the ContainerResourcePolicy (lower than MinAllowed
+                                or higher that MaxAllowed).
+                                Used only as status indication, will not affect actual resource assignment.
+                              type: object
+                            upperBound:
+                              additionalProperties:
+                                anyOf:
+                                - type: integer
+                                - type: string
+                                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                x-kubernetes-int-or-string: true
+                              description: |-
+                                Maximum recommended amount of resources. Observes ContainerResourcePolicy.
+                                Any resources allocated beyond this value are likely wasted. This value may be larger than the maximum
+                                amount of application is actually capable of consuming.
+                              type: object
+                          required:
+                          - target
+                          type: object
+                        type: array
+                    type: object
+                type: object
+            required:
+            - spec
+            type: object
+        served: true
+        storage: true
+        subresources:
+          status: {}
+      - deprecated: true
+        deprecationWarning: autoscaling.k8s.io/v1beta2 API is deprecated
+        name: v1beta2
+        schema:
+          openAPIV3Schema:
+            description: |-
+              VerticalPodAutoscaler is the configuration for a vertical pod
+              autoscaler, which automatically manages pod resources based on historical and
+              real time resource utilization.
+            properties:
+              apiVersion:
+                description: |-
+                  APIVersion defines the versioned schema of this representation of an object.
+                  Servers should convert recognized schemas to the latest internal value, and
+                  may reject unrecognized values.
+                  More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+                type: string
+              kind:
+                description: |-
+                  Kind is a string value representing the REST resource this object represents.
+                  Servers may infer this from the endpoint the client submits requests to.
+                  Cannot be updated.
+                  In CamelCase.
+                  More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+                type: string
+              metadata:
+                type: object
+              spec:
+                description: |-
+                  Specification of the behavior of the autoscaler.
+                  More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
+                properties:
+                  resourcePolicy:
+                    description: |-
+                      Controls how the autoscaler computes recommended resources.
+                      The resource policy may be used to set constraints on the recommendations
+                      for individual containers. If not specified, the autoscaler computes recommended
+                      resources for all containers in the pod, without additional constraints.
+                    properties:
+                      containerPolicies:
+                        description: Per-container resource policies.
+                        items:
+                          description: |-
+                            ContainerResourcePolicy controls how autoscaler computes the recommended
+                            resources for a specific container.
+                          properties:
+                            containerName:
+                              description: |-
+                                Name of the container or DefaultContainerResourcePolicy, in which
+                                case the policy is used by the containers that don't have their own
+                                policy specified.
+                              type: string
+                            maxAllowed:
+                              additionalProperties:
+                                anyOf:
+                                - type: integer
+                                - type: string
+                                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                x-kubernetes-int-or-string: true
+                              description: |-
+                                Specifies the maximum amount of resources that will be recommended
+                                for the container. The default is no maximum.
+                              type: object
+                            minAllowed:
+                              additionalProperties:
+                                anyOf:
+                                - type: integer
+                                - type: string
+                                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                x-kubernetes-int-or-string: true
+                              description: |-
+                                Specifies the minimal amount of resources that will be recommended
+                                for the container. The default is no minimum.
+                              type: object
+                            mode:
+                              description: Whether autoscaler is enabled for the container.
+                                The default is "Auto".
+                              enum:
+                              - Auto
+                              - "Off"
+                              type: string
+                          type: object
+                        type: array
+                    type: object
+                  targetRef:
+                    description: |-
+                      TargetRef points to the controller managing the set of pods for the
+                      autoscaler to control - e.g. Deployment, StatefulSet. VerticalPodAutoscaler
+                      can be targeted at controller implementing scale subresource (the pod set is
+                      retrieved from the controller's ScaleStatus) or some well known controllers
+                      (e.g. for DaemonSet the pod set is read from the controller's spec).
+                      If VerticalPodAutoscaler cannot use specified target it will report
+                      ConfigUnsupported condition.
+                      Note that VerticalPodAutoscaler does not require full implementation
+                      of scale subresource - it will not use it to modify the replica count.
+                      The only thing retrieved is a label selector matching pods grouped by
+                      the target resource.
+                    properties:
+                      apiVersion:
+                        description: apiVersion is the API version of the referent
+                        type: string
+                      kind:
+                        description: 'kind is the kind of the referent; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+                        type: string
+                      name:
+                        description: 'name is the name of the referent; More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names'
+                        type: string
+                    required:
+                    - kind
+                    - name
+                    type: object
+                    x-kubernetes-map-type: atomic
+                  updatePolicy:
+                    description: |-
+                      Describes the rules on how changes are applied to the pods.
+                      If not specified, all fields in the `PodUpdatePolicy` are set to their
+                      default values.
+                    properties:
+                      updateMode:
+                        description: |-
+                          Controls when autoscaler applies changes to the pod resources.
+                          The default is 'Auto'.
+                        enum:
+                        - "Off"
+                        - Initial
+                        - Recreate
+                        - Auto
+                        type: string
+                    type: object
+                required:
+                - targetRef
+                type: object
+              status:
+                description: Current information about the autoscaler.
+                properties:
+                  conditions:
+                    description: |-
+                      Conditions is the set of conditions required for this autoscaler to scale its target,
+                      and indicates whether or not those conditions are met.
+                    items:
+                      description: |-
+                        VerticalPodAutoscalerCondition describes the state of
+                        a VerticalPodAutoscaler at a certain point.
+                      properties:
+                        lastTransitionTime:
+                          description: |-
+                            lastTransitionTime is the last time the condition transitioned from
+                            one status to another
+                          format: date-time
+                          type: string
+                        message:
+                          description: |-
+                            message is a human-readable explanation containing details about
+                            the transition
+                          type: string
+                        reason:
+                          description: reason is the reason for the condition's last transition.
+                          type: string
+                        status:
+                          description: status is the status of the condition (True, False,
+                            Unknown)
+                          type: string
+                        type:
+                          description: type describes the current condition
+                          type: string
+                      required:
+                      - status
+                      - type
+                      type: object
+                    type: array
+                  recommendation:
+                    description: |-
+                      The most recently computed amount of resources recommended by the
+                      autoscaler for the controlled pods.
+                    properties:
+                      containerRecommendations:
+                        description: Resources recommended by the autoscaler for each
+                          container.
+                        items:
+                          description: |-
+                            RecommendedContainerResources is the recommendation of resources computed by
+                            autoscaler for a specific container. Respects the container resource policy
+                            if present in the spec. In particular the recommendation is not produced for
+                            containers with `ContainerScalingMode` set to 'Off'.
+                          properties:
+                            containerName:
+                              description: Name of the container.
+                              type: string
+                            lowerBound:
+                              additionalProperties:
+                                anyOf:
+                                - type: integer
+                                - type: string
+                                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                x-kubernetes-int-or-string: true
+                              description: |-
+                                Minimum recommended amount of resources. Observes ContainerResourcePolicy.
+                                This amount is not guaranteed to be sufficient for the application to operate in a stable way, however
+                                running with less resources is likely to have significant impact on performance/availability.
+                              type: object
+                            target:
+                              additionalProperties:
+                                anyOf:
+                                - type: integer
+                                - type: string
+                                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                x-kubernetes-int-or-string: true
+                              description: Recommended amount of resources. Observes ContainerResourcePolicy.
+                              type: object
+                            uncappedTarget:
+                              additionalProperties:
+                                anyOf:
+                                - type: integer
+                                - type: string
+                                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                x-kubernetes-int-or-string: true
+                              description: |-
+                                The most recent recommended resources target computed by the autoscaler
+                                for the controlled pods, based only on actual resource usage, not taking
+                                into account the ContainerResourcePolicy.
+                                May differ from the Recommendation if the actual resource usage causes
+                                the target to violate the ContainerResourcePolicy (lower than MinAllowed
+                                or higher that MaxAllowed).
+                                Used only as status indication, will not affect actual resource assignment.
+                              type: object
+                            upperBound:
+                              additionalProperties:
+                                anyOf:
+                                - type: integer
+                                - type: string
+                                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                x-kubernetes-int-or-string: true
+                              description: |-
+                                Maximum recommended amount of resources. Observes ContainerResourcePolicy.
+                                Any resources allocated beyond this value are likely wasted. This value may be larger than the maximum
+                                amount of application is actually capable of consuming.
+                              type: object
+                          required:
+                          - target
+                          type: object
+                        type: array
+                    type: object
+                type: object
+            required:
+            - spec
+            type: object
+        served: false
+        storage: false
+        subresources:
+          status: {}
+    
+
+---
+# Source: vertical-pod-autoscaler/templates/tests/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vertical-pod-autoscaler-tests
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: tests
+  annotations:
+    helm.sh/hook: test
+data:
+  test_all.py: |
+    import requests
+
+
+    def test_admission_controller_service_connection():
+        url = "https://vpa-webhook.default.svc:443/"
+        verify = "/admission-controller-tls-secret/ca.crt"
+
+        response = requests.get(url, verify=verify)
+
+        assert response.status_code == 200
+
+
+    def test_admission_controller_metrics_service_connection():
+        url = "http://vertical-pod-autoscaler-admission-controller-metrics:8944/metrics"
+
+        response = requests.get(url)
+
+        assert response.status_code == 200
+
+
+    def test_recommender_metrics_service_connection():
+        url = "http://vertical-pod-autoscaler-recommender-metrics:8942/metrics"
+
+        response = requests.get(url)
+
+        assert response.status_code == 200
+
+
+    def test_updater_metrics_service_connection():
+        url = "http://vertical-pod-autoscaler-updater-metrics:8943/metrics"
+
+        response = requests.get(url)
+
+        assert response.status_code == 200
+
+---
+# Source: vertical-pod-autoscaler/templates/crds/clusterrole.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: vertical-pod-autoscaler-crds
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: crds
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+rules:
+  - apiGroups:
+      - apiextensions.k8s.io
+    resources:
+      - customresourcedefinitions
+    verbs:
+      - create
+      - get
+      - patch
+
+---
+# Source: vertical-pod-autoscaler/templates/crds/clusterrolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: vertical-pod-autoscaler-crds
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: crds
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: vertical-pod-autoscaler-crds
+subjects:
+  - kind: ServiceAccount
+    name: vertical-pod-autoscaler-crds
+    namespace: "default"
+
+---
+# Source: vertical-pod-autoscaler/templates/tests/pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vertical-pod-autoscaler-tests
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: tests
+  annotations:
+    helm.sh/hook: test
+spec:
+  
+  containers:
+    - name: tests
+      image: ghcr.io/cowboysysop/pytest:1.2.0
+      imagePullPolicy: IfNotPresent
+      volumeMounts:
+        - name: tests
+          mountPath: /tests
+          readOnly: true
+        - name: admission-controller-tls-secret
+          mountPath: /admission-controller-tls-secret
+          readOnly: true
+      workingDir: /tests
+  restartPolicy: Never
+  volumes:
+    - name: tests
+      configMap:
+        name: vertical-pod-autoscaler-tests
+    - name: admission-controller-tls-secret
+      secret:
+        secretName: vertical-pod-autoscaler-admission-controller-tls
+
+---
+# Source: vertical-pod-autoscaler/templates/crds/job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vertical-pod-autoscaler-crds
+  namespace: "default"
+  labels:
+    helm.sh/chart: vertical-pod-autoscaler-11.1.1
+    app.kubernetes.io/name: vertical-pod-autoscaler
+    app.kubernetes.io/instance: vertical-pod-autoscaler
+    app.kubernetes.io/version: "1.5.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: crds
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: vertical-pod-autoscaler
+        app.kubernetes.io/instance: vertical-pod-autoscaler
+        app.kubernetes.io/component: crds
+    spec:
+      
+      serviceAccountName: vertical-pod-autoscaler-crds
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: kubectl
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 65534
+            runAsNonRoot: true
+            runAsUser: 65534
+          image: docker.io/bitnamilegacy/kubectl:1.29.3
+          imagePullPolicy: IfNotPresent
+          args:
+            - apply
+            - --filename=/config/verticalpodautoscalercheckpoints.yaml
+            - --filename=/config/verticalpodautoscalers.yaml
+          resources:
+            {}
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+      restartPolicy: Never
+      volumes:
+        - name: config
+          configMap:
+            name: vertical-pod-autoscaler-crds
+

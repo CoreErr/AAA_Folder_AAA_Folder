@@ -1,0 +1,3685 @@
+---
+# Source: oneuptime/templates/clickhouse-service.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: oneuptime-clickhouse
+  namespace: default
+  labels:
+    app.kubernetes.io/name: clickhouse
+    app.kubernetes.io/instance: oneuptime
+    app.kubernetes.io/component: clickhouse
+    app.kubernetes.io/part-of: clickhouse
+    app.kubernetes.io/managed-by: Helm
+
+---
+# Source: oneuptime/templates/secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: oneuptime-secrets
+  namespace: default
+  annotations:
+    "helm.sh/resource-policy": "keep"
+type: Opaque
+stringData:
+  ## Secrets Change when the release is upgraded
+  ## https://github.com/helm/helm-www/issues/1259
+  ## This is a workaround to keep the secrets unchanged # install operation
+  oneuptime-secret: "nkPFdrkMOjDRnY8sXr7XSm6SMoDPo1pJ"
+  register-probe-key: "aUxaNbOtxKdD3GFbWQgbFYUM72fCWtmr"
+  encryption-secret: "hTJnp6SV9Gri3vSOtfVeH79rTuKcD2BM"
+  probe-one: "RHhKtwMiYtWRF9YNfjY4YDmH5MRcu0dT"
+  global-runner-key: "ImJ5eEBcrzR6iP8V0iMQtHGqjO30RqEJ"
+
+  
+
+
+---
+# Source: oneuptime/templates/secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: oneuptime-valkey
+  namespace: default
+  labels:
+    app: oneuptime-valkey
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: valkey
+    appname: oneuptime
+  annotations:
+    "helm.sh/resource-policy": "keep"
+type: Opaque
+stringData:
+  valkey-password: "Tz4pzv6sqz26QgqBGjr9KEXCQ07TSP50"
+
+
+---
+# Source: oneuptime/templates/secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: oneuptime-postgresql
+  namespace: default
+  labels:
+    app: oneuptime-postgresql
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: postgresql
+    appname: oneuptime
+  annotations:
+    "helm.sh/resource-policy": "keep"
+type: Opaque
+stringData:
+  postgres-password: "0j6JR7dcPY7qNttRevM64aFDfuWFbjG7"
+
+
+---
+# Source: oneuptime/templates/secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: oneuptime-clickhouse
+  namespace: default
+  labels:
+    app.kubernetes.io/name: clickhouse
+    app.kubernetes.io/instance: oneuptime
+    app.kubernetes.io/component: clickhouse
+    app.kubernetes.io/part-of: clickhouse
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    "helm.sh/resource-policy": "keep"
+type: Opaque
+stringData:
+  admin-password: "DOPOGfxLceyyqkvMqRWlE9vcqgwgCl0W"
+
+
+---
+# Source: oneuptime/templates/clickhouse-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oneuptime-clickhouse-config
+  namespace: default
+  labels:
+    app.kubernetes.io/name: clickhouse
+    app.kubernetes.io/instance: oneuptime
+    app.kubernetes.io/component: clickhouse
+    app.kubernetes.io/part-of: clickhouse
+    app.kubernetes.io/managed-by: Helm
+data:
+  config.xml: |
+    <?xml version="1.0"?>
+    <clickhouse>
+        <merge_tree>
+            <max_suspicious_broken_parts>1000</max_suspicious_broken_parts>
+        </merge_tree>
+        <logger>
+            <level>warning</level>
+            <console>true</console>
+        </logger>
+        <http_port>8123</http_port>
+        <tcp_port>9000</tcp_port>
+        <mysql_port>9004</mysql_port>
+        <postgresql_port>9005</postgresql_port>
+        <interserver_http_port>9009</interserver_http_port>
+        <listen_host>::</listen_host>
+    
+        <!-- Maximum number of concurrently executing queries. 0 = unlimited.
+             Raised well above ClickHouse's default (100) so bursts of dashboard
+             and telemetry queries are not rejected with TOO_MANY_SIMULTANEOUS_QUERIES. -->
+        <max_concurrent_queries>10000</max_concurrent_queries>
+    
+        <!-- Bound ClickHouse RAM usage to 80% of available memory, disable the
+             8 GiB default uncompressed cache (pointless for LZ4 telemetry data),
+             and cap mark caches to predictable sizes at scale. -->
+        <max_server_memory_usage_to_ram_ratio>0.8</max_server_memory_usage_to_ram_ratio>
+        <uncompressed_cache_size>0</uncompressed_cache_size>
+        <mark_cache_size>536870912</mark_cache_size>
+        <index_mark_cache_size>268435456</index_mark_cache_size>
+    
+        <!-- System log retention: 6 hour TTL to prevent unbounded disk growth -->
+        <query_log>
+            <database>system</database>
+            <table>query_log</table>
+            <partition_by>toYYYYMM(event_date)</partition_by>
+            <ttl>event_time + INTERVAL 6 HOUR DELETE</ttl>
+            <flush_interval_milliseconds>7500</flush_interval_milliseconds>
+        </query_log>
+        <trace_log>
+            <database>system</database>
+            <table>trace_log</table>
+            <partition_by>toYYYYMM(event_date)</partition_by>
+            <ttl>event_time + INTERVAL 6 HOUR DELETE</ttl>
+            <flush_interval_milliseconds>7500</flush_interval_milliseconds>
+        </trace_log>
+        <text_log>
+            <database>system</database>
+            <table>text_log</table>
+            <partition_by>toYYYYMM(event_date)</partition_by>
+            <ttl>event_time + INTERVAL 6 HOUR DELETE</ttl>
+            <flush_interval_milliseconds>7500</flush_interval_milliseconds>
+        </text_log>
+        <part_log>
+            <database>system</database>
+            <table>part_log</table>
+            <partition_by>toYYYYMM(event_date)</partition_by>
+            <ttl>event_time + INTERVAL 6 HOUR DELETE</ttl>
+            <flush_interval_milliseconds>7500</flush_interval_milliseconds>
+        </part_log>
+        <metric_log>
+            <database>system</database>
+            <table>metric_log</table>
+            <partition_by>toYYYYMM(event_date)</partition_by>
+            <ttl>event_time + INTERVAL 6 HOUR DELETE</ttl>
+            <flush_interval_milliseconds>7500</flush_interval_milliseconds>
+        </metric_log>
+        <asynchronous_metric_log>
+            <database>system</database>
+            <table>asynchronous_metric_log</table>
+            <partition_by>toYYYYMM(event_date)</partition_by>
+            <ttl>event_time + INTERVAL 6 HOUR DELETE</ttl>
+            <flush_interval_milliseconds>7500</flush_interval_milliseconds>
+        </asynchronous_metric_log>
+        <asynchronous_insert_log>
+            <database>system</database>
+            <table>asynchronous_insert_log</table>
+            <partition_by>toYYYYMM(event_date)</partition_by>
+            <ttl>event_time + INTERVAL 6 HOUR DELETE</ttl>
+            <flush_interval_milliseconds>7500</flush_interval_milliseconds>
+        </asynchronous_insert_log>
+        <error_log>
+            <database>system</database>
+            <table>error_log</table>
+            <partition_by>toYYYYMM(event_date)</partition_by>
+            <ttl>event_time + INTERVAL 6 HOUR DELETE</ttl>
+            <flush_interval_milliseconds>7500</flush_interval_milliseconds>
+        </error_log>
+        <!-- Disable processors_profile_log and unused per-query/per-thread system
+             logs to avoid continuous background writes and merges at scale. -->
+        <processors_profile_log remove="1" />
+        <query_views_log remove="1" />
+        <query_thread_log remove="1" />
+        <query_metric_log remove="1" />
+        <opentelemetry_span_log remove="1" />
+    
+        <allow_no_password>0</allow_no_password>
+        <allow_implicit_no_password>0</allow_implicit_no_password>
+        <users>
+            <${CLICKHOUSE_USER}>
+                <password>${CLICKHOUSE_PASSWORD}</password>
+                <networks>
+                    <ip>::/0</ip>
+                </networks>
+                <profile>default</profile>
+                <quota>default</quota>
+                <access_management>1</access_management>
+            </${CLICKHOUSE_USER}>
+        </users>
+        <quotas>
+            <default>
+                <interval>
+                    <duration>3600</duration>
+                    <queries>0</queries>
+                    <errors>0</errors>
+                    <result_rows>0</result_rows>
+                    <read_rows>0</read_rows>
+                    <execution_time>0</execution_time>
+                </interval>
+            </default>
+        </quotas>
+        <!--
+          Cluster + embedded-Keeper. OneUptime's analytics schema is always
+          ReplicatedMergeTree + Distributed, so this single StatefulSet node runs
+          an embedded Keeper and a 1-node "oneuptime" cluster. Multi-node HA /
+          sharding is the Altinity operator path (clickhouseOperator.altinity),
+          which manages its own Keeper + macros and ignores this block.
+        -->
+        <keeper_server>
+            <tcp_port>9181</tcp_port>
+            <server_id>1</server_id>
+            <log_storage_path>/var/lib/clickhouse/coordination/log</log_storage_path>
+            <snapshot_storage_path>/var/lib/clickhouse/coordination/snapshots</snapshot_storage_path>
+            <coordination_settings>
+                <operation_timeout_ms>10000</operation_timeout_ms>
+                <session_timeout_ms>30000</session_timeout_ms>
+                <raft_logs_level>warning</raft_logs_level>
+            </coordination_settings>
+            <raft_configuration>
+                <server>
+                    <id>1</id>
+                    <hostname>localhost</hostname>
+                    <port>9234</port>
+                </server>
+            </raft_configuration>
+        </keeper_server>
+        <zookeeper>
+            <node>
+                <host>localhost</host>
+                <port>9181</port>
+            </node>
+        </zookeeper>
+        <macros>
+            <shard>01</shard>
+            <replica>replica-1</replica>
+            <cluster>oneuptime</cluster>
+        </macros>
+        <remote_servers>
+            <oneuptime>
+                <shard>
+                    <internal_replication>true</internal_replication>
+                    <replica>
+                        <host>localhost</host>
+                        <port>9000</port>
+                    </replica>
+                </shard>
+            </oneuptime>
+        </remote_servers>
+    </clickhouse>
+  # Profile-level drop-in mounted into users.d (see clickhouse-statefulset.yaml). Batches
+  # the background Distributed-insert sender so it keeps up with telemetry volume;
+  # otherwise system.distribution_queue backs up and dashboards lag hours behind. Lives in
+  # users.d (not the config.d/custom.xml overlay above) because these are profile settings,
+  # read from the users config. Mirrors clickhouseOperator.altinity.profiles and the
+  # docker-compose Clickhouse/users.d drop-in. No secrets, so it needs no envsubst.
+  distributed-insert-tuning.xml: |
+    <?xml version="1.0"?>
+    <clickhouse>
+        <profiles>
+            <default>
+                <distributed_background_insert_batch>1</distributed_background_insert_batch>
+                <distributed_background_insert_split_batch_on_failure>1</distributed_background_insert_split_batch_on_failure>
+                <prefer_localhost_replica>1</prefer_localhost_replica>
+                <async_insert_max_data_size>104857600</async_insert_max_data_size>
+                <async_insert_busy_timeout_ms>1000</async_insert_busy_timeout_ms>
+                <max_bytes_before_external_group_by>2147483648</max_bytes_before_external_group_by>
+                <max_bytes_before_external_sort>2147483648</max_bytes_before_external_sort>
+            </default>
+        </profiles>
+    </clickhouse>
+
+---
+# Source: oneuptime/templates/postgresql-primary-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oneuptime-postgresql-primary-config
+  namespace: default
+  labels:
+    app: oneuptime-postgresql
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: postgresql
+    appname: oneuptime
+data:
+  postgresql.conf: |
+    # Network and connection settings
+    listen_addresses = '*'
+    port = 5432
+    # Core tuning (adjust as needed)
+    # max_connections must exceed (DATABASE_MAX_OPEN_CONNECTIONS x number of
+    # Postgres-connecting pods) plus headroom for replication, superuser, and
+    # boot migrations. The app's default per-pod pool is 50, so 500 comfortably
+    # supports a small/medium fleet directly, or a pgbouncer defaultPoolSize of
+    # 400 in front. Raise it (and pod memory) for larger deployments.
+    max_connections = 500
+    # A safe bump over the 128MB initdb default. Postgres wants roughly 25% of
+    # the memory it is allowed to use; raise this to ~25% of
+    # `postgresql.primary.resources.limits.memory` once that is set. It is
+    # deliberately NOT higher while `resources` is empty ({} by default), because
+    # a large shared_buffers against a pod with no memory limit is node-level
+    # memory pressure rather than a speedup.
+    shared_buffers = 256MB
+    # Planner cost of a random page fetch relative to a sequential one. The
+    # 4.0 default models a rotational disk and pushes the planner toward
+    # sequential scans instead of the ~2,246 indexes in this schema. 1.1 is the
+    # standard value for the SSD/NVMe-backed volumes every cloud provider gives
+    # you, and lets those indexes actually get used.
+    random_page_cost = 1.1
+    # How many concurrent I/O requests the storage can service. SSD-backed
+    # network volumes handle far more in flight than the default of 1.
+    effective_io_concurrency = 200
+    # Working memory per sort/hash NODE (not per query, and not per connection):
+    # a single query with several sorts or hash joins can use a multiple of this,
+    # so keep it modest while max_connections is 500. Below this, sorts and hash
+    # joins spill to temporary files on disk.
+    work_mem = 16MB
+    # Used by VACUUM, CREATE INDEX and ALTER TABLE ... ADD FOREIGN KEY. Only a
+    # few of these run at once, so it can be much larger than work_mem; it is
+    # what keeps autovacuum and boot migrations from crawling.
+    maintenance_work_mem = 256MB
+    # Let checkpoints spread out under write bursts instead of firing constantly.
+    # Costs disk on the WAL volume and lengthens crash recovery, but removes the
+    # checkpoint-storm write stalls.
+    max_wal_size = 4GB
+    # A planner HINT only — it allocates nothing. It tells the planner how much
+    # memory the OS page cache plus shared_buffers together are likely to hold,
+    # which is the other half (with random_page_cost) of getting index scans
+    # chosen over sequential scans. Set it to ~50-75% of the pod memory limit
+    # once `postgresql.primary.resources` is set.
+    effective_cache_size = 3GB
+    # Cap how long a statement WAITS for a lock. The app also sends this as a
+    # startup parameter, but pgbouncer accepts-and-discards startup
+    # parameters (see the pgbouncer block below), so behind the pooler this
+    # backend-side setting is the ONLY thing that applies. Without it,
+    # contention on a hot row becomes a strictly-ordered queue in which every
+    # waiter pins a backend for the sum of everyone ahead of it — that is the
+    # row-lock convoy shape, and it is unbounded.
+    #
+    # NOTE: lock_timeout only bounds WAITING for a lock, so ordinary queries
+    # are unaffected. Do NOT add statement_timeout here: it would apply to
+    # migrations too, which legitimately run long.
+    lock_timeout = '3s'
+    # No JIT compiling. Postgres compiles a statement to machine code once
+    # its estimated cost passes jit_above_cost, and the reads behind
+    # incident and alert rules pass it on empty tables: 170-270 ms of
+    # compiling each, against 4 ms to plan and run them, seven for every
+    # incident or alert created. The app turns JIT off on its own
+    # connections too, but pgbouncer drops that startup parameter, so behind
+    # the pooler this is the setting that applies.
+    jit = off
+    # Reap orphaned idle transactions so they never pin VACUUM's xmin
+    # horizon and inflate table/index bloat (pgbouncer drops the app's
+    # startup parameter, so enforce it server-side too).
+    idle_in_transaction_session_timeout = '60s'
+    # Compress WAL full-page writes, size WAL buffers and spread checkpoints
+    # across 15 minutes to cut disk I/O and write stalls under burst load.
+    wal_compression = on
+    wal_buffers = 16MB
+    min_wal_size = 1GB
+    checkpoint_timeout = '15min'
+    checkpoint_completion_target = 0.9
+    # Keep background writer flushing dirty pages proactively so query
+    # backends spend less CPU doing synchronous buffer eviction.
+    bgwriter_lru_maxpages = 400
+    bgwriter_lru_multiplier = 4.0
+    # Keep autovacuum and planner statistics ahead of OneUptime's frequent
+    # Monitor/Incident/Alert/Job updates instead of waiting for 20% dead
+    # tuples (the stock default).
+    autovacuum_max_workers = 4
+    autovacuum_vacuum_scale_factor = 0.05
+    autovacuum_analyze_scale_factor = 0.02
+    autovacuum_vacuum_cost_limit = 1000
+    autovacuum_vacuum_cost_delay = '2ms'
+    autovacuum_work_mem = 128MB
+    # Surface slow queries, lock waits, and large disk-spilling sorts/hashes.
+    log_min_duration_statement = 1000
+    log_lock_waits = on
+    log_temp_files = 10MB
+---
+# Source: oneuptime/templates/postgresql-primary-hba-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oneuptime-postgresql-primary-hba
+  namespace: default
+  labels:
+    app: oneuptime-postgresql
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: postgresql
+    appname: oneuptime
+data:
+  pg_hba.conf: |
+    # Local connections (needed for initdb/entrypoint to create databases)
+    local   all             all                                     trust
+    # Allow all IPv4 and IPv6 clients with md5 password auth
+    host    all             all             0.0.0.0/0               md5
+    host    all             all             ::/0                    md5
+---
+# Source: oneuptime/templates/valkey-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oneuptime-valkey-config
+  namespace: default
+  labels:
+    app: oneuptime-valkey
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: valkey
+    appname: oneuptime
+data:
+  valkey.conf.template: |
+    # Network
+    bind 0.0.0.0
+    port 6379
+    tcp-backlog 2048
+    timeout 0
+    tcp-keepalive 60
+
+    # General
+    daemonize no
+    pidfile /var/run/valkey.pid
+    loglevel notice
+    databases 16
+
+    # Non-blocking background freeing so deleting large BullMQ payloads or
+    # expired cache keys does not stall Valkey's command thread.
+    lazyfree-lazy-eviction yes
+    lazyfree-lazy-expire yes
+    lazyfree-lazy-server-del yes
+    lazyfree-lazy-user-del yes
+    lazyfree-lazy-user-flush yes
+
+    # Active defragmentation prevents BullMQ + telemetry-body key churn from
+    # inflating RSS far above used_memory and tripping the container OOM limit.
+    activedefrag yes
+    active-defrag-ignore-bytes 100mb
+    active-defrag-threshold-lower 10
+    active-defrag-threshold-upper 100
+    active-defrag-cycle-min 1
+    active-defrag-cycle-max 25
+
+    # Security
+    requirepass ${VALKEY_PASSWORD}
+
+    # Memory. At maxmemory a write is refused with an OOM error - telemetry
+    # the app cannot queue is answered with a retryable 503 - while reads,
+    # deletes and the workers draining the queue keep working. noeviction
+    # because BullMQ needs it: evicting a queue's keys corrupts the queue.
+    # Without a cap, one flood of queued telemetry grows Valkey until the
+    # node is out of memory (values.yaml, valkey.maxmemory).
+    maxmemory 3221225472
+    maxmemory-policy noeviction
+
+    # Persistence (values.yaml, valkey.master.persistence)
+    appendonly no
+    save ""
+
+---
+# Source: oneuptime/templates/app.yaml
+# OneUptime app Service
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: oneuptime-app
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    appname: oneuptime
+  name: oneuptime-app
+  namespace: default
+  annotations:
+spec:
+  ports:
+    - port: 4317
+      targetPort: 4317
+      name: grpc
+    - port: 3002
+      targetPort: 3002
+      name: http
+    - port: 1883
+      targetPort: 1883
+      name: mqtt
+  selector:
+      app: oneuptime-app
+  type: ClusterIP
+
+---
+# Source: oneuptime/templates/clickhouse-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: oneuptime-clickhouse
+  namespace: default
+  labels:
+    app.kubernetes.io/name: clickhouse
+    app.kubernetes.io/instance: oneuptime
+    app.kubernetes.io/component: clickhouse
+    app.kubernetes.io/part-of: clickhouse
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8123
+    targetPort: http
+    protocol: TCP
+    name: http
+  - port: 9000
+    targetPort: tcp
+    protocol: TCP
+    name: tcp
+  - port: 9004
+    targetPort: mysql
+    protocol: TCP
+    name: mysql
+  - port: 9005
+    targetPort: postgresql
+    protocol: TCP
+    name: postgresql
+  - port: 9009
+    targetPort: interserver
+    protocol: TCP
+    name: interserver
+  selector:
+    app.kubernetes.io/name: clickhouse
+    app.kubernetes.io/instance: oneuptime
+    app.kubernetes.io/component: clickhouse
+    app.kubernetes.io/part-of: clickhouse
+
+
+---
+# Source: oneuptime/templates/clickhouse-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: oneuptime-clickhouse-headless
+  namespace: default
+  labels:
+    app.kubernetes.io/name: clickhouse
+    app.kubernetes.io/instance: oneuptime
+    app.kubernetes.io/component: clickhouse
+    app.kubernetes.io/part-of: clickhouse
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  clusterIP: None
+  ports:
+  - port: 8123
+    targetPort: http
+    protocol: TCP
+    name: http
+  - port: 9000
+    targetPort: tcp
+    protocol: TCP
+    name: tcp
+  - port: 9004
+    targetPort: mysql
+    protocol: TCP
+    name: mysql
+  - port: 9005
+    targetPort: postgresql
+    protocol: TCP
+    name: postgresql
+  - port: 9009
+    targetPort: interserver
+    protocol: TCP
+    name: interserver
+  selector:
+    app.kubernetes.io/name: clickhouse
+    app.kubernetes.io/instance: oneuptime
+    app.kubernetes.io/component: clickhouse
+    app.kubernetes.io/part-of: clickhouse
+
+---
+# Source: oneuptime/templates/nginx.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: oneuptime-nginx
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    appname: oneuptime
+  name: oneuptime-nginx
+  namespace: default
+  annotations:
+spec:
+  ports:
+    - port: 80
+      targetPort: 7849
+      name: oneuptime-http
+    - port: 443
+      targetPort: 7850
+      name: statuspage-ssl
+  selector:
+      app: oneuptime-nginx
+  type: LoadBalancer
+
+---
+# Source: oneuptime/templates/postgresql-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: oneuptime-postgresql
+  namespace: default
+  labels:
+    app: oneuptime-postgresql
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: postgresql
+    appname: oneuptime
+spec:
+  type: ClusterIP
+  ports:
+  - port: 5432
+    targetPort: postgresql
+    protocol: TCP
+    name: postgresql
+  selector:
+    app: oneuptime-postgresql
+    app.kubernetes.io/component: postgresql
+
+
+---
+# Source: oneuptime/templates/postgresql-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: oneuptime-postgresql-headless
+  namespace: default
+  labels:
+    app: oneuptime-postgresql
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: postgresql
+    appname: oneuptime
+spec:
+  type: ClusterIP
+  clusterIP: None
+  ports:
+  - port: 5432
+    targetPort: postgresql
+    protocol: TCP
+    name: postgresql
+  selector:
+    app: oneuptime-postgresql
+    app.kubernetes.io/component: postgresql
+---
+# Source: oneuptime/templates/probe.yaml
+# OneUptime probe Service
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: oneuptime-probe-one
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    appname: oneuptime
+  name: oneuptime-probe-one
+  namespace: default
+  annotations:
+spec:
+  ports:
+    - port: 3874
+      targetPort: 3874
+      name: port
+  selector:
+      app: oneuptime-probe-one
+  type: ClusterIP
+
+---
+# Source: oneuptime/templates/test-server.yaml
+# OneUptime test-server Service
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: oneuptime-test-server
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    appname: oneuptime
+  name: oneuptime-test-server
+  namespace: default
+  annotations:
+spec:
+  ports:
+    - port: 3800
+      targetPort: 3800
+      name: http
+  selector:
+      app: oneuptime-test-server
+  type: ClusterIP
+
+---
+# Source: oneuptime/templates/valkey-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: oneuptime-valkey-master
+  namespace: default
+  labels:
+    app: oneuptime-valkey
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: valkey
+    appname: oneuptime
+spec:
+  type: ClusterIP
+  ports:
+  - name: valkey
+    port: 6379
+    targetPort: valkey
+    protocol: TCP
+  selector:
+    app: oneuptime-valkey
+    app.kubernetes.io/component: valkey
+
+
+---
+# Source: oneuptime/templates/valkey-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: oneuptime-valkey-headless
+  namespace: default
+  labels:
+    app: oneuptime-valkey
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: valkey
+    appname: oneuptime
+spec:
+  type: ClusterIP
+  clusterIP: None
+  ports:
+  - name: valkey
+    port: 6379
+    targetPort: valkey
+    protocol: TCP
+  selector:
+    app: oneuptime-valkey
+    app.kubernetes.io/component: valkey
+
+---
+# Source: oneuptime/templates/valkey-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: oneuptime-redis-master
+  namespace: default
+  labels:
+    app: oneuptime-valkey
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: valkey
+    appname: oneuptime
+  annotations:
+    oneuptime.com/deprecated: "Renamed to oneuptime-valkey-master. Set valkey.legacyServiceAlias=false to remove."
+spec:
+  type: ClusterIP
+  ports:
+  - name: valkey
+    port: 6379
+    targetPort: valkey
+    protocol: TCP
+  selector:
+    app: oneuptime-valkey
+    app.kubernetes.io/component: valkey
+
+---
+# Source: oneuptime/templates/app.yaml
+# OneUptime app Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oneuptime-app
+  namespace: default
+  labels:
+    app: oneuptime-app
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    appname: oneuptime
+spec:
+  selector:
+    matchLabels:
+      app: oneuptime-app
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: oneuptime-app
+        appname: oneuptime
+    spec:
+      terminationGracePeriodSeconds: 60
+      topologySpreadConstraints:
+        - labelSelector:
+            matchLabels:
+              app: oneuptime-app
+          matchLabelKeys:
+          - pod-template-hash
+          maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+      nodeSelector:
+        kubernetes.io/os: linux
+      volumes:
+        - name: oneuptime-postgres-password
+          secret:
+            secretName: oneuptime-postgresql
+            items:
+              - key: postgres-password
+                path: password
+      initContainers:
+        # The app connects to PostgreSQL as it starts: wait for it here rather
+        # than exit and restart while it starts
+        # (oneuptime.postgres.runtimeWaitInitContainer).
+        - name: wait-for-postgres
+          image: docker.io/oneuptime/app:release
+          imagePullPolicy: Always
+          command:
+            - bash
+            - -c
+            - |
+              reachable() {
+                (exec 3<>"/dev/tcp/$1/$2") 2>/dev/null
+              }
+              until reachable "$PGHOST" "$PGPORT"; do
+                if [ -n "${KUBERNETES_SERVICE_HOST:-}" ] && ! reachable "$KUBERNETES_SERVICE_HOST" "${KUBERNETES_SERVICE_PORT:-443}"; then
+                  echo "Neither postgres at $PGHOST:$PGPORT nor the Kubernetes API answers: this pod's connections go through a proxy that starts after this container, such as a service mesh's sidecar. Starting the process, which connects through it."
+                  exit 0
+                fi
+                if [ "$SECONDS" -ge "$PG_WAIT_SECONDS" ]; then
+                  echo "postgres at $PGHOST:$PGPORT did not answer in $PG_WAIT_SECONDS s. Starting the process, which tries again itself."
+                  exit 0
+                fi
+                echo "waiting for postgres at $PGHOST:$PGPORT ..."
+                sleep 3
+              done
+              echo "postgres reachable at $PGHOST:$PGPORT"
+          env:
+            - name: PGHOST
+              value: "oneuptime-postgresql.default.svc.cluster.local"
+            - name: PGPORT
+              value: "5432"
+            - name: PG_WAIT_SECONDS
+              value: "300"
+      containers:
+        - image: docker.io/oneuptime/app:release
+          name: oneuptime-app
+          
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - /bin/sh
+                  - -c
+                  - "sleep 10"
+          # Startup probe
+          startupProbe:
+            httpGet:
+              path: /status/live
+              port: 3002
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 205
+          # Liveness probe
+          livenessProbe:
+            httpGet:
+              path: /status/live
+              port: 3002
+            periodSeconds: 15
+            timeoutSeconds: 10
+            initialDelaySeconds: 10
+            failureThreshold: 3
+          # Readiness Probe
+          readinessProbe:
+            httpGet:
+              path: /status/ready
+              port: 3002
+            periodSeconds: 10
+            initialDelaySeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
+          imagePullPolicy: Always
+          env:
+            
+            - name: IS_ENTERPRISE_EDITION
+              value: 'false'
+            - name: MICROSOFT_TEAMS_APP_CLIENT_ID
+              value: 
+            - name: MICROSOFT_TEAMS_APP_TENANT_ID
+              value: 
+            - name: MICROSOFT_TEAMS_CLOUD
+              value: ""
+            - name: SLACK_APP_CLIENT_ID
+              value: 
+            - name: ZOOM_APP_CLIENT_ID
+              value: ""
+            - name: GOOGLE_MEET_APP_CLIENT_ID
+              value: ""
+            - name: MICROSOFT_TEAMS_MEETINGS_APP_CLIENT_ID
+              value: ""
+            - name: MICROSOFT_SIGN_IN_CLIENT_ID
+              value: ""
+            - name: GOOGLE_SIGN_IN_CLIENT_ID
+              value: ""
+            - name: GITHUB_APP_ID
+              value: 
+            - name: GITHUB_APP_NAME
+              value: 
+            - name: GITHUB_APP_CLIENT_ID
+              value: 
+            - name: HOST
+              value: "localhost"
+            - name: PROVISION_SSL
+              value: "false"
+            - name: STATUS_PAGE_CNAME_RECORD
+              value: 
+            - name: DASHBOARD_CNAME_RECORD
+              value: 
+            - name: ALLOWED_ACTIVE_MONITOR_COUNT_IN_FREE_PLAN
+              value: "10"
+            - name: WATCHED_TABLES_INCLUDED_PER_PROJECT
+              value: "100"
+            - name: WATCHED_TABLE_PRICE_IN_USD
+              value: "1"
+            - name: WATCHED_TABLE_VOLUME_THRESHOLD
+              value: "1000"
+            - name: WATCHED_TABLE_VOLUME_PRICE_IN_USD
+              value: "0.25"
+            - name: WATCHED_TABLE_STRIPE_PRICE_ID
+              value: ""
+            - name: LOG_LEVEL
+              value: "INFO"
+            - name: HTTP_PROTOCOL
+              value: "http"
+            - name: NODE_ENV
+              value: "production"
+            - name: BILLING_ENABLED
+              value: 'false'
+            - name: BILLING_PUBLIC_KEY
+              value: 
+            - name: SUBSCRIPTION_PLAN_BASIC
+              value: 
+            - name: SUBSCRIPTION_PLAN_GROWTH
+              value: 
+            - name: SUBSCRIPTION_PLAN_SCALE
+              value: 
+            - name: SUBSCRIPTION_PLAN_ENTERPRISE
+              value: 
+            - name: ANALYTICS_KEY
+              value: 
+            - name: ANALYTICS_HOST
+              value: 
+            - name: MARKETING_WEBHOOK_URL
+              value: ""
+            - name: MARKETING_WEBHOOK_SECRET
+              value: ""
+            - name: GOOGLE_TAG_MANAGER_ENABLED
+              value: "true"
+            - name: GOOGLE_ANALYTICS_MEASUREMENT_PROTOCOL_API_SECRET
+              value: ""
+            - name: CAPTCHA_ENABLED
+              value: "false"
+            - name: CAPTCHA_SITE_KEY
+              value: ""
+            # Outbound webhook egress policy. Off by default and instance-wide; there is no
+            # per-project setting. See values.yaml for the full explanation.
+            - name: ALLOW_PRIVATE_NETWORK_WEBHOOKS
+              value: "false"
+            - name: PRIVATE_NETWORK_WEBHOOK_ALLOWLIST
+              value: ""
+            # Egress policy for everything that is not a webhook (data sources, LLM
+            # providers, SMTP, OIDC, runbook HTTP steps). Off by default, so private ranges
+            # stay reachable on a self-hosted install. See values.yaml.
+            - name: DATA_SOURCE_BLOCK_PRIVATE_ADDRESSES
+              value: "false"
+            - name: VAPID_PUBLIC_KEY
+              value: 
+            - name: VAPID_SUBJECT
+              value: "mailto:support@oneuptime.com"
+            - name: INBOUND_EMAIL_PROVIDER
+              value: "SendGrid"
+            - name: INBOUND_EMAIL_DOMAIN
+              value: ""
+            - name: INBOUND_EMAIL_WEBHOOK_SECRET
+              value: ""
+            - name: SERVER_HOME_HOSTNAME
+              value: oneuptime-home.default.svc.cluster.local
+            - name: SERVER_APP_HOSTNAME
+              value: oneuptime-app.default.svc.cluster.local
+            - name: APP_PORT
+              value: '3002'
+            - name: HOME_PORT
+              value: '1444'
+            - name: WORKER_CONCURRENCY
+              value: '100'
+            # Ack mode for telemetry ClickHouse inserts. Default true = an ack waits for
+            # ClickHouse to write its async-insert buffer to disk, so an ack means the
+            # rows are stored and a write that fails is retried. false = fire-and-forget
+            # (acks mean "accepted into the async-insert buffer"). Only an explicit false
+            # turns it off: `default` would read false as unset.
+            - name: TELEMETRY_WAIT_FOR_ASYNC_INSERT
+              value: "true"
+            - name: IP_WHITELIST
+              value: ""
+            - name: GLOBAL_RUNNER_KEY
+              
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-secrets
+                  key: global-runner-key
+            - name: GLOBAL_RUNNER_REPLICAS
+              value: '1'
+            
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: POD_UID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
+            - name: K8S_DEPLOYMENT_NAME
+              value: "oneuptime-app"
+            
+            
+            - name: VAPID_PRIVATE_KEY
+              value: 
+            - name: CLAMAV_HOST
+              value: ""
+            
+            - name: CLAMAV_PORT
+              value: "3310"
+            
+            - name: EXPO_ACCESS_TOKEN
+              value: ""
+            
+            - name: PUSH_NOTIFICATION_RELAY_URL
+              value: "https://oneuptime.com/api/notification/push-relay/send"
+            - name: PUSH_NOTIFICATION_RELAY_SERVER_ENABLED
+              value: ""
+            
+            - name: SLACK_APP_CLIENT_SECRET
+              value: 
+            
+            - name: SLACK_APP_SIGNING_SECRET
+              value: 
+            
+            - name: MICROSOFT_TEAMS_APP_CLIENT_SECRET
+              value: 
+            
+            - name: ZOOM_APP_CLIENT_SECRET
+              value: ""
+            
+            - name: ZOOM_APP_WEBHOOK_SECRET_TOKEN
+              value: ""
+            
+            - name: GOOGLE_MEET_APP_CLIENT_SECRET
+              value: ""
+            
+            - name: MICROSOFT_TEAMS_MEETINGS_APP_CLIENT_SECRET
+              value: ""
+            - name: MICROSOFT_TEAMS_MEETINGS_APP_TENANT_ID
+              value: ""
+            - name: CLOUD_CONNECT_AWS_ACCESS_KEY_ID
+              value: ""
+            
+            - name: CLOUD_CONNECT_AWS_SECRET_ACCESS_KEY
+              value: ""
+            
+            - name: GITHUB_APP_CLIENT_SECRET
+              value: 
+            
+            - name: GITHUB_APP_PRIVATE_KEY
+              value: 
+            
+            - name: GITHUB_APP_WEBHOOK_SECRET
+              value: 
+            
+            - name: MICROSOFT_SIGN_IN_CLIENT_SECRET
+              value: ""
+            
+            - name: GOOGLE_SIGN_IN_CLIENT_SECRET
+              value: ""
+            - name: AWS_MARKETPLACE_ACCESS_KEY_ID
+              value: ""
+            - name: AWS_MARKETPLACE_SECRET_ACCESS_KEY
+              value: ""
+            - name: AWS_MARKETPLACE_PRODUCT_CODE
+              value: ""
+            - name: AWS_MARKETPLACE_EVENTS_SECRET
+              value: ""
+            - name: AZURE_MARKETPLACE_TENANT_ID
+              value: ""
+            - name: AZURE_MARKETPLACE_CLIENT_ID
+              value: ""
+            - name: AZURE_MARKETPLACE_CLIENT_SECRET
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_PROVIDER_ID
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_SERVICE_ACCOUNT_KEY
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_SERVICE_NAME
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_USAGE_METRIC
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_PUBSUB_SERVICE_ACCOUNT_EMAIL
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_SIGNUP_AUDIENCE
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_PUBSUB_AUDIENCE
+              value: ""
+            - name: VERCEL_MARKETPLACE_CLIENT_ID
+              value: ""
+            - name: VERCEL_MARKETPLACE_CLIENT_SECRET
+              value: ""
+            
+            - name: CAPTCHA_SECRET_KEY
+              value: ""
+            
+            - name: OPEN_SOURCE_DEPLOYMENT_WEBHOOK_URL
+              value: ""
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_CREATED_USER
+              value: 
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_CREATED_PROJECT
+              value: 
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_DELETED_PROJECT
+              value: 
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_SUBSCRIPTION_UPDATE
+              value: 
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_AI_FEEDBACK
+              value: 
+            
+            - name: LETS_ENCRYPT_NOTIFICATION_EMAIL
+              value: 
+            
+            - name: LETS_ENCRYPT_ACCOUNT_KEY
+              value: 
+            
+            - name: ENCRYPTION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-secrets
+                  key: encryption-secret
+            - name: CLICKHOUSE_USER
+              value: "oneuptime"
+            
+            - name: CLICKHOUSE_IS_HOST_HTTPS
+              value: 'false'
+            - name: CLICKHOUSE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                    name: oneuptime-clickhouse
+                    key: admin-password
+            - name: CLICKHOUSE_HOST
+              value: oneuptime-clickhouse.default.svc.cluster.local
+            - name: CLICKHOUSE_PORT
+              value: '8123'
+            - name: CLICKHOUSE_DATABASE
+              value: 'oneuptime'
+            # Cluster name. OneUptime's analytics schema ALWAYS runs as a sharded +
+            # replicated cluster (Distributed over local ReplicatedMergeTree, ON CLUSTER).
+            # The name must match the cluster defined in the ClickHouse config:
+            #   - operator path: the CHI cluster (clickhouseOperator.altinity.cluster.name);
+            #   - built-in StatefulSet: the "oneuptime" 1-node cluster + embedded Keeper in
+            #     clickhouse.configuration;
+            #   - external ClickHouse: the cluster you defined there (externalClickhouse.clusterName).
+            # The ConvertAnalyticsTablesToCluster data-migration converts any existing
+            # single-node data in place on boot.
+            - name: CLICKHOUSE_CLUSTER_NAME
+              value: "oneuptime"
+            
+            
+            ## CLICKHOUSE SSL BLOCK
+            # do nothing here.
+            
+            
+            
+            
+            
+            - name: VALKEY_HOST
+              value: "oneuptime-valkey-master.default.svc.cluster.local"
+            - name: VALKEY_PORT
+              value: "6379"
+            - name: VALKEY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-valkey
+                  key: valkey-password
+            - name: VALKEY_IP_FAMILY
+              value: ""
+            - name: VALKEY_DB
+              value: "0"
+            - name: VALKEY_USERNAME
+              value: "default"
+            
+            ## CACHE TLS BLOCK -- only an external cache can carry certificates.
+            - name: REDIS_HOST
+              value: "oneuptime-valkey-master.default.svc.cluster.local"
+            - name: REDIS_PORT
+              value: "6379"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-valkey
+                  key: valkey-password
+            - name: REDIS_IP_FAMILY
+              value: ""
+            - name: REDIS_DB
+              value: "0"
+            - name: REDIS_USERNAME
+              value: "default"
+            
+            ## CACHE TLS BLOCK -- only an external cache can carry certificates.
+            
+            # Postgres configuration
+            
+            - name: DATABASE_HOST
+              value: oneuptime-postgresql.default.svc.cluster.local
+            - name: DATABASE_PORT
+              value: '5432'
+            - name: DATABASE_USERNAME
+              value: postgres
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                    name: oneuptime-postgresql
+                    key: postgres-password
+            # The same Secret, mounted as a file the kubelet keeps current
+            # (oneuptime.postgres.passwordFile.volume): read for every new connection, so a
+            # rotated password is used without a restart.
+            - name: DATABASE_PASSWORD_FILE
+              value: "/etc/oneuptime/postgres/password"
+            - name: DATABASE_NAME
+              value: "oneuptimedb"
+            # A dedicated migrate Job owns schema + data migrations, so runtime pods must
+            # NOT run them on boot — this keeps the data-migration session advisory lock
+            # off the pooled runtime connection, which is what makes pgbouncer
+            # transaction-mode pooling safe. (The migrate Job sets DirectPostgres, so it is
+            # excluded here and runs migrations itself.)
+            - name: RUN_DATABASE_MIGRATIONS_ON_BOOT
+              value: "false"
+            # Nor do they start on a schema older than their code: each waits at boot for
+            # the migrate Job to apply the schema migrations it needs
+            # (migrate.runtimeWaitTimeoutSeconds). Except on an install with migrate.hook:
+            # that post-install hook runs only after these pods exist (after they are ready,
+            # under `helm install --wait` and Argo CD), so they must not wait for it.
+            - name: DATABASE_MIGRATION_WAIT_TIMEOUT_MS
+              value: "900000"
+            
+            
+            ## DATABASE SSL BLOCK
+            # do nothing here. (With pgbouncer in front, the app -> pgbouncer hop is
+            # in-cluster plaintext; pgbouncer originates TLS to the backend instead. A
+            # DirectPostgres consumer — the migrate Job — falls through to the external
+            # SSL env below so it can talk TLS straight to a managed backend.)
+            
+            ## DATABASE SSL ENDS HERE
+            
+            - name: BILLING_PRIVATE_KEY
+              value: 
+            
+            - name: BILLING_WEBHOOK_SECRET
+              value: 
+            
+            - name: DISABLE_AUTOMATIC_INCIDENT_CREATION
+              value: 'false'
+            
+            - name: DISABLE_AUTOMATIC_ALERT_CREATION
+              value: 'false'
+            
+            - name: DISABLE_TELEMETRY_INGESTION
+              value: 'false'
+            - name: TELEMETRY_INGEST_PROJECT_QUEUE_LIMIT
+              value: '10000'
+            
+            - name: TELEMETRY_INGEST_VALKEY_MEMORY_LIMIT_PERCENT
+              value: '85'
+            - name: SERVER_PRODUCTS
+              value: 'everything'
+            - name: HELP_AND_SUPPORT_SUPPORT_EMAIL
+              value: ""
+            - name: HELP_AND_SUPPORT_CHAT
+              value: ""
+            - name: HELP_AND_SUPPORT_REQUEST_DEMO
+              value: ""
+            - name: HELP_AND_SUPPORT_GIVE_FEEDBACK
+              value: ""
+            - name: HELP_AND_SUPPORT_HELP_LINK
+              value: ""
+            - name: HELP_AND_SUPPORT_GITHUB
+              value: ""
+            - name: HELP_AND_SUPPORT_MOBILE_APP
+              value: ""
+            - name: HELP_AND_SUPPORT_INVITE_MESSAGE
+              value: ""
+            
+            - name: DISABLE_UPDATE_CHECK
+              value: 'false'
+            
+            - name: LATEST_RELEASE_CHECK_URL
+              value: ""
+            
+            - name: SECURITY_ADVISORIES_CHECK_URL
+              value: ""
+            
+            - name: DISABLE_INSTANCE_CHECK_IN
+              value: 'false'
+            
+            
+            - name: GLOBAL_RUNNERS_CODE_FIX_GITHUB_ONLY
+              value: 'false'
+            
+            
+            - name: TRUSTED_PROXY_HOPS
+              value: '1'
+            
+            
+            - name: TRUSTED_GEO_COUNTRY_HEADER
+              value: ""
+            
+            - name: TRUSTED_GEO_REGION_HEADER
+              value: ""
+            
+            - name: TRUSTED_GEO_CITY_HEADER
+              value: ""
+            
+            
+            - name: DISABLE_ON_CALL_CALENDAR_FEED
+              value: 'false'
+            
+            - name: ON_CALL_CALENDAR_FEED_RATE_LIMIT_WINDOW_SECONDS
+              value: '60'
+            
+            - name: ON_CALL_CALENDAR_FEED_RATE_LIMIT_PER_TOKEN_PER_WINDOW
+              value: '60'
+            
+            - name: ON_CALL_CALENDAR_FEED_RATE_LIMIT_PER_IP_PER_WINDOW
+              value: '3000'
+            
+            
+            - name: DISABLE_MCP_OAUTH
+              value: 'false'
+            
+            - name: DISABLE_MCP_OAUTH_CLIENT_ID_METADATA_DOCUMENTS
+              value: 'false'
+            
+            
+            - name: SOURCE_MAP_MAX_MAPS_PER_RELEASE
+              value: '1000'
+            
+            - name: SOURCE_MAP_MAX_FILES_PER_REQUEST
+              value: '50'
+            
+            - name: SOURCE_MAP_MAX_FILE_SIZE_BYTES
+              value: '52428800'
+            
+            - name: SOURCE_MAP_MAX_BYTES_PER_RESOLVE
+              value: '536870912'
+            
+            - name: SOURCE_MAP_RETENTION_DAYS
+              value: '90'
+            
+            
+            - name: INCOMING_REQUEST_MAX_PENDING_REQUESTS_PER_MONITOR
+              value: '1000'
+            
+            - name: INCOMING_REQUEST_MAX_PENDING_MEGABYTES_PER_MONITOR
+              value: '16'
+            
+            - name: INCOMING_REQUEST_MAX_REQUESTS_PER_JOB
+              value: '100'
+            
+            - name: WORKFLOW_SCRIPT_TIMEOUT_IN_MS
+              value: '5000'
+            
+            - name: WORKFLOW_TIMEOUT_IN_MS
+              value: '120000'
+            
+            - name: AVERAGE_SPAN_ROW_SIZE_IN_BYTES
+              value: "1024"
+            
+            - name: AVERAGE_LOG_ROW_SIZE_IN_BYTES
+              value: "1024"
+            
+            - name: AVERAGE_METRIC_ROW_SIZE_IN_BYTES
+              value: "1024"
+            - name: AVERAGE_EXCEPTION_ROW_SIZE_IN_BYTES
+              value: "1024"
+            
+            - name: AVERAGE_PROFILE_ROW_SIZE_IN_BYTES
+              value: "1024"
+            
+            - name: AVERAGE_PROFILE_SAMPLE_ROW_SIZE_IN_BYTES
+              value: "512"
+            
+            - name: ENABLE_QUEUE_DASHBOARD
+              value: 'false'
+            
+            - name: QUEUE_DASHBOARD_SECRET
+              value: ""
+            - name: ONEUPTIME_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-secrets
+                  key: oneuptime-secret
+            - name: PORT
+              value: "3002"
+            - name: SMS_HIGH_RISK_COST_IN_CENTS
+              value: 
+            - name: CALL_HIGH_RISK_COST_IN_CENTS_PER_MINUTE
+              value: 
+            - name: SMS_DEFAULT_COST_IN_CENTS
+              value: 
+            - name: WHATSAPP_TEXT_DEFAULT_COST_IN_CENTS
+              value: 
+            - name: CALL_DEFAULT_COST_IN_CENTS_PER_MINUTE
+              value: 
+            - name: DISABLE_TELEMETRY
+              value: "false"
+            - name: ENABLE_PROFILING
+              value: "false"
+            - name: TELEMETRY_CONCURRENCY
+              value: '100'
+            # AI investigations one pod runs at once. App pods run them only
+            # while worker.enabled is false (DISABLE_QUEUE_WORKERS).
+            - name: AI_INVESTIGATION_CONCURRENCY
+              value: '10'
+            # Fan-in telemetry writer knobs (defaults match the code —
+            # Common/Server/Utils/Telemetry/TelemetryFanInWriter.ts). Fleet-wide
+            # ClickHouse insert concurrency is replicas x maxConcurrentInserts.
+            - name: TELEMETRY_FANIN_MAX_BATCH_ROWS
+              value: '100000'
+            - name: TELEMETRY_FANIN_MAX_WAIT_MS
+              value: '5000'
+            - name: TELEMETRY_FANIN_MAX_CONCURRENT_INSERTS
+              value: '4'
+            - name: TELEMETRY_FANIN_MAX_PENDING_ROWS
+              value: '200000'
+            - name: TELEMETRY_FANIN_RETRY_MAX_ATTEMPTS
+              value: '6'
+            - name: TELEMETRY_FANIN_RETRY_BASE_DELAY_MS
+              value: '250'
+            - name: TELEMETRY_FANIN_RETRY_MAX_DELAY_MS
+              value: '10000'
+            # Per-pod ClickHouse pool ceilings; the ingest pool inherits the
+            # query pool size when unset (same fallback the code applies).
+            - name: CLICKHOUSE_MAX_OPEN_CONNECTIONS
+              value: '100'
+            - name: CLICKHOUSE_INGEST_MAX_OPEN_CONNECTIONS
+              value: '100'
+            
+            # When the dedicated worker deployment is enabled, the app stops
+            # consuming BullMQ queues so heavy background/telemetry processing
+            # can't stall API requests on the shared event loop. Flips
+            # atomically with worker.enabled (or scale profile) — never leaves
+            # jobs un-consumed.
+            - name: DISABLE_QUEUE_WORKERS
+              value: "false"
+            
+            - name: REGISTER_PROBE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-secrets
+                  key: register-probe-key
+            
+          volumeMounts:
+            - name: oneuptime-postgres-password
+              mountPath: /etc/oneuptime/postgres
+              readOnly: true
+          ports:
+            - containerPort: 3002
+              protocol: TCP
+              name: http
+            - containerPort: 4317
+              protocol: TCP
+              name: grpc
+            - containerPort: 1883
+              protocol: TCP
+              name: mqtt
+      restartPolicy: Always
+
+
+---
+# Source: oneuptime/templates/global-runner.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oneuptime-global-runner
+  namespace: default
+  labels:
+    app: oneuptime-global-runner
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    appname: oneuptime
+spec:
+  selector:
+    matchLabels:
+      app: oneuptime-global-runner
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: oneuptime-global-runner
+        appname: oneuptime
+    spec:
+      terminationGracePeriodSeconds: 90
+      automountServiceAccountToken: false
+      topologySpreadConstraints:
+        - labelSelector:
+            matchLabels:
+              app: oneuptime-global-runner
+          matchLabelKeys:
+          - pod-template-hash
+          maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+        - image: docker.io/oneuptime/runner:release
+          name: oneuptime-global-runner
+          startupProbe:
+            httpGet:
+              path: /status/live
+              port: 3877
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 205
+          livenessProbe:
+            httpGet:
+              path: /status/live
+              port: 3877
+            periodSeconds: 15
+            timeoutSeconds: 10
+            initialDelaySeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /status/ready
+              port: 3877
+            periodSeconds: 10
+            initialDelaySeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
+          imagePullPolicy: Always
+          env:
+            - name: LOG_LEVEL
+              value: "INFO"
+            - name: PORT
+              value: '3877'
+            - name: OPENTELEMETRY_EXPORTER_OTLP_HEADERS
+              value: 
+            - name: OPENTELEMETRY_EXPORTER_OTLP_ENDPOINT
+              value: 
+            
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: POD_UID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
+            - name: K8S_DEPLOYMENT_NAME
+              value: "oneuptime-global-runner"
+            - name: ONEUPTIME_URL
+              value: http://oneuptime-app.default.svc.cluster.local:3002
+            # Common/Types/Runner/BundledGlobalRunner.ts BUNDLED_GLOBAL_RUNNER_ID
+            - name: ONEUPTIME_RUNNER_ID
+              value: "00000000-0000-0000-0000-000000000002"
+            - name: ONEUPTIME_RUNNER_KEY
+              
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-secrets
+                  key: global-runner-key
+            - name: ONEUPTIME_RUNNER_CONCURRENCY
+              value: '4'
+            - name: ONEUPTIME_RUNNER_ENABLE_AI_COMMANDS
+              value: "false"
+            
+          ports:
+            - containerPort: 3877
+              protocol: TCP
+              name: http
+      restartPolicy: Always
+
+---
+# Source: oneuptime/templates/nginx.yaml
+# OneUptime nginx Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oneuptime-nginx
+  namespace: default
+  labels:
+    app: oneuptime-nginx
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    appname: oneuptime
+spec:
+  selector:
+    matchLabels:
+      app: oneuptime-nginx
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: oneuptime-nginx
+        appname: oneuptime
+    spec:
+      terminationGracePeriodSeconds: 60
+      volumes:
+        - name: status-page-certs
+          emptyDir:
+            sizeLimit: "1Gi"
+        - name: server-certs
+          emptyDir:
+            sizeLimit: "1Gi"
+        - name: cache
+          emptyDir:
+            sizeLimit: "1Gi"
+        - name: conf
+          emptyDir:
+            sizeLimit: "1Gi"
+        - name: run
+          emptyDir:
+            sizeLimit: "1Gi"
+        - name: oneuptime-postgres-password
+          secret:
+            secretName: oneuptime-postgresql
+            items:
+              - key: postgres-password
+                path: password
+      topologySpreadConstraints:
+        - labelSelector:
+            matchLabels:
+              app: oneuptime-nginx
+          matchLabelKeys:
+          - pod-template-hash
+          maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+      nodeSelector:
+        kubernetes.io/os: linux
+      initContainers:
+        # The certificate sidecar connects to PostgreSQL as it starts, and the
+        # container exits when it cannot: wait for it here rather than restart
+        # while it starts (oneuptime.postgres.runtimeWaitInitContainer).
+        - name: wait-for-postgres
+          image: docker.io/oneuptime/nginx:release
+          imagePullPolicy: Always
+          command:
+            - bash
+            - -c
+            - |
+              reachable() {
+                (exec 3<>"/dev/tcp/$1/$2") 2>/dev/null
+              }
+              until reachable "$PGHOST" "$PGPORT"; do
+                if [ -n "${KUBERNETES_SERVICE_HOST:-}" ] && ! reachable "$KUBERNETES_SERVICE_HOST" "${KUBERNETES_SERVICE_PORT:-443}"; then
+                  echo "Neither postgres at $PGHOST:$PGPORT nor the Kubernetes API answers: this pod's connections go through a proxy that starts after this container, such as a service mesh's sidecar. Starting the process, which connects through it."
+                  exit 0
+                fi
+                if [ "$SECONDS" -ge "$PG_WAIT_SECONDS" ]; then
+                  echo "postgres at $PGHOST:$PGPORT did not answer in $PG_WAIT_SECONDS s. Starting the process, which tries again itself."
+                  exit 0
+                fi
+                echo "waiting for postgres at $PGHOST:$PGPORT ..."
+                sleep 3
+              done
+              echo "postgres reachable at $PGHOST:$PGPORT"
+          env:
+            - name: PGHOST
+              value: "oneuptime-postgresql.default.svc.cluster.local"
+            - name: PGPORT
+              value: "5432"
+            - name: PG_WAIT_SECONDS
+              value: "300"
+      containers:
+        - image: docker.io/oneuptime/nginx:release
+          name: oneuptime-nginx
+          
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - /bin/sh
+                  - -c
+                  - "sleep 10"
+          # Startup probe
+          startupProbe:
+            httpGet:
+              path: /status/live
+              port: 7851
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 205
+          # Liveness probe
+          livenessProbe:
+            httpGet:
+              path: /status/live
+              port: 7851
+            periodSeconds: 15
+            timeoutSeconds: 10
+            initialDelaySeconds: 10
+            failureThreshold: 3
+          # Readiness Probe
+          readinessProbe:
+            httpGet:
+              path: /status/ready
+              port: 7851
+            periodSeconds: 10
+            initialDelaySeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: status-page-certs
+              mountPath: /etc/nginx/certs/StatusPageCerts
+            - name: server-certs
+              mountPath: /etc/nginx/certs/ServerCerts
+            - name: cache
+              mountPath: /var/cache/nginx
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+            - name: run
+              mountPath: /var/run
+            - name: oneuptime-postgres-password
+              mountPath: /etc/oneuptime/postgres
+              readOnly: true
+          imagePullPolicy: Always
+          env:
+            
+            - name: IS_ENTERPRISE_EDITION
+              value: 'false'
+            - name: MICROSOFT_TEAMS_APP_CLIENT_ID
+              value: 
+            - name: MICROSOFT_TEAMS_APP_TENANT_ID
+              value: 
+            - name: MICROSOFT_TEAMS_CLOUD
+              value: ""
+            - name: SLACK_APP_CLIENT_ID
+              value: 
+            - name: ZOOM_APP_CLIENT_ID
+              value: ""
+            - name: GOOGLE_MEET_APP_CLIENT_ID
+              value: ""
+            - name: MICROSOFT_TEAMS_MEETINGS_APP_CLIENT_ID
+              value: ""
+            - name: MICROSOFT_SIGN_IN_CLIENT_ID
+              value: ""
+            - name: GOOGLE_SIGN_IN_CLIENT_ID
+              value: ""
+            - name: GITHUB_APP_ID
+              value: 
+            - name: GITHUB_APP_NAME
+              value: 
+            - name: GITHUB_APP_CLIENT_ID
+              value: 
+            - name: HOST
+              value: "localhost"
+            - name: PROVISION_SSL
+              value: "false"
+            - name: STATUS_PAGE_CNAME_RECORD
+              value: 
+            - name: DASHBOARD_CNAME_RECORD
+              value: 
+            - name: ALLOWED_ACTIVE_MONITOR_COUNT_IN_FREE_PLAN
+              value: "10"
+            - name: WATCHED_TABLES_INCLUDED_PER_PROJECT
+              value: "100"
+            - name: WATCHED_TABLE_PRICE_IN_USD
+              value: "1"
+            - name: WATCHED_TABLE_VOLUME_THRESHOLD
+              value: "1000"
+            - name: WATCHED_TABLE_VOLUME_PRICE_IN_USD
+              value: "0.25"
+            - name: WATCHED_TABLE_STRIPE_PRICE_ID
+              value: ""
+            - name: LOG_LEVEL
+              value: "INFO"
+            - name: HTTP_PROTOCOL
+              value: "http"
+            - name: NODE_ENV
+              value: "production"
+            - name: BILLING_ENABLED
+              value: 'false'
+            - name: BILLING_PUBLIC_KEY
+              value: 
+            - name: SUBSCRIPTION_PLAN_BASIC
+              value: 
+            - name: SUBSCRIPTION_PLAN_GROWTH
+              value: 
+            - name: SUBSCRIPTION_PLAN_SCALE
+              value: 
+            - name: SUBSCRIPTION_PLAN_ENTERPRISE
+              value: 
+            - name: ANALYTICS_KEY
+              value: 
+            - name: ANALYTICS_HOST
+              value: 
+            - name: MARKETING_WEBHOOK_URL
+              value: ""
+            - name: MARKETING_WEBHOOK_SECRET
+              value: ""
+            - name: GOOGLE_TAG_MANAGER_ENABLED
+              value: "true"
+            - name: GOOGLE_ANALYTICS_MEASUREMENT_PROTOCOL_API_SECRET
+              value: ""
+            - name: CAPTCHA_ENABLED
+              value: "false"
+            - name: CAPTCHA_SITE_KEY
+              value: ""
+            # Outbound webhook egress policy. Off by default and instance-wide; there is no
+            # per-project setting. See values.yaml for the full explanation.
+            - name: ALLOW_PRIVATE_NETWORK_WEBHOOKS
+              value: "false"
+            - name: PRIVATE_NETWORK_WEBHOOK_ALLOWLIST
+              value: ""
+            # Egress policy for everything that is not a webhook (data sources, LLM
+            # providers, SMTP, OIDC, runbook HTTP steps). Off by default, so private ranges
+            # stay reachable on a self-hosted install. See values.yaml.
+            - name: DATA_SOURCE_BLOCK_PRIVATE_ADDRESSES
+              value: "false"
+            - name: VAPID_PUBLIC_KEY
+              value: 
+            - name: VAPID_SUBJECT
+              value: "mailto:support@oneuptime.com"
+            - name: INBOUND_EMAIL_PROVIDER
+              value: "SendGrid"
+            - name: INBOUND_EMAIL_DOMAIN
+              value: ""
+            - name: INBOUND_EMAIL_WEBHOOK_SECRET
+              value: ""
+            - name: SERVER_HOME_HOSTNAME
+              value: oneuptime-home.default.svc.cluster.local
+            - name: SERVER_APP_HOSTNAME
+              value: oneuptime-app.default.svc.cluster.local
+            - name: APP_PORT
+              value: '3002'
+            - name: HOME_PORT
+              value: '1444'
+            - name: WORKER_CONCURRENCY
+              value: '100'
+            # Ack mode for telemetry ClickHouse inserts. Default true = an ack waits for
+            # ClickHouse to write its async-insert buffer to disk, so an ack means the
+            # rows are stored and a write that fails is retried. false = fire-and-forget
+            # (acks mean "accepted into the async-insert buffer"). Only an explicit false
+            # turns it off: `default` would read false as unset.
+            - name: TELEMETRY_WAIT_FOR_ASYNC_INSERT
+              value: "true"
+            - name: IP_WHITELIST
+              value: ""
+            - name: GLOBAL_RUNNER_KEY
+              
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-secrets
+                  key: global-runner-key
+            - name: GLOBAL_RUNNER_REPLICAS
+              value: '1'
+            
+            
+            - name: VAPID_PRIVATE_KEY
+              value: 
+            - name: CLAMAV_HOST
+              value: ""
+            
+            - name: CLAMAV_PORT
+              value: "3310"
+            
+            - name: EXPO_ACCESS_TOKEN
+              value: ""
+            
+            - name: PUSH_NOTIFICATION_RELAY_URL
+              value: "https://oneuptime.com/api/notification/push-relay/send"
+            - name: PUSH_NOTIFICATION_RELAY_SERVER_ENABLED
+              value: ""
+            
+            - name: SLACK_APP_CLIENT_SECRET
+              value: 
+            
+            - name: SLACK_APP_SIGNING_SECRET
+              value: 
+            
+            - name: MICROSOFT_TEAMS_APP_CLIENT_SECRET
+              value: 
+            
+            - name: ZOOM_APP_CLIENT_SECRET
+              value: ""
+            
+            - name: ZOOM_APP_WEBHOOK_SECRET_TOKEN
+              value: ""
+            
+            - name: GOOGLE_MEET_APP_CLIENT_SECRET
+              value: ""
+            
+            - name: MICROSOFT_TEAMS_MEETINGS_APP_CLIENT_SECRET
+              value: ""
+            - name: MICROSOFT_TEAMS_MEETINGS_APP_TENANT_ID
+              value: ""
+            - name: CLOUD_CONNECT_AWS_ACCESS_KEY_ID
+              value: ""
+            
+            - name: CLOUD_CONNECT_AWS_SECRET_ACCESS_KEY
+              value: ""
+            
+            - name: GITHUB_APP_CLIENT_SECRET
+              value: 
+            
+            - name: GITHUB_APP_PRIVATE_KEY
+              value: 
+            
+            - name: GITHUB_APP_WEBHOOK_SECRET
+              value: 
+            
+            - name: MICROSOFT_SIGN_IN_CLIENT_SECRET
+              value: ""
+            
+            - name: GOOGLE_SIGN_IN_CLIENT_SECRET
+              value: ""
+            - name: AWS_MARKETPLACE_ACCESS_KEY_ID
+              value: ""
+            - name: AWS_MARKETPLACE_SECRET_ACCESS_KEY
+              value: ""
+            - name: AWS_MARKETPLACE_PRODUCT_CODE
+              value: ""
+            - name: AWS_MARKETPLACE_EVENTS_SECRET
+              value: ""
+            - name: AZURE_MARKETPLACE_TENANT_ID
+              value: ""
+            - name: AZURE_MARKETPLACE_CLIENT_ID
+              value: ""
+            - name: AZURE_MARKETPLACE_CLIENT_SECRET
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_PROVIDER_ID
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_SERVICE_ACCOUNT_KEY
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_SERVICE_NAME
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_USAGE_METRIC
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_PUBSUB_SERVICE_ACCOUNT_EMAIL
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_SIGNUP_AUDIENCE
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_PUBSUB_AUDIENCE
+              value: ""
+            - name: VERCEL_MARKETPLACE_CLIENT_ID
+              value: ""
+            - name: VERCEL_MARKETPLACE_CLIENT_SECRET
+              value: ""
+            
+            - name: CAPTCHA_SECRET_KEY
+              value: ""
+            
+            - name: OPEN_SOURCE_DEPLOYMENT_WEBHOOK_URL
+              value: ""
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_CREATED_USER
+              value: 
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_CREATED_PROJECT
+              value: 
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_DELETED_PROJECT
+              value: 
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_SUBSCRIPTION_UPDATE
+              value: 
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_AI_FEEDBACK
+              value: 
+            
+            - name: LETS_ENCRYPT_NOTIFICATION_EMAIL
+              value: 
+            
+            - name: LETS_ENCRYPT_ACCOUNT_KEY
+              value: 
+            
+            - name: ENCRYPTION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-secrets
+                  key: encryption-secret
+            - name: CLICKHOUSE_USER
+              value: "oneuptime"
+            
+            - name: CLICKHOUSE_IS_HOST_HTTPS
+              value: 'false'
+            - name: CLICKHOUSE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                    name: oneuptime-clickhouse
+                    key: admin-password
+            - name: CLICKHOUSE_HOST
+              value: oneuptime-clickhouse.default.svc.cluster.local
+            - name: CLICKHOUSE_PORT
+              value: '8123'
+            - name: CLICKHOUSE_DATABASE
+              value: 'oneuptime'
+            # Cluster name. OneUptime's analytics schema ALWAYS runs as a sharded +
+            # replicated cluster (Distributed over local ReplicatedMergeTree, ON CLUSTER).
+            # The name must match the cluster defined in the ClickHouse config:
+            #   - operator path: the CHI cluster (clickhouseOperator.altinity.cluster.name);
+            #   - built-in StatefulSet: the "oneuptime" 1-node cluster + embedded Keeper in
+            #     clickhouse.configuration;
+            #   - external ClickHouse: the cluster you defined there (externalClickhouse.clusterName).
+            # The ConvertAnalyticsTablesToCluster data-migration converts any existing
+            # single-node data in place on boot.
+            - name: CLICKHOUSE_CLUSTER_NAME
+              value: "oneuptime"
+            
+            
+            ## CLICKHOUSE SSL BLOCK
+            # do nothing here.
+            
+            
+            
+            
+            
+            - name: VALKEY_HOST
+              value: "oneuptime-valkey-master.default.svc.cluster.local"
+            - name: VALKEY_PORT
+              value: "6379"
+            - name: VALKEY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-valkey
+                  key: valkey-password
+            - name: VALKEY_IP_FAMILY
+              value: ""
+            - name: VALKEY_DB
+              value: "0"
+            - name: VALKEY_USERNAME
+              value: "default"
+            
+            ## CACHE TLS BLOCK -- only an external cache can carry certificates.
+            - name: REDIS_HOST
+              value: "oneuptime-valkey-master.default.svc.cluster.local"
+            - name: REDIS_PORT
+              value: "6379"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-valkey
+                  key: valkey-password
+            - name: REDIS_IP_FAMILY
+              value: ""
+            - name: REDIS_DB
+              value: "0"
+            - name: REDIS_USERNAME
+              value: "default"
+            
+            ## CACHE TLS BLOCK -- only an external cache can carry certificates.
+            
+            # Postgres configuration
+            
+            - name: DATABASE_HOST
+              value: oneuptime-postgresql.default.svc.cluster.local
+            - name: DATABASE_PORT
+              value: '5432'
+            - name: DATABASE_USERNAME
+              value: postgres
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                    name: oneuptime-postgresql
+                    key: postgres-password
+            # The same Secret, mounted as a file the kubelet keeps current
+            # (oneuptime.postgres.passwordFile.volume): read for every new connection, so a
+            # rotated password is used without a restart.
+            - name: DATABASE_PASSWORD_FILE
+              value: "/etc/oneuptime/postgres/password"
+            - name: DATABASE_NAME
+              value: "oneuptimedb"
+            # Per-pod node-postgres pool ceiling. Resolved per service at the call site
+            # (service override | deployment.databaseMaxOpenConnections | unset). Unset
+            # falls back to the app's built-in default (50). Lower this to make a
+            # connection-pooled / capped backend (e.g. pgbouncer in session mode, or a
+            # managed DB) effective — see HelmChart/Docs/Postgres.md.
+            - name: DATABASE_MAX_OPEN_CONNECTIONS
+              value: "5"
+            # A dedicated migrate Job owns schema + data migrations, so runtime pods must
+            # NOT run them on boot — this keeps the data-migration session advisory lock
+            # off the pooled runtime connection, which is what makes pgbouncer
+            # transaction-mode pooling safe. (The migrate Job sets DirectPostgres, so it is
+            # excluded here and runs migrations itself.)
+            - name: RUN_DATABASE_MIGRATIONS_ON_BOOT
+              value: "false"
+            # Nor do they start on a schema older than their code: each waits at boot for
+            # the migrate Job to apply the schema migrations it needs
+            # (migrate.runtimeWaitTimeoutSeconds). Except on an install with migrate.hook:
+            # that post-install hook runs only after these pods exist (after they are ready,
+            # under `helm install --wait` and Argo CD), so they must not wait for it.
+            - name: DATABASE_MIGRATION_WAIT_TIMEOUT_MS
+              value: "900000"
+            
+            
+            ## DATABASE SSL BLOCK
+            # do nothing here. (With pgbouncer in front, the app -> pgbouncer hop is
+            # in-cluster plaintext; pgbouncer originates TLS to the backend instead. A
+            # DirectPostgres consumer — the migrate Job — falls through to the external
+            # SSL env below so it can talk TLS straight to a managed backend.)
+            
+            ## DATABASE SSL ENDS HERE
+            
+            - name: BILLING_PRIVATE_KEY
+              value: 
+            
+            - name: BILLING_WEBHOOK_SECRET
+              value: 
+            
+            - name: DISABLE_AUTOMATIC_INCIDENT_CREATION
+              value: 'false'
+            
+            - name: DISABLE_AUTOMATIC_ALERT_CREATION
+              value: 'false'
+            
+            - name: DISABLE_TELEMETRY_INGESTION
+              value: 'false'
+            - name: TELEMETRY_INGEST_PROJECT_QUEUE_LIMIT
+              value: '10000'
+            
+            - name: TELEMETRY_INGEST_VALKEY_MEMORY_LIMIT_PERCENT
+              value: '85'
+            - name: SERVER_PRODUCTS
+              value: 'everything'
+            - name: HELP_AND_SUPPORT_SUPPORT_EMAIL
+              value: ""
+            - name: HELP_AND_SUPPORT_CHAT
+              value: ""
+            - name: HELP_AND_SUPPORT_REQUEST_DEMO
+              value: ""
+            - name: HELP_AND_SUPPORT_GIVE_FEEDBACK
+              value: ""
+            - name: HELP_AND_SUPPORT_HELP_LINK
+              value: ""
+            - name: HELP_AND_SUPPORT_GITHUB
+              value: ""
+            - name: HELP_AND_SUPPORT_MOBILE_APP
+              value: ""
+            - name: HELP_AND_SUPPORT_INVITE_MESSAGE
+              value: ""
+            
+            - name: DISABLE_UPDATE_CHECK
+              value: 'false'
+            
+            - name: LATEST_RELEASE_CHECK_URL
+              value: ""
+            
+            - name: SECURITY_ADVISORIES_CHECK_URL
+              value: ""
+            
+            - name: DISABLE_INSTANCE_CHECK_IN
+              value: 'false'
+            
+            
+            - name: GLOBAL_RUNNERS_CODE_FIX_GITHUB_ONLY
+              value: 'false'
+            
+            
+            - name: TRUSTED_PROXY_HOPS
+              value: '1'
+            
+            
+            - name: TRUSTED_GEO_COUNTRY_HEADER
+              value: ""
+            
+            - name: TRUSTED_GEO_REGION_HEADER
+              value: ""
+            
+            - name: TRUSTED_GEO_CITY_HEADER
+              value: ""
+            
+            
+            - name: DISABLE_ON_CALL_CALENDAR_FEED
+              value: 'false'
+            
+            - name: ON_CALL_CALENDAR_FEED_RATE_LIMIT_WINDOW_SECONDS
+              value: '60'
+            
+            - name: ON_CALL_CALENDAR_FEED_RATE_LIMIT_PER_TOKEN_PER_WINDOW
+              value: '60'
+            
+            - name: ON_CALL_CALENDAR_FEED_RATE_LIMIT_PER_IP_PER_WINDOW
+              value: '3000'
+            
+            
+            - name: DISABLE_MCP_OAUTH
+              value: 'false'
+            
+            - name: DISABLE_MCP_OAUTH_CLIENT_ID_METADATA_DOCUMENTS
+              value: 'false'
+            
+            
+            - name: SOURCE_MAP_MAX_MAPS_PER_RELEASE
+              value: '1000'
+            
+            - name: SOURCE_MAP_MAX_FILES_PER_REQUEST
+              value: '50'
+            
+            - name: SOURCE_MAP_MAX_FILE_SIZE_BYTES
+              value: '52428800'
+            
+            - name: SOURCE_MAP_MAX_BYTES_PER_RESOLVE
+              value: '536870912'
+            
+            - name: SOURCE_MAP_RETENTION_DAYS
+              value: '90'
+            
+            
+            - name: INCOMING_REQUEST_MAX_PENDING_REQUESTS_PER_MONITOR
+              value: '1000'
+            
+            - name: INCOMING_REQUEST_MAX_PENDING_MEGABYTES_PER_MONITOR
+              value: '16'
+            
+            - name: INCOMING_REQUEST_MAX_REQUESTS_PER_JOB
+              value: '100'
+            
+            - name: WORKFLOW_SCRIPT_TIMEOUT_IN_MS
+              value: '5000'
+            
+            - name: WORKFLOW_TIMEOUT_IN_MS
+              value: '120000'
+            
+            - name: AVERAGE_SPAN_ROW_SIZE_IN_BYTES
+              value: "1024"
+            
+            - name: AVERAGE_LOG_ROW_SIZE_IN_BYTES
+              value: "1024"
+            
+            - name: AVERAGE_METRIC_ROW_SIZE_IN_BYTES
+              value: "1024"
+            - name: AVERAGE_EXCEPTION_ROW_SIZE_IN_BYTES
+              value: "1024"
+            
+            - name: AVERAGE_PROFILE_ROW_SIZE_IN_BYTES
+              value: "1024"
+            
+            - name: AVERAGE_PROFILE_SAMPLE_ROW_SIZE_IN_BYTES
+              value: "512"
+            
+            - name: ENABLE_QUEUE_DASHBOARD
+              value: 'false'
+            
+            - name: QUEUE_DASHBOARD_SECRET
+              value: ""
+            - name: ONEUPTIME_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-secrets
+                  key: oneuptime-secret
+            - name: NGINX_LISTEN_ADDRESS
+              value: ""
+            - name: NGINX_LISTEN_OPTIONS
+              value: ""
+            # HTTP/2 for host on the HTTPS port (nginx.http2), as the
+            # gateway's script reads it: "on" or "off". Only false turns it
+            # off, so values without the key keep it on, as it always was.
+            - name: NGINX_HTTP2
+              value: "on"
+            # Ingest access logging. `default "on"` is deliberately fail-safe:
+            # an empty override -- or a YAML-boolean `off` written unquoted,
+            # which Helm sees as empty -- keeps the ingest logs rather than
+            # silently dropping them. Only the literal string "off"/"false"/
+            # "0"/"no" reaches nginx's map and turns them off.
+            - name: NGINX_INGEST_ACCESS_LOG
+              value: "on"
+            - name: NGINX_UPSTREAM_KEEPALIVE
+              value: "true"
+            - name: NGINX_UPSTREAM_KEEPALIVE_CONNECTIONS
+              value: "64"
+            - name: ONEUPTIME_HTTP_PORT
+              value: "80"
+            - name: PORT
+              value: "7851" # Port for the nodejs server for live and ready status
+            - name: DISABLE_TELEMETRY
+              value: "false"
+            
+          ports:
+            - containerPort: 7849
+              protocol: TCP
+              name: oneuptime-http
+              # If you are connecting Status Pages to custom domains, then this will be the port where the status page will be hosted on.
+            - containerPort: 7850
+              protocol: TCP
+              name: statuspage-ssl
+      restartPolicy: Always
+
+
+---
+# Source: oneuptime/templates/probe.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oneuptime-probe-one
+  namespace: default
+  labels:
+    app: oneuptime-probe-one
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    appname: oneuptime
+spec:
+  selector:
+    matchLabels:
+      app: oneuptime-probe-one
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: oneuptime-probe-one
+        appname: oneuptime
+    spec:
+      terminationGracePeriodSeconds: 90
+      automountServiceAccountToken: false
+      # DNS resolution for probe pods. Probes resolve mostly EXTERNAL hostnames,
+      # so the cluster default (ndots:5 + a multi-entry search list) fans every
+      # lookup out into ~7 queries and funnels them through a single upstream
+      # resolver, causing intermittent "getaddrinfo EAI_AGAIN" failures (false
+      # monitor-down alerts) under load. The dnsConfig values (per-probe override
+      # if set, otherwise the chart-wide `dnsConfig` default) set ndots:1 and add
+      # fallback nameservers. dnsPolicy stays ClusterFirst (default) so the
+      # in-cluster API (ONEUPTIME_URL, *.svc.cluster.local) keeps resolving.
+      dnsConfig:
+        nameservers:
+        - 8.8.8.8
+        - 1.1.1.1
+        options:
+        - name: ndots
+          value: "1"
+        - name: timeout
+          value: "2"
+        - name: attempts
+          value: "2"
+      topologySpreadConstraints:
+        - labelSelector:
+            matchLabels:
+              app: oneuptime-probe-one
+          matchLabelKeys:
+          - pod-template-hash
+          maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+        - image: docker.io/oneuptime/probe:release
+          name: oneuptime-probe-one
+          
+          startupProbe:
+            httpGet:
+              path: /status/live
+              port: 3874
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 205
+          livenessProbe:
+            httpGet:
+              path: /status/live
+              port: 3874
+            periodSeconds: 15
+            timeoutSeconds: 10
+            initialDelaySeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /status/ready
+              port: 3874
+            periodSeconds: 10
+            initialDelaySeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              add:
+              - CHOWN
+              - DAC_OVERRIDE
+              - KILL
+              - NET_RAW
+              - SETGID
+              - SETUID
+              drop:
+              - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          imagePullPolicy: Always
+          volumeMounts:
+            - name: synthetic-runtime-tmp
+              mountPath: /tmp
+            # Not used by the synthetic runtime's browsers: Playwright starts
+            # Chromium with --disable-dev-shm-usage, so Chromium keeps its
+            # shared memory in the per-execution run directory under /tmp
+            # (above), and Firefox uses memfd.
+            - name: dshm
+              mountPath: /dev/shm
+          env:
+            - name: BILLING_ENABLED
+              value: 'false'
+            - name: LOG_LEVEL
+              value: "INFO"
+            - name: PORT
+              value: '3874'
+            - name: OPENTELEMETRY_EXPORTER_OTLP_HEADERS
+              value: 
+            - name: OPENTELEMETRY_EXPORTER_OTLP_ENDPOINT
+              value: 
+            
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: POD_UID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
+            - name: K8S_DEPLOYMENT_NAME
+              value: "oneuptime-probe-one"
+            - name: ONEUPTIME_URL
+              value: http://oneuptime-app.default.svc.cluster.local:3002
+            - name: PROBE_NAME
+              value: "Probe"
+            - name: PROBE_DESCRIPTION
+              value: "Probe"
+            - name: PROBE_MONITORING_WORKERS
+              value: '3'
+            # Retries after the first attempt; 0 turns retries off. Only an unset
+            # value falls back to 3: `if` and `default` both read 0 as empty.
+            - name: PROBE_MONITOR_RETRY_LIMIT
+              value: '3'
+            # syntheticMonitorScriptTimeoutInMs
+            - name: PROBE_SYNTHETIC_MONITOR_SCRIPT_TIMEOUT_IN_MS
+              value: '60000'
+            - name: PROBE_SYNTHETIC_MONITOR_MAX_CONCURRENCY
+              value: '4'
+            - name: PROBE_SYNTHETIC_MONITOR_MAX_PROCESS_TREE_RSS_BYTES
+              value: '1610612736'
+            - name: PROBE_SYNTHETIC_MONITOR_MAX_DISK_BYTES
+              value: '268435456'
+            - name: PROBE_SYNTHETIC_MONITOR_CHROMIUM_SANDBOX_ENABLED
+              value: 'false'
+            # Whether API, Website, External Status Page, Custom JavaScript
+            # Code and Synthetic monitors on this probe may reach private
+            # network addresses.
+            # The probe honors only the exact string "true", so a YAML boolean
+            # is rendered quoted. This probe also gets REGISTER_PROBE_KEY
+            # below, which makes it a global probe: the setting then applies to
+            # every project on the instance, and the probe ignores it (logging
+            # a warning) when BILLING_ENABLED above is "true". Issue #3879.
+            - name: PROBE_ALLOW_PRIVATE_NETWORK_MONITORS
+              value: 'false'
+            - name: PROBE_CUSTOM_CODE_MONITOR_SCRIPT_TIMEOUT_IN_MS
+              value: '60000'
+            - name: PROBE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-secrets
+                  key: probe-one
+            - name: PROBE_MONITOR_FETCH_LIMIT
+              value: '10'
+            
+            - name: REGISTER_PROBE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-secrets
+                  key: register-probe-key
+            
+          ports:
+            - containerPort: 3874
+              protocol: TCP
+              name: http
+      volumes:
+        - name: synthetic-runtime-tmp
+          emptyDir:
+            sizeLimit: "2Gi"
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: "512Mi"
+      restartPolicy: Always
+
+---
+# Source: oneuptime/templates/clickhouse-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: oneuptime-clickhouse-shard0
+  namespace: default
+  labels:
+    app.kubernetes.io/name: clickhouse
+    app.kubernetes.io/instance: oneuptime
+    app.kubernetes.io/component: clickhouse
+    app.kubernetes.io/part-of: clickhouse
+    app.kubernetes.io/managed-by: Helm
+    shard: "0"
+spec:
+  serviceName: oneuptime-clickhouse-headless
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: clickhouse
+      app.kubernetes.io/instance: oneuptime
+      app.kubernetes.io/component: clickhouse
+      app.kubernetes.io/part-of: clickhouse
+      shard: "0"
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: clickhouse
+        app.kubernetes.io/instance: oneuptime
+        app.kubernetes.io/component: clickhouse
+        app.kubernetes.io/part-of: clickhouse
+        app.kubernetes.io/managed-by: Helm
+        shard: "0"
+      annotations:
+        # Roll the pod when clickhouse.configuration changes — a ConfigMap edit alone
+        # never restarts a StatefulSet, and config.xml is baked at pod start by the
+        # init container (keeper_server is not hot-reloadable).
+        checksum/config: 47d64f068ac8ee6349e96183a4d5119a3567b823ca9de02d112982d3dbe21294
+    spec:
+      serviceAccountName: oneuptime-clickhouse
+      terminationGracePeriodSeconds: 120
+      nodeSelector:
+        kubernetes.io/os: linux
+      initContainers:
+      - name: clickhouse-config-init
+        image: "clickhouse/clickhouse-server:26.7.38.18"
+        imagePullPolicy: IfNotPresent
+        command:
+        - /bin/sh
+        - -c
+        - |
+          set -e
+          # Substitute credentials literally via awk (safe for passwords with /, &, \, <, >, etc.)
+          awk '
+            function replace_all(str, pat, rep,    out, pos, plen) {
+              out = ""
+              plen = length(pat)
+              while ((pos = index(str, pat)) > 0) {
+                out = out substr(str, 1, pos - 1) rep
+                str = substr(str, pos + plen)
+              }
+              return out str
+            }
+            function xml_escape(str) {
+              str = replace_all(str, "&", "&amp;")
+              str = replace_all(str, "<", "&lt;")
+              str = replace_all(str, ">", "&gt;")
+              return str
+            }
+            BEGIN {
+              ch_user = ENVIRON["CLICKHOUSE_USER"]
+              ch_pass = xml_escape(ENVIRON["CLICKHOUSE_PASSWORD"])
+            }
+            {
+              line = replace_all($0, "${CLICKHOUSE_USER}", ch_user)
+              line = replace_all(line, "${CLICKHOUSE_PASSWORD}", ch_pass)
+              print line
+            }
+          ' /etc/clickhouse-server/config-template/config.xml > /etc/clickhouse-server/config-output/config.xml
+        env:
+        # The user the app connects as (its CLICKHOUSE_USER), written the same
+        # way: through oneuptime.envValue, without the whitespace around it.
+        - name: CLICKHOUSE_USER
+          value: "oneuptime"
+        - name: CLICKHOUSE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: oneuptime-clickhouse
+              key: admin-password
+        volumeMounts:
+        - name: clickhouse-config-template
+          mountPath: /etc/clickhouse-server/config-template
+        - name: clickhouse-config
+          mountPath: /etc/clickhouse-server/config-output
+      containers:
+      - name: clickhouse
+        image: "clickhouse/clickhouse-server:26.7.38.18"
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8123
+          protocol: TCP
+        - name: tcp
+          containerPort: 9000
+          protocol: TCP
+        - name: mysql
+          containerPort: 9004
+          protocol: TCP
+        - name: postgresql
+          containerPort: 9005
+          protocol: TCP
+        - name: interserver
+          containerPort: 9009
+          protocol: TCP
+        env:
+        - name: CLICKHOUSE_USER
+          value: "oneuptime"
+        - name: CLICKHOUSE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: oneuptime-clickhouse
+              key: admin-password
+        - name: CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT
+          value: "1"
+        # ClickHouse can be slow to answer /ping while it loads a large number of
+        # data parts at startup, or replays/cleans up merges that were interrupted
+        # by a previous restart. The startupProbe grants a generous window (default
+        # up to ~5 min: 30 x 10s) before liveness is allowed to act. Without it, a
+        # slow start trips liveness, the kill interrupts in-flight merges, the next
+        # start is even slower, and the pod enters a CrashLoop death spiral.
+        startupProbe:
+          httpGet:
+            path: /ping
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 30
+        # Liveness is deliberately tolerant: once started, ClickHouse may be briefly
+        # unresponsive to /ping while merging big parts. Only restart after a
+        # sustained outage (default 6 x 15s = 90s) so a transient load spike does
+        # not needlessly kill it and interrupt merges.
+        livenessProbe:
+          httpGet:
+            path: /ping
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          timeoutSeconds: 10
+          failureThreshold: 6
+        # Readiness gates the Service endpoints. timeoutSeconds must not be too tight
+        # (the old 1s flapped the pod out of the Service under load, so clients saw
+        # connection-refused even though ClickHouse was alive).
+        readinessProbe:
+          httpGet:
+            path: /ping
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/clickhouse
+          subPath: data
+        - name: clickhouse-config
+          mountPath: /etc/clickhouse-server/config.d/custom.xml
+          subPath: config.xml
+        # Profile-level drop-in (no secrets, so mounted straight from the ConfigMap —
+        # no envsubst needed). Batches the background Distributed-insert sender so it
+        # keeps up with telemetry volume; otherwise system.distribution_queue backs up
+        # and dashboards lag. Mounted into users.d, where ClickHouse reads profiles.
+        - name: clickhouse-config-template
+          mountPath: /etc/clickhouse-server/users.d/distributed-insert-tuning.xml
+          subPath: distributed-insert-tuning.xml
+        - name: clickhouse-initdb
+          mountPath: /docker-entrypoint-initdb.d
+      volumes:
+      - name: clickhouse-config-template
+        configMap:
+          name: oneuptime-clickhouse-config
+      - name: clickhouse-config
+        emptyDir: {}
+      - name: clickhouse-secrets
+        secret:
+          secretName: oneuptime-clickhouse
+      - name: clickhouse-initdb
+        emptyDir: {}
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+      labels:
+        app.kubernetes.io/name: clickhouse
+        app.kubernetes.io/instance: oneuptime
+        app.kubernetes.io/component: clickhouse
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 25Gi
+
+---
+# Source: oneuptime/templates/postgresql-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: oneuptime-postgresql
+  namespace: default
+  labels:
+    app: oneuptime-postgresql
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: postgresql
+    appname: oneuptime
+    helm.sh/release-name: oneuptime
+    helm.sh/release-namespace: default
+spec:
+  serviceName: oneuptime-postgresql-headless
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oneuptime-postgresql
+      app.kubernetes.io/component: postgresql
+  template:
+    metadata:
+      labels:
+        app: oneuptime-postgresql
+        app.kubernetes.io/part-of: oneuptime
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: postgresql
+        appname: oneuptime
+      annotations:
+        checksum/postgresql-config: 658f94bd53d949073186bcb1a6eae7f3c5f4f7838a52d2d7f77bb0a32ce92bfc
+        checksum/postgresql-hba: ec797fa2d091360a323d82ea5a7957743a94fa4673b780762fb58a7d21986d5e
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      terminationGracePeriodSeconds: 60
+      containers:
+      - name: postgresql
+        image: "postgres:15"
+        imagePullPolicy: IfNotPresent
+        args:
+          - "-c"
+          - "config_file=/etc/postgresql/postgresql.conf"
+          - "-c"
+          - "hba_file=/etc/postgresql/pg_hba.conf"
+        ports:
+        - name: postgresql
+          containerPort: 5432
+          protocol: TCP
+        env:
+        - name: POSTGRES_USER
+          value: "postgres"
+        # The database the app connects to (its DATABASE_NAME), written the
+        # same way: through oneuptime.envValue, without the whitespace around it.
+        - name: POSTGRES_DB
+          value: "oneuptimedb"
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: oneuptime-postgresql
+              key: postgres-password
+        - name: PGDATA
+          value: "/var/lib/postgresql/data/data"
+        - name: POSTGRES_INITDB_ARGS
+          value: "--auth-host=md5"
+        startupProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - exec pg_isready -U "postgres" -d "dbname=oneuptimedb" -h 127.0.0.1 -p 5432
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 60
+          successThreshold: 1
+        livenessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - exec pg_isready -U "postgres" -d "dbname=oneuptimedb" -h 127.0.0.1 -p 5432
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+          successThreshold: 1
+        readinessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - exec pg_isready -U "postgres" -d "dbname=oneuptimedb" -h 127.0.0.1 -p 5432
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+          successThreshold: 1
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql/data
+        - name: postgresql-config
+          mountPath: /etc/postgresql/postgresql.conf
+          subPath: postgresql.conf
+        - name: postgresql-hba
+          mountPath: /etc/postgresql/pg_hba.conf
+          subPath: pg_hba.conf
+        - name: dshm
+          mountPath: /dev/shm
+      volumes:
+      - name: dshm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 1Gi
+      - name: postgresql-config
+        configMap:
+          name: oneuptime-postgresql-primary-config
+      - name: postgresql-hba
+        configMap:
+          name: oneuptime-postgresql-primary-hba
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+      labels:
+        app: oneuptime-postgresql
+        app.kubernetes.io/part-of: oneuptime
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: postgresql
+        appname: oneuptime
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 25Gi
+---
+# Source: oneuptime/templates/valkey-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: oneuptime-valkey
+  namespace: default
+  labels:
+    app: oneuptime-valkey
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: valkey
+    appname: oneuptime
+spec:
+  serviceName: oneuptime-valkey-headless
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oneuptime-valkey
+      app.kubernetes.io/component: valkey
+  template:
+    metadata:
+      labels:
+        app: oneuptime-valkey
+        app.kubernetes.io/part-of: oneuptime
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: valkey
+        appname: oneuptime
+      annotations:
+        # Roll the Valkey pod whenever valkey.conf.template inputs change (e.g.
+        # maxmemory, io-threads, persistence, resources limit, commonConfiguration).
+        checksum/config: 255298f764ef5956618681ffc21a36eb351c9ef97a742193704965769af70282
+    spec:
+      terminationGracePeriodSeconds: 90
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+      - name: valkey
+        image: "valkey/valkey:9.1-alpine"
+        imagePullPolicy: IfNotPresent
+        command:
+          - sh
+          - -c
+          - |
+            # `set -e` is load-bearing, not hygiene. Without it a substitution that cannot
+            # read the template leaves an EMPTY /tmp/valkey.conf behind, and the
+            # server would boot on stock defaults -- no requirepass, open to the
+            # whole pod network. Failing the container is the only safe outcome.
+            set -e
+            # Replace ${VALKEY_PASSWORD} literally (safe for passwords with /, &, \, ", #, spaces, etc.)
+            awk '
+              function replace_all(str, pat, rep,    out, pos, plen) {
+                out = ""
+                plen = length(pat)
+                while ((pos = index(str, pat)) > 0) {
+                  out = out substr(str, 1, pos - 1) rep
+                  str = substr(str, pos + plen)
+                }
+                return out str
+              }
+              BEGIN {
+                pw = ENVIRON["VALKEY_PASSWORD"]
+                pw = replace_all(pw, "\\", "\\\\")
+                pw = replace_all(pw, "\"", "\\\"")
+                pw = "\"" pw "\""
+              }
+              { print replace_all($0, "${VALKEY_PASSWORD}", pw) }
+            ' /etc/valkey/valkey.conf.template > /tmp/valkey.conf
+            exec valkey-server /tmp/valkey.conf
+        ports:
+        - name: valkey
+          containerPort: 6379
+          protocol: TCP
+        env:
+        - name: VALKEY_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: oneuptime-valkey
+              key: valkey-password
+        # Authenticate valkey-cli (readinessProbe and interactive exec) via
+        # REDISCLI_AUTH instead of `-a <password>` so the password is never
+        # exposed in /proc/<pid>/cmdline.
+        - name: REDISCLI_AUTH
+          valueFrom:
+            secretKeyRef:
+              name: oneuptime-valkey
+              key: valkey-password
+        startupProbe:
+          tcpSocket:
+            port: valkey
+          initialDelaySeconds: 5
+          timeoutSeconds: 5
+          periodSeconds: 5
+          failureThreshold: 60
+        livenessProbe:
+          tcpSocket:
+            port: valkey
+          initialDelaySeconds: 30
+          timeoutSeconds: 5
+          periodSeconds: 10
+          failureThreshold: 6
+        readinessProbe:
+          exec:
+            command:
+            - valkey-cli
+            - ping
+          initialDelaySeconds: 5
+          timeoutSeconds: 3
+          periodSeconds: 5
+          failureThreshold: 3
+        resources:
+          limits:
+            memory: 4Gi
+          requests:
+            cpu: 250m
+            memory: 512Mi
+        volumeMounts:
+        - name: valkey-config
+          mountPath: /etc/valkey
+      volumes:
+      - name: valkey-config
+        configMap:
+          name: oneuptime-valkey-config
+
+---
+# Source: oneuptime/templates/migrate-job.yaml
+# =============================================================================
+# Database migration Job.
+#
+# Runs schema + data migrations ONCE per release, in a single dedicated pod,
+# instead of on every app/worker/nginx replica on boot. The runtime pods are
+# then gated off (RUN_DATABASE_MIGRATIONS_ON_BOOT=false). Since the runners
+# take no advisory lock, this Job is what keeps two replicas from running the
+# same data migration concurrently — keep it enabled.
+#
+# Connects DIRECTLY to the backend (DirectPostgres) so migrations never depend
+# on the pooler. Blocking (hook) vs async is controlled by migrate.hook.
+# =============================================================================
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: oneuptime-migrate-1
+  namespace: default
+  labels:
+    app: oneuptime-migrate
+    app.kubernetes.io/part-of: oneuptime
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: migrate
+    appname: oneuptime
+spec:
+  backoffLimit: 6
+  # Async (non-hook) Job — `helm upgrade` does not wait for it. Auto-clean after
+  # it finishes so old per-revision Jobs don't accumulate.
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: oneuptime-migrate
+        app.kubernetes.io/part-of: oneuptime
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: migrate
+        appname: oneuptime
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/os: linux
+      initContainers:
+        # Wait for Postgres to accept TCP connections before migrating. As a
+        # post-install hook this Job can start before the bundled Postgres /
+        # CNPG cluster is ready; waiting here (instead of letting the migrate
+        # container fail-and-retry) avoids racing the database bootstrap on a
+        # fresh install. Talks directly to the backend (never the pooler).
+        - name: wait-for-postgres
+          image: docker.io/oneuptime/app:release
+          imagePullPolicy: Always
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          command:
+            - bash
+            - -c
+            - |
+              until (exec 3<>/dev/tcp/"$PGHOST"/"$PGPORT") 2>/dev/null; do
+                echo "waiting for postgres at $PGHOST:$PGPORT ..."
+                sleep 3
+              done
+              echo "postgres reachable at $PGHOST:$PGPORT"
+          env:
+            - name: PGHOST
+              value: "oneuptime-postgresql.default.svc.cluster.local"
+            - name: PGPORT
+              value: "5432"
+        # Wait for bundled or Altinity-managed ClickHouse to accept TCP
+        # connections before migrating so fresh installs do not burn through
+        # backoffLimit racing ClickHouse startup.
+        - name: wait-for-clickhouse
+          image: docker.io/oneuptime/app:release
+          imagePullPolicy: Always
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          command:
+            - bash
+            - -c
+            - |
+              until (exec 3<>/dev/tcp/"$CHHOST"/"$CHPORT") 2>/dev/null; do
+                echo "waiting for clickhouse at $CHHOST:$CHPORT ..."
+                sleep 3
+              done
+              echo "clickhouse reachable at $CHHOST:$CHPORT"
+          env:
+            - name: CHHOST
+              value: oneuptime-clickhouse.default.svc.cluster.local
+            - name: CHPORT
+              value: "8123"
+      containers:
+        - name: oneuptime-migrate
+          image: docker.io/oneuptime/app:release
+          imagePullPolicy: Always
+          workingDir: /usr/src/app
+          command: ["npm", "run", "migrate"]
+          env:
+            
+            - name: IS_ENTERPRISE_EDITION
+              value: 'false'
+            - name: MICROSOFT_TEAMS_APP_CLIENT_ID
+              value: 
+            - name: MICROSOFT_TEAMS_APP_TENANT_ID
+              value: 
+            - name: MICROSOFT_TEAMS_CLOUD
+              value: ""
+            - name: SLACK_APP_CLIENT_ID
+              value: 
+            - name: ZOOM_APP_CLIENT_ID
+              value: ""
+            - name: GOOGLE_MEET_APP_CLIENT_ID
+              value: ""
+            - name: MICROSOFT_TEAMS_MEETINGS_APP_CLIENT_ID
+              value: ""
+            - name: MICROSOFT_SIGN_IN_CLIENT_ID
+              value: ""
+            - name: GOOGLE_SIGN_IN_CLIENT_ID
+              value: ""
+            - name: GITHUB_APP_ID
+              value: 
+            - name: GITHUB_APP_NAME
+              value: 
+            - name: GITHUB_APP_CLIENT_ID
+              value: 
+            - name: HOST
+              value: "localhost"
+            - name: PROVISION_SSL
+              value: "false"
+            - name: STATUS_PAGE_CNAME_RECORD
+              value: 
+            - name: DASHBOARD_CNAME_RECORD
+              value: 
+            - name: ALLOWED_ACTIVE_MONITOR_COUNT_IN_FREE_PLAN
+              value: "10"
+            - name: WATCHED_TABLES_INCLUDED_PER_PROJECT
+              value: "100"
+            - name: WATCHED_TABLE_PRICE_IN_USD
+              value: "1"
+            - name: WATCHED_TABLE_VOLUME_THRESHOLD
+              value: "1000"
+            - name: WATCHED_TABLE_VOLUME_PRICE_IN_USD
+              value: "0.25"
+            - name: WATCHED_TABLE_STRIPE_PRICE_ID
+              value: ""
+            - name: LOG_LEVEL
+              value: "INFO"
+            - name: HTTP_PROTOCOL
+              value: "http"
+            - name: NODE_ENV
+              value: "production"
+            - name: BILLING_ENABLED
+              value: 'false'
+            - name: BILLING_PUBLIC_KEY
+              value: 
+            - name: SUBSCRIPTION_PLAN_BASIC
+              value: 
+            - name: SUBSCRIPTION_PLAN_GROWTH
+              value: 
+            - name: SUBSCRIPTION_PLAN_SCALE
+              value: 
+            - name: SUBSCRIPTION_PLAN_ENTERPRISE
+              value: 
+            - name: ANALYTICS_KEY
+              value: 
+            - name: ANALYTICS_HOST
+              value: 
+            - name: MARKETING_WEBHOOK_URL
+              value: ""
+            - name: MARKETING_WEBHOOK_SECRET
+              value: ""
+            - name: GOOGLE_TAG_MANAGER_ENABLED
+              value: "true"
+            - name: GOOGLE_ANALYTICS_MEASUREMENT_PROTOCOL_API_SECRET
+              value: ""
+            - name: CAPTCHA_ENABLED
+              value: "false"
+            - name: CAPTCHA_SITE_KEY
+              value: ""
+            # Outbound webhook egress policy. Off by default and instance-wide; there is no
+            # per-project setting. See values.yaml for the full explanation.
+            - name: ALLOW_PRIVATE_NETWORK_WEBHOOKS
+              value: "false"
+            - name: PRIVATE_NETWORK_WEBHOOK_ALLOWLIST
+              value: ""
+            # Egress policy for everything that is not a webhook (data sources, LLM
+            # providers, SMTP, OIDC, runbook HTTP steps). Off by default, so private ranges
+            # stay reachable on a self-hosted install. See values.yaml.
+            - name: DATA_SOURCE_BLOCK_PRIVATE_ADDRESSES
+              value: "false"
+            - name: VAPID_PUBLIC_KEY
+              value: 
+            - name: VAPID_SUBJECT
+              value: "mailto:support@oneuptime.com"
+            - name: INBOUND_EMAIL_PROVIDER
+              value: "SendGrid"
+            - name: INBOUND_EMAIL_DOMAIN
+              value: ""
+            - name: INBOUND_EMAIL_WEBHOOK_SECRET
+              value: ""
+            - name: SERVER_HOME_HOSTNAME
+              value: oneuptime-home.default.svc.cluster.local
+            - name: SERVER_APP_HOSTNAME
+              value: oneuptime-app.default.svc.cluster.local
+            - name: APP_PORT
+              value: '3002'
+            - name: HOME_PORT
+              value: '1444'
+            - name: WORKER_CONCURRENCY
+              value: '100'
+            # Ack mode for telemetry ClickHouse inserts. Default true = an ack waits for
+            # ClickHouse to write its async-insert buffer to disk, so an ack means the
+            # rows are stored and a write that fails is retried. false = fire-and-forget
+            # (acks mean "accepted into the async-insert buffer"). Only an explicit false
+            # turns it off: `default` would read false as unset.
+            - name: TELEMETRY_WAIT_FOR_ASYNC_INSERT
+              value: "true"
+            - name: IP_WHITELIST
+              value: ""
+            - name: GLOBAL_RUNNER_KEY
+              
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-secrets
+                  key: global-runner-key
+            - name: GLOBAL_RUNNER_REPLICAS
+              value: '1'
+            
+            
+            - name: VAPID_PRIVATE_KEY
+              value: 
+            - name: CLAMAV_HOST
+              value: ""
+            
+            - name: CLAMAV_PORT
+              value: "3310"
+            
+            - name: EXPO_ACCESS_TOKEN
+              value: ""
+            
+            - name: PUSH_NOTIFICATION_RELAY_URL
+              value: "https://oneuptime.com/api/notification/push-relay/send"
+            - name: PUSH_NOTIFICATION_RELAY_SERVER_ENABLED
+              value: ""
+            
+            - name: SLACK_APP_CLIENT_SECRET
+              value: 
+            
+            - name: SLACK_APP_SIGNING_SECRET
+              value: 
+            
+            - name: MICROSOFT_TEAMS_APP_CLIENT_SECRET
+              value: 
+            
+            - name: ZOOM_APP_CLIENT_SECRET
+              value: ""
+            
+            - name: ZOOM_APP_WEBHOOK_SECRET_TOKEN
+              value: ""
+            
+            - name: GOOGLE_MEET_APP_CLIENT_SECRET
+              value: ""
+            
+            - name: MICROSOFT_TEAMS_MEETINGS_APP_CLIENT_SECRET
+              value: ""
+            - name: MICROSOFT_TEAMS_MEETINGS_APP_TENANT_ID
+              value: ""
+            - name: CLOUD_CONNECT_AWS_ACCESS_KEY_ID
+              value: ""
+            
+            - name: CLOUD_CONNECT_AWS_SECRET_ACCESS_KEY
+              value: ""
+            
+            - name: GITHUB_APP_CLIENT_SECRET
+              value: 
+            
+            - name: GITHUB_APP_PRIVATE_KEY
+              value: 
+            
+            - name: GITHUB_APP_WEBHOOK_SECRET
+              value: 
+            
+            - name: MICROSOFT_SIGN_IN_CLIENT_SECRET
+              value: ""
+            
+            - name: GOOGLE_SIGN_IN_CLIENT_SECRET
+              value: ""
+            - name: AWS_MARKETPLACE_ACCESS_KEY_ID
+              value: ""
+            - name: AWS_MARKETPLACE_SECRET_ACCESS_KEY
+              value: ""
+            - name: AWS_MARKETPLACE_PRODUCT_CODE
+              value: ""
+            - name: AWS_MARKETPLACE_EVENTS_SECRET
+              value: ""
+            - name: AZURE_MARKETPLACE_TENANT_ID
+              value: ""
+            - name: AZURE_MARKETPLACE_CLIENT_ID
+              value: ""
+            - name: AZURE_MARKETPLACE_CLIENT_SECRET
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_PROVIDER_ID
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_SERVICE_ACCOUNT_KEY
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_SERVICE_NAME
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_USAGE_METRIC
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_PUBSUB_SERVICE_ACCOUNT_EMAIL
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_SIGNUP_AUDIENCE
+              value: ""
+            - name: GOOGLE_CLOUD_MARKETPLACE_PUBSUB_AUDIENCE
+              value: ""
+            - name: VERCEL_MARKETPLACE_CLIENT_ID
+              value: ""
+            - name: VERCEL_MARKETPLACE_CLIENT_SECRET
+              value: ""
+            
+            - name: CAPTCHA_SECRET_KEY
+              value: ""
+            
+            - name: OPEN_SOURCE_DEPLOYMENT_WEBHOOK_URL
+              value: ""
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_CREATED_USER
+              value: 
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_CREATED_PROJECT
+              value: 
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_DELETED_PROJECT
+              value: 
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_SUBSCRIPTION_UPDATE
+              value: 
+            
+            - name: NOTIFICATION_SLACK_WEBHOOK_ON_AI_FEEDBACK
+              value: 
+            
+            - name: LETS_ENCRYPT_NOTIFICATION_EMAIL
+              value: 
+            
+            - name: LETS_ENCRYPT_ACCOUNT_KEY
+              value: 
+            
+            - name: ENCRYPTION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-secrets
+                  key: encryption-secret
+            - name: CLICKHOUSE_USER
+              value: "oneuptime"
+            
+            - name: CLICKHOUSE_IS_HOST_HTTPS
+              value: 'false'
+            - name: CLICKHOUSE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                    name: oneuptime-clickhouse
+                    key: admin-password
+            - name: CLICKHOUSE_HOST
+              value: oneuptime-clickhouse.default.svc.cluster.local
+            - name: CLICKHOUSE_PORT
+              value: '8123'
+            - name: CLICKHOUSE_DATABASE
+              value: 'oneuptime'
+            # Cluster name. OneUptime's analytics schema ALWAYS runs as a sharded +
+            # replicated cluster (Distributed over local ReplicatedMergeTree, ON CLUSTER).
+            # The name must match the cluster defined in the ClickHouse config:
+            #   - operator path: the CHI cluster (clickhouseOperator.altinity.cluster.name);
+            #   - built-in StatefulSet: the "oneuptime" 1-node cluster + embedded Keeper in
+            #     clickhouse.configuration;
+            #   - external ClickHouse: the cluster you defined there (externalClickhouse.clusterName).
+            # The ConvertAnalyticsTablesToCluster data-migration converts any existing
+            # single-node data in place on boot.
+            - name: CLICKHOUSE_CLUSTER_NAME
+              value: "oneuptime"
+            
+            
+            ## CLICKHOUSE SSL BLOCK
+            # do nothing here.
+            
+            
+            
+            
+            
+            - name: VALKEY_HOST
+              value: "oneuptime-valkey-master.default.svc.cluster.local"
+            - name: VALKEY_PORT
+              value: "6379"
+            - name: VALKEY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-valkey
+                  key: valkey-password
+            - name: VALKEY_IP_FAMILY
+              value: ""
+            - name: VALKEY_DB
+              value: "0"
+            - name: VALKEY_USERNAME
+              value: "default"
+            
+            ## CACHE TLS BLOCK -- only an external cache can carry certificates.
+            - name: REDIS_HOST
+              value: "oneuptime-valkey-master.default.svc.cluster.local"
+            - name: REDIS_PORT
+              value: "6379"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-valkey
+                  key: valkey-password
+            - name: REDIS_IP_FAMILY
+              value: ""
+            - name: REDIS_DB
+              value: "0"
+            - name: REDIS_USERNAME
+              value: "default"
+            
+            ## CACHE TLS BLOCK -- only an external cache can carry certificates.
+            
+            # Postgres configuration
+            
+            - name: DATABASE_HOST
+              value: oneuptime-postgresql.default.svc.cluster.local
+            - name: DATABASE_PORT
+              value: '5432'
+            - name: DATABASE_USERNAME
+              value: postgres
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                    name: oneuptime-postgresql
+                    key: postgres-password
+            - name: DATABASE_NAME
+              value: "oneuptimedb"
+            
+            
+            ## DATABASE SSL BLOCK
+            # do nothing here. (With pgbouncer in front, the app -> pgbouncer hop is
+            # in-cluster plaintext; pgbouncer originates TLS to the backend instead. A
+            # DirectPostgres consumer — the migrate Job — falls through to the external
+            # SSL env below so it can talk TLS straight to a managed backend.)
+            
+            ## DATABASE SSL ENDS HERE
+            
+            - name: BILLING_PRIVATE_KEY
+              value: 
+            
+            - name: BILLING_WEBHOOK_SECRET
+              value: 
+            
+            - name: DISABLE_AUTOMATIC_INCIDENT_CREATION
+              value: 'false'
+            
+            - name: DISABLE_AUTOMATIC_ALERT_CREATION
+              value: 'false'
+            
+            - name: DISABLE_TELEMETRY_INGESTION
+              value: 'false'
+            - name: TELEMETRY_INGEST_PROJECT_QUEUE_LIMIT
+              value: '10000'
+            
+            - name: TELEMETRY_INGEST_VALKEY_MEMORY_LIMIT_PERCENT
+              value: '85'
+            - name: SERVER_PRODUCTS
+              value: 'everything'
+            - name: HELP_AND_SUPPORT_SUPPORT_EMAIL
+              value: ""
+            - name: HELP_AND_SUPPORT_CHAT
+              value: ""
+            - name: HELP_AND_SUPPORT_REQUEST_DEMO
+              value: ""
+            - name: HELP_AND_SUPPORT_GIVE_FEEDBACK
+              value: ""
+            - name: HELP_AND_SUPPORT_HELP_LINK
+              value: ""
+            - name: HELP_AND_SUPPORT_GITHUB
+              value: ""
+            - name: HELP_AND_SUPPORT_MOBILE_APP
+              value: ""
+            - name: HELP_AND_SUPPORT_INVITE_MESSAGE
+              value: ""
+            
+            - name: DISABLE_UPDATE_CHECK
+              value: 'false'
+            
+            - name: LATEST_RELEASE_CHECK_URL
+              value: ""
+            
+            - name: SECURITY_ADVISORIES_CHECK_URL
+              value: ""
+            
+            - name: DISABLE_INSTANCE_CHECK_IN
+              value: 'false'
+            
+            
+            - name: GLOBAL_RUNNERS_CODE_FIX_GITHUB_ONLY
+              value: 'false'
+            
+            
+            - name: TRUSTED_PROXY_HOPS
+              value: '1'
+            
+            
+            - name: TRUSTED_GEO_COUNTRY_HEADER
+              value: ""
+            
+            - name: TRUSTED_GEO_REGION_HEADER
+              value: ""
+            
+            - name: TRUSTED_GEO_CITY_HEADER
+              value: ""
+            
+            
+            - name: DISABLE_ON_CALL_CALENDAR_FEED
+              value: 'false'
+            
+            - name: ON_CALL_CALENDAR_FEED_RATE_LIMIT_WINDOW_SECONDS
+              value: '60'
+            
+            - name: ON_CALL_CALENDAR_FEED_RATE_LIMIT_PER_TOKEN_PER_WINDOW
+              value: '60'
+            
+            - name: ON_CALL_CALENDAR_FEED_RATE_LIMIT_PER_IP_PER_WINDOW
+              value: '3000'
+            
+            
+            - name: DISABLE_MCP_OAUTH
+              value: 'false'
+            
+            - name: DISABLE_MCP_OAUTH_CLIENT_ID_METADATA_DOCUMENTS
+              value: 'false'
+            
+            
+            - name: SOURCE_MAP_MAX_MAPS_PER_RELEASE
+              value: '1000'
+            
+            - name: SOURCE_MAP_MAX_FILES_PER_REQUEST
+              value: '50'
+            
+            - name: SOURCE_MAP_MAX_FILE_SIZE_BYTES
+              value: '52428800'
+            
+            - name: SOURCE_MAP_MAX_BYTES_PER_RESOLVE
+              value: '536870912'
+            
+            - name: SOURCE_MAP_RETENTION_DAYS
+              value: '90'
+            
+            
+            - name: INCOMING_REQUEST_MAX_PENDING_REQUESTS_PER_MONITOR
+              value: '1000'
+            
+            - name: INCOMING_REQUEST_MAX_PENDING_MEGABYTES_PER_MONITOR
+              value: '16'
+            
+            - name: INCOMING_REQUEST_MAX_REQUESTS_PER_JOB
+              value: '100'
+            
+            - name: WORKFLOW_SCRIPT_TIMEOUT_IN_MS
+              value: '5000'
+            
+            - name: WORKFLOW_TIMEOUT_IN_MS
+              value: '120000'
+            
+            - name: AVERAGE_SPAN_ROW_SIZE_IN_BYTES
+              value: "1024"
+            
+            - name: AVERAGE_LOG_ROW_SIZE_IN_BYTES
+              value: "1024"
+            
+            - name: AVERAGE_METRIC_ROW_SIZE_IN_BYTES
+              value: "1024"
+            - name: AVERAGE_EXCEPTION_ROW_SIZE_IN_BYTES
+              value: "1024"
+            
+            - name: AVERAGE_PROFILE_ROW_SIZE_IN_BYTES
+              value: "1024"
+            
+            - name: AVERAGE_PROFILE_SAMPLE_ROW_SIZE_IN_BYTES
+              value: "512"
+            
+            - name: ENABLE_QUEUE_DASHBOARD
+              value: 'false'
+            
+            - name: QUEUE_DASHBOARD_SECRET
+              value: ""
+            - name: ONEUPTIME_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oneuptime-secrets
+                  key: oneuptime-secret
+            
+
+---
+# Source: oneuptime/templates/app.yaml
+# OneUptime app autoscaler (skip HPA when KEDA is managing scaling)
+
+---
+# Source: oneuptime/templates/app.yaml
+# OneUptime app PodDisruptionBudget
+
+---
+# Source: oneuptime/templates/nginx.yaml
+# OneUptime nginx autoscaler
+
+---
+# Source: oneuptime/templates/nginx.yaml
+# OneUptime nginx PodDisruptionBudget
+
+---
+# Source: oneuptime/templates/probe.yaml
+# OneUptime probe autoscaler
+
+---
+# Source: oneuptime/templates/probe.yaml
+# OneUptime probe PodDisruptionBudget
+
+---
+# Source: oneuptime/templates/secrets.yaml
+## External cache (Valkey / any Redis-protocol server) configuration
+
+---
+# Source: oneuptime/templates/secrets.yaml
+# Clickhouse Configuration
+---
+# Source: oneuptime/templates/tests/test.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: oneuptime-test
+  annotations:
+    "helm.sh/hook": test
+spec:
+  nodeSelector:
+    kubernetes.io/os: linux
+  containers:
+    - name: oneptime-test
+      imagePullPolicy: Always
+      image: docker.io/oneuptime/test:release
+      command: ['/bin/sh']
+      args: ["-c", 
+      "Scripts/status-check.sh http://localhost",
+      ]
+  restartPolicy: Never
+

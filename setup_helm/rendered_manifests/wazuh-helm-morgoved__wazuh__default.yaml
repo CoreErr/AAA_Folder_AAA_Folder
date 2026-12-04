@@ -1,0 +1,2450 @@
+---
+# Source: wazuh/templates/dashboard/networkpolicy.yaml
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: wazuh-dashboard
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: wazuh-dashboard
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 5601
+  egress:
+    # Indexer
+    - ports:
+        - protocol: TCP
+          port: 9200
+      to:
+        - podSelector:
+            matchLabels:
+              app: wazuh-indexer
+    # Wazuh Manager
+    - ports:
+        - protocol: TCP
+          port: 55000
+      to:
+        - podSelector:
+            matchLabels:
+              app: wazuh-manager
+              node-type: master
+    # DNS
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: coredns
+
+---
+# Source: wazuh/templates/indexer/networkpolicy.yaml
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: wazuh-indexer
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: wazuh-indexer
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 9300
+      from:
+        - podSelector:
+            matchLabels:
+              app: wazuh-indexer
+    - ports:
+        - protocol: TCP
+          port: 9200
+      from:
+        - podSelector:
+            matchLabels:
+              app: wazuh-dashboard
+        - podSelector:
+            matchLabels:
+              app: wazuh-manager
+        - podSelector:
+            matchLabels:
+              app: wazuh-indexer
+        - podSelector:
+            matchLabels:
+              job-name: wazuh-indexer-securityadmin
+  egress:
+    - ports:
+        - protocol: TCP
+          port: 9300
+      to:
+        - podSelector:
+            matchLabels:
+              app: wazuh-indexer
+    # DNS
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: coredns
+
+---
+# Source: wazuh/templates/manager/master/networkpolicy.yaml
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: wazuh-manager-master
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: wazuh-manager
+      node-type: master
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 1515
+        - protocol: TCP
+          port: 55000
+      from:
+        - podSelector:
+            matchLabels:
+              app: wazuh-dashboard
+        - podSelector:
+            matchLabels:
+              app: wazuh-agent
+              node-type: agent
+    - ports:
+        - protocol: TCP
+          port: 1516
+      from:
+        - podSelector:
+            matchLabels:
+              app: wazuh-manager
+              node-type: worker
+  egress:
+    # Wazuh CTI (Cyber Threat Intelligence)
+    - ports:
+        - protocol: TCP
+          port: 443
+    - ports:
+        - protocol: TCP
+          port: 9200
+      to:
+        - podSelector:
+            matchLabels:
+              app: wazuh-indexer
+    # DNS
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: coredns
+
+---
+# Source: wazuh/templates/manager/worker/networkpolicy.yaml
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: wazuh-manager-worker
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: wazuh-manager
+      node-type: worker
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 1514
+    - ports:
+        - protocol: TCP
+          port: 514
+    - ports:
+        - protocol: TCP
+          port: 1516
+      from:
+        - podSelector:
+            matchLabels:
+              app: wazuh-manager
+  egress:
+    # Wazuh CTI (Cyber Threat Intelligence)
+    - ports:
+        - protocol: TCP
+          port: 443
+    - ports:
+        - protocol: TCP
+          port: 9200
+      to:
+        - podSelector:
+            matchLabels:
+              app: wazuh-indexer
+    - ports:
+        - protocol: TCP
+          port: 1516
+      to:
+        - podSelector:
+            matchLabels:
+              app: wazuh-manager
+              node-type: master
+    # DNS
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: coredns
+
+---
+# Source: wazuh/templates/indexer/poddisruptionbudget.yaml
+kind: PodDisruptionBudget
+apiVersion: policy/v1
+metadata:
+  name: wazuh-indexer
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: wazuh-indexer
+  maxUnavailable: 1
+
+---
+# Source: wazuh/templates/manager/worker/poddisruptionbudget.yaml
+kind: PodDisruptionBudget
+apiVersion: policy/v1
+metadata:
+  name: wazuh-manager-worker
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: wazuh-manager
+      node-type: worker
+  maxUnavailable: 1
+---
+# Source: wazuh/templates/dashboard/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dashboard-cred
+  namespace: default
+data:
+  DASHBOARD_USERNAME: a2liYW5hc2VydmVy      
+  DASHBOARD_PASSWORD: a2liYW5hc2VydmVy
+---
+# Source: wazuh/templates/indexer/secret-securityconfig.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: wazuh-securityconfig
+  namespace: default
+type: Opaque
+stringData:
+  internal_users.yml: |-
+    ---
+    # This is the internal user database
+    # The hash value is a bcrypt hash and can be generated with plugin/tools/hash.sh
+
+    _meta:
+      type: "internalusers"
+      config_version: 2
+
+    # Define your internal users here
+
+    ## Demo users
+    admin:
+      hash: "$2a$12$zGWIT7wkPKT/zww3bmMyp.KuWXH4RzgxiB91Q8NGFcqpyPy.R2Rcq"
+      reserved: true
+      backend_roles:
+        - "admin"
+      description: "Demo admin user"
+
+    kibanaserver:
+      hash: "$2a$12$7NCZ.l9ntPhou5zNjZIU4uqXNNWMF7SyF6Y6mcjhHTB6Z1eQubHC."
+      reserved: true
+      description: "Demo kibanaserver user"
+
+    kibanaro:
+      hash: "$2a$12$JJSXNfTowz7Uu5ttXfeYpeYE0arACvcwlPBStB1F.MI7f0U9Z4DGC"
+      reserved: false
+      backend_roles:
+        - "kibanauser"
+        - "readall"
+      attributes:
+        attribute1: "value1"
+        attribute2: "value2"
+        attribute3: "value3"
+      description: "Demo kibanaro user"
+
+    logstash:
+      hash: "$2a$12$u1ShR4l4uBS3Uv59Pa2y5.1uQuZBrZtmNfqB3iM/.jL0XoV9sghS2"
+      reserved: false
+      backend_roles:
+        - "logstash"
+      description: "Demo logstash user"
+
+    readall:
+      hash: "$2a$12$ae4ycwzwvLtZxwZ82RmiEunBbIPiAmGZduBAjKN0TXdwQFtCwARz2"
+      reserved: false
+      backend_roles:
+        - "readall"
+      description: "Demo readall user"
+
+    snapshotrestore:
+      hash: "$2y$12$DpwmetHKwgYnorbgdvORCenv4NAK8cPUg8AI6pxLCuWf/ALc0.v7W"
+      reserved: false
+      backend_roles:
+        - "snapshotrestore"
+      description: "Demo snapshotrestore user"
+  roles_mapping.yml: |-
+    ---
+    # In this file users, backendroles and hosts can be mapped to Open Distro Security roles.
+    # Permissions for Opendistro roles are configured in roles.yml
+
+    _meta:
+      type: "rolesmapping"
+      config_version: 2
+
+    ## Default roles mapping
+    all_access:
+      reserved: true
+      hidden: false
+      backend_roles:
+        - "admin"
+      hosts: []
+      users: []
+      and_backend_roles: []
+      description: "Maps admin to all_access"
+
+    own_index:
+      reserved: false
+      hidden: false
+      backend_roles: []
+      hosts: []
+      users:
+        - "*"
+      and_backend_roles: []
+      description: "Allow full access to an index named like the username"
+
+    logstash:
+      reserved: false
+      hidden: false
+      backend_roles:
+        - "logstash"
+      hosts: []
+      users: []
+      and_backend_roles: []
+
+    readall:
+      reserved: true
+      hidden: false
+      backend_roles:
+        - "readall"
+      hosts: []
+      users: []
+      and_backend_roles: []
+
+    manage_snapshots:
+      reserved: true
+      hidden: false
+      backend_roles:
+        - "snapshotrestore"
+      hosts: []
+      users: []
+      and_backend_roles: []
+
+    kibana_server:
+      reserved: true
+      hidden: false
+      backend_roles: []
+      hosts: []
+      users:
+        - "kibanaserver"
+      and_backend_roles: []
+
+    kibana_user:
+      reserved: false
+      hidden: false
+      backend_roles:
+        - "kibanauser"
+      hosts: []
+      users: []
+      and_backend_roles: []
+      description: "Maps kibanauser to kibana_user"
+
+    # Wazuh monitoring and statistics index permissions
+    manage_wazuh_index:
+      reserved: true
+      hidden: false
+      backend_roles: []
+      hosts: []
+      users:
+        - "kibanaserver"
+      and_backend_roles: []
+
+    # Extra Role Mappings for custom roles
+  roles.yml: |-
+    _meta:
+      type: "roles"
+      config_version: 2
+
+    # Restrict users so they can only view visualization and dashboard on OpenSearchDashboards
+    kibana_read_only:
+      reserved: true
+
+    # The security REST API access role is used to assign specific users access to change the security settings through the REST API.
+    security_rest_api_access:
+      reserved: true
+
+    security_rest_api_full_access:
+      reserved: true
+      cluster_permissions:
+        - 'restapi:admin/actiongroups'
+        - 'restapi:admin/allowlist'
+        - 'restapi:admin/config/update'
+        - 'restapi:admin/internalusers'
+        - 'restapi:admin/nodesdn'
+        - 'restapi:admin/roles'
+        - 'restapi:admin/rolesmapping'
+        - 'restapi:admin/ssl/certs/info'
+        - 'restapi:admin/ssl/certs/reload'
+        - 'restapi:admin/tenants'
+
+    # Allows users to view monitors, destinations and alerts
+    alerting_read_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opendistro/alerting/alerts/get'
+        - 'cluster:admin/opendistro/alerting/destination/get'
+        - 'cluster:admin/opendistro/alerting/monitor/get'
+        - 'cluster:admin/opendistro/alerting/monitor/search'
+        - 'cluster:admin/opensearch/alerting/findings/get'
+        - 'cluster:admin/opensearch/alerting/workflow/get'
+        - 'cluster:admin/opensearch/alerting/workflow_alerts/get'
+
+    # Allows users to view and acknowledge alerts
+    alerting_ack_alerts:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opendistro/alerting/alerts/*'
+        - 'cluster:admin/opendistro/alerting/chained_alerts/*'
+        - 'cluster:admin/opendistro/alerting/workflow_alerts/*'
+
+    # Allows users to use all alerting functionality
+    alerting_full_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster_monitor'
+        - 'cluster:admin/opendistro/alerting/*'
+        - 'cluster:admin/opensearch/alerting/*'
+        - 'cluster:admin/opensearch/notifications/feature/publish'
+      index_permissions:
+        - index_patterns:
+            - '*'
+          allowed_actions:
+            - 'indices_monitor'
+            - 'indices:admin/aliases/get'
+            - 'indices:admin/mappings/get'
+
+    # Allow users to read Anomaly Detection detectors and results
+    anomaly_read_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opendistro/ad/detector/info'
+        - 'cluster:admin/opendistro/ad/detector/search'
+        - 'cluster:admin/opendistro/ad/detectors/get'
+        - 'cluster:admin/opendistro/ad/result/search'
+        - 'cluster:admin/opendistro/ad/tasks/search'
+        - 'cluster:admin/opendistro/ad/detector/validate'
+        - 'cluster:admin/opendistro/ad/result/topAnomalies'
+
+    # Allows users to use all Anomaly Detection functionality
+    anomaly_full_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster_monitor'
+        - 'cluster:admin/opendistro/ad/*'
+      index_permissions:
+        - index_patterns:
+            - '*'
+          allowed_actions:
+            - 'indices_monitor'
+            - 'indices:admin/aliases/get'
+            - 'indices:admin/mappings/get'
+
+    # Allow users to execute read only k-NN actions
+    knn_read_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/knn_search_model_action'
+        - 'cluster:admin/knn_get_model_action'
+        - 'cluster:admin/knn_stats_action'
+
+    # Allow users to use all k-NN functionality
+    knn_full_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/knn_training_model_action'
+        - 'cluster:admin/knn_training_job_router_action'
+        - 'cluster:admin/knn_training_job_route_decision_info_action'
+        - 'cluster:admin/knn_warmup_action'
+        - 'cluster:admin/knn_delete_model_action'
+        - 'cluster:admin/knn_remove_model_from_cache_action'
+        - 'cluster:admin/knn_update_model_graveyard_action'
+        - 'cluster:admin/knn_search_model_action'
+        - 'cluster:admin/knn_get_model_action'
+        - 'cluster:admin/knn_stats_action'
+
+    # Allow users to execute read only ip2geo datasource action
+    ip2geo_datasource_read_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/geospatial/datasource/get'
+
+    # Allow users to use all ip2geo datasource action
+    ip2geo_datasource_full_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/geospatial/datasource/*'
+
+    # Allows users to read Notebooks
+    notebooks_read_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opendistro/notebooks/list'
+        - 'cluster:admin/opendistro/notebooks/get'
+
+    # Allows users to all Notebooks functionality
+    notebooks_full_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opendistro/notebooks/create'
+        - 'cluster:admin/opendistro/notebooks/update'
+        - 'cluster:admin/opendistro/notebooks/delete'
+        - 'cluster:admin/opendistro/notebooks/get'
+        - 'cluster:admin/opendistro/notebooks/list'
+
+    # Allows users to read observability objects
+    observability_read_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opensearch/observability/get'
+
+    # Allows users to all Observability functionality
+    observability_full_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opensearch/observability/create'
+        - 'cluster:admin/opensearch/observability/update'
+        - 'cluster:admin/opensearch/observability/delete'
+        - 'cluster:admin/opensearch/observability/get'
+
+    # Allows users to all PPL functionality
+    ppl_full_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opensearch/ppl'
+      index_permissions:
+        - index_patterns:
+            - '*'
+          allowed_actions:
+            - 'indices:admin/mappings/get'
+            - 'indices:data/read/search*'
+            - 'indices:monitor/settings/get'
+
+    # Allows users to read and download Reports
+    reports_instances_read_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opendistro/reports/instance/list'
+        - 'cluster:admin/opendistro/reports/instance/get'
+        - 'cluster:admin/opendistro/reports/menu/download'
+
+    # Allows users to read and download Reports and Report-definitions
+    reports_read_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opendistro/reports/definition/get'
+        - 'cluster:admin/opendistro/reports/definition/list'
+        - 'cluster:admin/opendistro/reports/instance/list'
+        - 'cluster:admin/opendistro/reports/instance/get'
+        - 'cluster:admin/opendistro/reports/menu/download'
+
+    # Allows users to all Reports functionality
+    reports_full_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opendistro/reports/definition/create'
+        - 'cluster:admin/opendistro/reports/definition/update'
+        - 'cluster:admin/opendistro/reports/definition/on_demand'
+        - 'cluster:admin/opendistro/reports/definition/delete'
+        - 'cluster:admin/opendistro/reports/definition/get'
+        - 'cluster:admin/opendistro/reports/definition/list'
+        - 'cluster:admin/opendistro/reports/instance/list'
+        - 'cluster:admin/opendistro/reports/instance/get'
+        - 'cluster:admin/opendistro/reports/menu/download'
+
+    # Allows users to use all asynchronous-search functionality
+    asynchronous_search_full_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opendistro/asynchronous_search/*'
+      index_permissions:
+        - index_patterns:
+            - '*'
+          allowed_actions:
+            - 'indices:data/read/search*'
+
+    # Allows users to read stored asynchronous-search results
+    asynchronous_search_read_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opendistro/asynchronous_search/get'
+
+    # Allows user to use all index_management actions - ism policies, rollups, transforms
+    index_management_full_access:
+      reserved: true
+      cluster_permissions:
+        - "cluster:admin/opendistro/ism/*"
+        - "cluster:admin/opendistro/rollup/*"
+        - "cluster:admin/opendistro/transform/*"
+        - "cluster:admin/opensearch/controlcenter/lron/*"
+        - "cluster:admin/opensearch/notifications/channels/get"
+        - "cluster:admin/opensearch/notifications/feature/publish"
+        - "cluster:admin/opensearch/templates/*"
+        - "cluster:admin/opensearch/index_template/*"
+      index_permissions:
+        - index_patterns:
+            - '*'
+          allowed_actions:
+            - 'indices:admin/opensearch/ism/*'
+
+    # Allows users to use all cross cluster replication functionality at leader cluster
+    cross_cluster_replication_leader_full_access:
+      reserved: true
+      index_permissions:
+        - index_patterns:
+            - '*'
+          allowed_actions:
+            - "indices:admin/plugins/replication/index/setup/validate"
+            - "indices:data/read/plugins/replication/changes"
+            - "indices:data/read/plugins/replication/file_chunk"
+
+    # Allows users to use all cross cluster replication functionality at follower cluster
+    cross_cluster_replication_follower_full_access:
+      reserved: true
+      cluster_permissions:
+        - "cluster:admin/plugins/replication/autofollow/update"
+      index_permissions:
+        - index_patterns:
+            - '*'
+          allowed_actions:
+            - "indices:admin/plugins/replication/index/setup/validate"
+            - "indices:data/write/plugins/replication/changes"
+            - "indices:admin/plugins/replication/index/start"
+            - "indices:admin/plugins/replication/index/pause"
+            - "indices:admin/plugins/replication/index/resume"
+            - "indices:admin/plugins/replication/index/stop"
+            - "indices:admin/plugins/replication/index/update"
+            - "indices:admin/plugins/replication/index/status_check"
+
+    # Allows users to use all cross cluster search functionality at remote cluster
+    cross_cluster_search_remote_full_access:
+      reserved: true
+      index_permissions:
+        - index_patterns:
+            - '*'
+          allowed_actions:
+            - 'indices:admin/shards/search_shards'
+            - 'indices:data/read/search'
+
+    # Allow users to read ML stats/models/tasks
+    ml_read_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opensearch/ml/stats/nodes'
+        - 'cluster:admin/opensearch/ml/model_groups/search'
+        - 'cluster:admin/opensearch/ml/models/get'
+        - 'cluster:admin/opensearch/ml/models/search'
+        - 'cluster:admin/opensearch/ml/tasks/get'
+        - 'cluster:admin/opensearch/ml/tasks/search'
+
+    # Allows users to use all ML functionality
+    ml_full_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster_monitor'
+        - 'cluster:admin/opensearch/ml/*'
+      index_permissions:
+        - index_patterns:
+            - '*'
+          allowed_actions:
+            - 'indices_monitor'
+
+    # Allows users to use all Notifications functionality
+    notifications_full_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opensearch/notifications/*'
+
+    # Allows users to read Notifications config/channels
+    notifications_read_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opensearch/notifications/configs/get'
+        - 'cluster:admin/opensearch/notifications/features'
+        - 'cluster:admin/opensearch/notifications/channels/get'
+
+    # Allows users to use all snapshot management functionality
+    snapshot_management_full_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opensearch/snapshot_management/*'
+        - 'cluster:admin/opensearch/notifications/feature/publish'
+        - 'cluster:admin/repository/*'
+        - 'cluster:admin/snapshot/*'
+
+    # Allows users to see snapshots, repositories, and snapshot management policies
+    snapshot_management_read_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opensearch/snapshot_management/policy/get'
+        - 'cluster:admin/opensearch/snapshot_management/policy/search'
+        - 'cluster:admin/opensearch/snapshot_management/policy/explain'
+        - 'cluster:admin/repository/get'
+        - 'cluster:admin/snapshot/get'
+
+    # Allows user to use point in time functionality
+    point_in_time_full_access:
+      reserved: true
+      index_permissions:
+        - index_patterns:
+            - '*'
+          allowed_actions:
+            - 'manage_point_in_time'
+
+    # Allows users to see security analytics detectors and others
+    security_analytics_read_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opensearch/securityanalytics/alerts/get'
+        - 'cluster:admin/opensearch/securityanalytics/correlations/findings'
+        - 'cluster:admin/opensearch/securityanalytics/correlations/list'
+        - 'cluster:admin/opensearch/securityanalytics/detector/get'
+        - 'cluster:admin/opensearch/securityanalytics/detector/search'
+        - 'cluster:admin/opensearch/securityanalytics/findings/get'
+        - 'cluster:admin/opensearch/securityanalytics/mapping/get'
+        - 'cluster:admin/opensearch/securityanalytics/mapping/view/get'
+        - 'cluster:admin/opensearch/securityanalytics/rule/get'
+        - 'cluster:admin/opensearch/securityanalytics/rule/search'
+
+    # Allows users to use all security analytics functionality
+    security_analytics_full_access:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opensearch/securityanalytics/alerts/*'
+        - 'cluster:admin/opensearch/securityanalytics/correlations/*'
+        - 'cluster:admin/opensearch/securityanalytics/detector/*'
+        - 'cluster:admin/opensearch/securityanalytics/findings/*'
+        - 'cluster:admin/opensearch/securityanalytics/mapping/*'
+        - 'cluster:admin/opensearch/securityanalytics/rule/*'
+      index_permissions:
+        - index_patterns:
+            - '*'
+          allowed_actions:
+            - 'indices:admin/mapping/put'
+            - 'indices:admin/mappings/get'
+
+    # Allows users to view and acknowledge alerts
+    security_analytics_ack_alerts:
+      reserved: true
+      cluster_permissions:
+        - 'cluster:admin/opensearch/securityanalytics/alerts/*'
+
+    # Wazuh monitoring and statistics index permissions
+    manage_wazuh_index:
+      reserved: true
+      hidden: false
+      cluster_permissions: []
+      index_permissions:
+        - index_patterns:
+            - "wazuh-*"
+          dls: ""
+          fls: []
+          masked_fields: []
+          allowed_actions:
+            - "read"
+            - "delete"
+            - "manage"
+            - "index"
+      tenant_permissions: []
+      static: false
+  config.yml: |-
+    ---
+
+    _meta:
+      type: "config"
+      config_version: 2
+
+    config:
+      dynamic:
+        # Set filtered_alias_mode to 'disallow' to forbid more than 2 filtered aliases per index
+        # Set filtered_alias_mode to 'warn' to allow more than 2 filtered aliases per index but warns about it (default)
+        # Set filtered_alias_mode to 'nowarn' to allow more than 2 filtered aliases per index silently
+        #filtered_alias_mode: warn
+        #do_not_fail_on_forbidden: false
+        #kibana:
+        # Kibana multitenancy
+        #multitenancy_enabled: true
+        #private_tenant_enabled: true
+        #default_tenant: ""
+        #server_username: kibanaserver
+        #index: '.kibana'
+        http:
+          anonymous_auth_enabled: false
+          xff:
+            enabled: false
+            internalProxies: '192\.168\.0\.10|192\.168\.0\.11' # regex pattern
+            #internalProxies: '.*' # trust all internal proxies, regex pattern
+            #remoteIpHeader:  'x-forwarded-for'
+        authc:
+          kerberos_auth_domain:
+            http_enabled: false
+            transport_enabled: false
+            order: 6
+            http_authenticator:
+              type: kerberos
+              challenge: true
+              config:
+                krb_debug: false
+                strip_realm_from_principal: true
+            authentication_backend:
+              type: noop
+          basic_internal_auth_domain:
+            description: "Authenticate via HTTP Basic against internal users database"
+            http_enabled: true
+            transport_enabled: true
+            order: 4
+            http_authenticator:
+              type: basic
+              challenge: true
+            authentication_backend:
+              type: intern
+          proxy_auth_domain:
+            description: "Authenticate via proxy"
+            http_enabled: false
+            transport_enabled: false
+            order: 3
+            http_authenticator:
+              type: proxy
+              challenge: false
+              config:
+                user_header: "x-proxy-user"
+                roles_header: "x-proxy-roles"
+            authentication_backend:
+              type: noop
+          jwt_auth_domain:
+            description: "Authenticate via Json Web Token"
+            http_enabled: false
+            transport_enabled: false
+            order: 4
+            http_authenticator:
+              type: jwt
+              challenge: false
+              config:
+                signing_key: "base64 encoded HMAC key or public RSA/ECDSA pem key"
+                jwt_header: "Authorization"
+                jwt_url_parameter: null
+                jwt_clock_skew_tolerance_seconds: 30
+                roles_key: null
+                subject_key: null
+            authentication_backend:
+              type: noop
+          clientcert_auth_domain:
+            description: "Authenticate via SSL client certificates"
+            http_enabled: false
+            transport_enabled: false
+            order: 2
+            http_authenticator:
+              type: clientcert
+              config:
+                username_attribute: cn #optional, if omitted DN becomes username
+              challenge: false
+            authentication_backend:
+              type: noop
+          ldap:
+            description: "Authenticate via LDAP or Active Directory"
+            http_enabled: false
+            transport_enabled: false
+            order: 5
+            http_authenticator:
+              type: basic
+              challenge: false
+            authentication_backend:
+              type: ldap
+              config:
+                enable_ssl: false
+                enable_start_tls: false
+                enable_ssl_client_auth: false
+                verify_hostnames: true
+                hosts:
+                  - localhost:8389
+                bind_dn: null
+                password: null
+                userbase: 'ou=people,dc=example,dc=com'
+                usersearch: '(sAMAccountName={0})'
+                username_attribute: null
+        authz:
+          roles_from_myldap:
+            description: "Authorize via LDAP or Active Directory"
+            http_enabled: false
+            transport_enabled: false
+            authorization_backend:
+              type: ldap
+              config:
+                enable_ssl: false
+                enable_start_tls: false
+                enable_ssl_client_auth: false
+                verify_hostnames: true
+                hosts:
+                  - localhost:8389
+                bind_dn: null
+                password: null
+                rolebase: 'ou=groups,dc=example,dc=com'
+                rolesearch: '(member={0})'
+                userroleattribute: null
+                userrolename: disabled
+                rolename: cn
+                resolve_nested_roles: true
+                userbase: 'ou=people,dc=example,dc=com'
+                usersearch: '(uid={0})'
+          roles_from_another_ldap:
+            description: "Authorize via another Active Directory"
+            http_enabled: false
+            transport_enabled: false
+            authorization_backend:
+              type: ldap
+              #config goes here ...
+
+---
+# Source: wazuh/templates/indexer/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: indexer-cred
+  namespace: default
+data:
+  INDEXER_USERNAME: YWRtaW4=
+  INDEXER_PASSWORD: V2F6dWhTZWNyZXRQYXNzd29yZA==
+
+---
+# Source: wazuh/templates/manager/secret-api-cred.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: wazuh-api-cred
+  namespace: default
+data:
+  API_USERNAME: d2F6dWgtd3Vp
+  API_PASSWORD: "TXlTM2NyMzdQNDUwci4qLQ=="
+---
+# Source: wazuh/templates/manager/secret-authd-pass.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: wazuh-authd-pass
+  namespace: default
+data:
+  authd.pass: cGFzc3dvcmQ=
+---
+# Source: wazuh/templates/manager/secret-cluster-key.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: wazuh-cluster-key
+  namespace: default
+data:
+  key: Yzk4YjYyYTliNjE2OWFjNWY2N2RhZTU1YWU0YTkwODg=
+---
+# Source: wazuh/templates/agent/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wazuh-agent-local-internal-options
+  namespace: default
+  labels:
+    app: wazuh-agent
+data:
+  local_internal_options.conf: |
+
+---
+# Source: wazuh/templates/dashboard/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wazuh-dashboard-config
+  namespace: default
+  labels:
+    app: wazuh-dashboard
+  annotations:
+    {}
+data:
+  opensearch_dashboards.yml: |
+    
+    server.host: 0.0.0.0
+    server.port: 5601
+    opensearch.hosts: "https://wazuh-indexer:9200"
+    
+    opensearch.ssl.verificationMode: none
+    opensearch.requestHeadersWhitelist: [ authorization,securitytenant ]
+    opensearch_security.multitenancy.enabled: false
+    opensearch_security.readonly_mode.roles: ["kibana_read_only"]
+    opensearch_security.auth.unauthenticated_routes: ['/api/stats', '/api/status']
+    server.ssl.enabled: false
+    server.ssl.key: "/usr/share/wazuh-dashboard/certs/key.pem"
+    server.ssl.certificate: "/usr/share/wazuh-dashboard/certs/cert.pem"
+    opensearch.ssl.certificateAuthorities: ["/usr/share/wazuh-dashboard/certs/root-ca.pem"]
+    uiSettings.overrides.defaultRoute: /app/wz-home
+    opensearch_security.auth.multiple_auth_enabled: false
+    opensearch_security.auth.type: ["basicauth"]
+    
+---
+# Source: wazuh/templates/indexer/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wazuh-indexer-config
+  namespace: default
+  labels:
+    app: wazuh-indexer
+  annotations:
+    {}
+data:
+  opensearch.yml: |
+    cluster.name: ${CLUSTER_NAME}
+    node.name: ${NODE_NAME}
+    network.host: ${NETWORK_HOST}
+    discovery.seed_hosts: wazuh-indexer-nodes
+    cluster.initial_master_nodes:
+      - wazuh-indexer-0
+
+    node.max_local_storage_nodes: "3"
+    path.data: /var/lib/wazuh-indexer
+    path.logs: /var/log/wazuh-indexer
+    plugins.security.ssl.http.pemcert_filepath: /usr/share/wazuh-indexer/config/certs/node.pem
+    plugins.security.ssl.http.pemkey_filepath: /usr/share/wazuh-indexer/config/certs/node-key.pem
+    plugins.security.ssl.http.pemtrustedcas_filepath: /usr/share/wazuh-indexer/config/certs/root-ca.pem
+    plugins.security.ssl.transport.pemcert_filepath: /usr/share/wazuh-indexer/config/certs/node.pem
+    plugins.security.ssl.transport.pemkey_filepath: /usr/share/wazuh-indexer/config/certs/node-key.pem
+    plugins.security.ssl.transport.pemtrustedcas_filepath: /usr/share/wazuh-indexer/config/certs/root-ca.pem
+    plugins.security.ssl.http.enabled: true
+    plugins.security.ssl.transport.enforce_hostname_verification: false
+    plugins.security.ssl.transport.resolve_hostname: false
+    plugins.security.authcz.admin_dn:
+      - CN=admin,O=Company,L=California,C=US
+    plugins.security.check_snapshot_restore_write_privileges: true
+    plugins.security.enable_snapshot_restore_privilege: true
+    plugins.security.nodes_dn:
+      - CN=wazuh-indexer,O=Company,L=California,C=US
+    plugins.security.restapi.roles_enabled:
+    - "all_access"
+    - "security_rest_api_access"
+    plugins.security.allow_default_init_securityindex: true
+    cluster.routing.allocation.disk.threshold_enabled: false
+    compatibility.override_main_response_version: true
+  tenants.yml: |-
+    _meta:
+      type: "tenants"
+      config_version: 2
+  nodes_dn.yml: |-
+    _meta:
+      type: "nodes_dn"
+      config_version: 2
+  whitelist.yml: |-
+    _meta:
+      type: "whitelist"
+      config_version: 2
+
+---
+# Source: wazuh/templates/manager/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wazuh-manager-config
+  namespace: default
+data:
+  script.sh: "    #!/bin/sh\n    # Updates each workers config to fix hostname\n    cp /ossec.conf /wazuh-config-mount/etc/ossec.conf\n    node_index=${HOSTNAME##*-}\n    sed -i \"s/___INDEX___/$node_index/g\" /wazuh-config-mount/etc/ossec.conf\n"
+  master.conf: "<ossec_config>\n  <global>\n    <jsonout_output>yes</jsonout_output>\n    <alerts_log>yes</alerts_log>\n    <logall>no</logall>\n    <logall_json>no</logall_json>\n    <email_notification>no</email_notification>\n    <smtp_server>smtp.example.wazuh.com</smtp_server>\n    <email_from>ossecm@example.wazuh.com</email_from>\n    <email_to>recipient@example.wazuh.com</email_to>\n    <email_maxperhour>12</email_maxperhour>\n    <email_log_source>alerts.log</email_log_source>\n    <queue_size>131072</queue_size>\n    <agents_disconnection_time>20s</agents_disconnection_time>\n    <agents_disconnection_alert_time>100s</agents_disconnection_alert_time>\n  </global>\n\n  <alerts>\n    <log_alert_level>3</log_alert_level>\n    <email_alert_level>12</email_alert_level>\n  </alerts>\n\n  <logging>\n    <log_format>plain</log_format>\n  </logging>\n  <remote>\n    <connection>secure</connection>\n    <port>1514</port>\n    <protocol>tcp</protocol>\n    <local_ip>0.0.0.0</local_ip>\n    <queue_size>131072</queue_size>\n  </remote>\n\n  <rootcheck>\n    <disabled>no</disabled>\n    <check_unixaudit>yes</check_unixaudit>\n    <check_files>yes</check_files>\n    <check_trojans>yes</check_trojans>\n    <check_dev>yes</check_dev>\n    <check_sys>yes</check_sys>\n    <check_pids>yes</check_pids>\n    <check_ports>yes</check_ports>\n    <check_if>yes</check_if>\n    <frequency>43200</frequency>\n    <rootkit_files>/var/ossec/etc/rootcheck/rootkit_files.txt</rootkit_files>\n    <rootkit_trojans>/var/ossec/etc/rootcheck/rootkit_trojans.txt</rootkit_trojans>\n    <system_audit>/var/ossec/etc/rootcheck/system_audit_rcl.txt</system_audit>\n    <system_audit>/var/ossec/etc/rootcheck/system_audit_ssh.txt</system_audit>\n    <skip_nfs>yes</skip_nfs>\n  </rootcheck>\n\n  <wodle name=\"open-scap\">\n    <disabled>yes</disabled>\n    <timeout>1800</timeout>\n    <interval>1d</interval>\n    <scan-on-start>yes</scan-on-start>\n  </wodle>\n\n  <wodle name=\"cis-cat\">\n    <disabled>yes</disabled>\n    <timeout>1800</timeout>\n    <interval>1d</interval>\n    <scan-on-start>yes</scan-on-start>\n    <java_path>wodles/java</java_path>\n    <ciscat_path>wodles/ciscat</ciscat_path>\n  </wodle>\n\n  <wodle name=\"osquery\">\n    <disabled>yes</disabled>\n    <run_daemon>yes</run_daemon>\n    <log_path>/var/log/osquery/osqueryd.results.log</log_path>\n    <config_path>/etc/osquery/osquery.conf</config_path>\n    <add_labels>yes</add_labels>\n  </wodle>\n\n  <wodle name=\"syscollector\">\n    <disabled>no</disabled>\n    <interval>1h</interval>\n    <scan_on_start>yes</scan_on_start>\n    <hardware>yes</hardware>\n    <os>yes</os>\n    <network>yes</network>\n    <packages>yes</packages>\n    <ports all=\"no\">yes</ports>\n    <processes>yes</processes>\n  </wodle>\n\n  <vulnerability-detection>\n    <enabled>yes</enabled>\n    <index-status>yes</index-status>\n    <feed-update-interval>60m</feed-update-interval>\n  </vulnerability-detection>\n\n  <indexer>\n    <enabled>yes</enabled>\n    <hosts>\n      <host>https://wazuh-indexer:9200</host>\n    </hosts>\n    <ssl>\n      <certificate_authorities>\n        <ca>/etc/ssl/root-ca.pem</ca>\n      </certificate_authorities>\n      <certificate>/etc/ssl/filebeat.pem</certificate>\n      <key>/etc/ssl/filebeat.key</key>\n    </ssl>\n  </indexer>\n\n  <syscheck>\n    <disabled>no</disabled>\n    <frequency>43200</frequency>\n    <scan_on_start>yes</scan_on_start>\n    <alert_new_files>yes</alert_new_files>\n    <auto_ignore frequency=\"10\" timeframe=\"3600\">no</auto_ignore>\n    <directories check_all=\"yes\">/etc,/usr/bin,/usr/sbin</directories>\n    <directories check_all=\"yes\">/bin,/sbin,/boot</directories>\n    <ignore>/etc/mtab</ignore>\n    <ignore>/etc/hosts.deny</ignore>\n    <ignore>/etc/mail/statistics</ignore>\n    <ignore>/etc/random-seed</ignore>\n    <ignore>/etc/random.seed</ignore>\n    <ignore>/etc/adjtime</ignore>\n    <ignore>/etc/httpd/logs</ignore>\n    <ignore>/etc/utmpx</ignore>\n    <ignore>/etc/wtmpx</ignore>\n    <ignore>/etc/cups/certs</ignore>\n    <ignore>/etc/dumpdates</ignore>\n    <ignore>/etc/svc/volatile</ignore>\n    <ignore>/sys/kernel/security</ignore>\n    <ignore>/sys/kernel/debug</ignore>\n    <nodiff>/etc/ssl/private.key</nodiff>\n    <skip_nfs>yes</skip_nfs>\n    <remove_old_diff>yes</remove_old_diff>\n    <restart_audit>yes</restart_audit>\n  </syscheck>\n\n  <global>\n    <white_list>127.0.0.1</white_list>\n    <white_list>^localhost.localdomain$</white_list>\n    <white_list>10.66.0.2</white_list>\n  </global>\n\n  <command>\n    <name>disable-account</name>\n    <executable>disable-account.sh</executable>\n    <expect>user</expect>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <command>\n    <name>restart-ossec</name>\n    <executable>restart-ossec.sh</executable>\n    <expect></expect>\n  </command>\n\n  <command>\n    <name>firewall-drop</name>\n    <executable>firewall-drop</executable>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <command>\n    <name>host-deny</name>\n    <executable>host-deny.sh</executable>\n    <expect>srcip</expect>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <command>\n    <name>route-null</name>\n    <executable>route-null.sh</executable>\n    <expect>srcip</expect>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <command>\n    <name>win_route-null</name>\n    <executable>route-null.cmd</executable>\n    <expect>srcip</expect>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <command>\n    <name>win_route-null-2012</name>\n    <executable>route-null-2012.cmd</executable>\n    <expect>srcip</expect>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <command>\n    <name>netsh</name>\n    <executable>netsh.cmd</executable>\n    <expect>srcip</expect>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <command>\n    <name>netsh-win-2016</name>\n    <executable>netsh-win-2016.cmd</executable>\n    <expect>srcip</expect>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <localfile>\n    <log_format>full_command</log_format>\n    <command>netstat -tulpn | sed 's/\\([[:alnum:]]\\+\\)\\ \\+[[:digit:]]\\+\\ \\+[[:digit:]]\\+\\ \\+\\(.*\\):\\([[:digit:]]*\\)\\ \\+\\([0-9\\.\\:\\*]\\+\\).\\+\\ \\([[:digit:]]*\\/[[:alnum:]\\-]*\\).*/\\1 \\2 == \\3 == \\4 \\5/' | sort -k 4 -g | sed 's/ == \\(.*\\) ==/:\\1/' | sed 1,2d</command>\n    <alias>netstat listening ports</alias>\n    <frequency>360</frequency>\n  </localfile>\n\n  <localfile>\n    <log_format>full_command</log_format>\n    <command>last -n 20</command>\n    <frequency>360</frequency>\n  </localfile>\n\n  <ruleset>\n    <decoder_dir>ruleset/decoders</decoder_dir>\n    <rule_dir>ruleset/rules</rule_dir>\n    <rule_exclude>0215-policy_rules.xml</rule_exclude>\n    <list>etc/lists/audit-keys</list>\n    <list>etc/lists/amazon/aws-sources</list>\n    <list>etc/lists/amazon/aws-eventnames</list>\n    <decoder_dir>etc/decoders</decoder_dir>\n    <rule_dir>etc/rules</rule_dir>\n  </ruleset>\n\n  <rule_test>\n    <enabled>yes</enabled>\n    <threads>1</threads>\n    <max_sessions>64</max_sessions>\n    <session_timeout>15m</session_timeout>\n  </rule_test>\n\n  <auth>\n    <disabled>no</disabled>\n    <port>1515</port>\n    <use_source_ip>no</use_source_ip>\n    <force>\n      <enabled>yes</enabled>\n      <key_mismatch>yes</key_mismatch>\n      <disconnected_time enabled=\"yes\">1h</disconnected_time>\n      <after_registration_time>1h</after_registration_time>\n    </force>\n    <purge>no</purge>\n    <use_password>yes</use_password>\n    <ciphers>HIGH:!ADH:!EXP:!MD5:!RC4:!3DES:!CAMELLIA:@STRENGTH</ciphers>\n    <ssl_verify_host>no</ssl_verify_host>\n    <ssl_manager_cert>/var/ossec/etc/sslmanager.cert</ssl_manager_cert>\n    <ssl_manager_key>/var/ossec/etc/sslmanager.key</ssl_manager_key>\n    <ssl_auto_negotiate>no</ssl_auto_negotiate>\n  </auth>\n\n  <cluster>\n    <name>wazuh</name>\n    <node_name>wazuh-manager-master-0</node_name>\n    <node_type>master</node_type>\n    <key>to_be_replaced_by_cluster_key</key>\n    <port>1516</port>\n    <bind_addr>0.0.0.0</bind_addr>\n    <nodes>\n        <node>wazuh-manager-master-0.wazuh-manager-cluster</node>\n    </nodes>\n    <hidden>no</hidden>\n    <disabled>no</disabled>\n  </cluster>\n\n  <localfile>\n    <log_format>syslog</log_format>\n    <location>/var/ossec/logs/active-responses.log</location>\n  </localfile>\n\n  <localfile>\n    <log_format>syslog</log_format>\n    <location>/var/log/syslog</location>\n  </localfile>\n\n  <localfile>\n    <log_format>syslog</log_format>\n    <location>/var/log/dpkg.log</location>\n  </localfile>\n</ossec_config>"
+  worker.conf: "<ossec_config>\n  <global>\n    <jsonout_output>yes</jsonout_output>\n    <alerts_log>yes</alerts_log>\n    <logall>no</logall>\n    <logall_json>no</logall_json>\n    <email_notification>no</email_notification>\n    <smtp_server>smtp.example.wazuh.com</smtp_server>\n    <email_from>ossecm@example.wazuh.com</email_from>\n    <email_to>recipient@example.wazuh.com</email_to>\n    <email_maxperhour>12</email_maxperhour>\n    <email_log_source>alerts.log</email_log_source>\n    <queue_size>131072</queue_size>\n    <agents_disconnection_time>20s</agents_disconnection_time>\n    <agents_disconnection_alert_time>100s</agents_disconnection_alert_time>\n  </global>\n\n  <alerts>\n    <log_alert_level>3</log_alert_level>\n    <email_alert_level>12</email_alert_level>\n  </alerts>\n\n  <logging>\n    <log_format>plain</log_format>\n  </logging>\n  <remote>\n    <connection>secure</connection>\n    <port>1514</port>\n    <protocol>tcp</protocol>\n    <local_ip>0.0.0.0</local_ip>\n    <queue_size>131072</queue_size>\n  </remote>\n\n  <rootcheck>\n    <disabled>no</disabled>\n    <check_unixaudit>yes</check_unixaudit>\n    <check_files>yes</check_files>\n    <check_trojans>yes</check_trojans>\n    <check_dev>yes</check_dev>\n    <check_sys>yes</check_sys>\n    <check_pids>yes</check_pids>\n    <check_ports>yes</check_ports>\n    <check_if>yes</check_if>\n    <frequency>43200</frequency>\n    <rootkit_files>/var/ossec/etc/rootcheck/rootkit_files.txt</rootkit_files>\n    <rootkit_trojans>/var/ossec/etc/rootcheck/rootkit_trojans.txt</rootkit_trojans>\n    <system_audit>/var/ossec/etc/rootcheck/system_audit_rcl.txt</system_audit>\n    <system_audit>/var/ossec/etc/rootcheck/system_audit_ssh.txt</system_audit>\n    <skip_nfs>yes</skip_nfs>\n  </rootcheck>\n\n  <wodle name=\"open-scap\">\n    <disabled>yes</disabled>\n    <timeout>1800</timeout>\n    <interval>1d</interval>\n    <scan-on-start>yes</scan-on-start>\n  </wodle>\n\n  <wodle name=\"cis-cat\">\n    <disabled>yes</disabled>\n    <timeout>1800</timeout>\n    <interval>1d</interval>\n    <scan-on-start>yes</scan-on-start>\n    <java_path>wodles/java</java_path>\n    <ciscat_path>wodles/ciscat</ciscat_path>\n  </wodle>\n\n  <wodle name=\"osquery\">\n    <disabled>yes</disabled>\n    <run_daemon>yes</run_daemon>\n    <log_path>/var/log/osquery/osqueryd.results.log</log_path>\n    <config_path>/etc/osquery/osquery.conf</config_path>\n    <add_labels>yes</add_labels>\n  </wodle>\n\n  <wodle name=\"syscollector\">\n    <disabled>no</disabled>\n    <interval>1h</interval>\n    <scan_on_start>yes</scan_on_start>\n    <hardware>yes</hardware>\n    <os>yes</os>\n    <network>yes</network>\n    <packages>yes</packages>\n    <ports all=\"no\">yes</ports>\n    <processes>yes</processes>\n  </wodle>\n\n  <vulnerability-detection>\n    <enabled>yes</enabled>\n    <index-status>yes</index-status>\n    <feed-update-interval>60m</feed-update-interval>\n  </vulnerability-detection>\n\n  <indexer>\n    <enabled>yes</enabled>\n    <hosts>\n      <host>https://wazuh-indexer:9200</host>\n    </hosts>\n    <ssl>\n      <certificate_authorities>\n        <ca>/etc/ssl/root-ca.pem</ca>\n      </certificate_authorities>\n      <certificate>/etc/ssl/filebeat.pem</certificate>\n      <key>/etc/ssl/filebeat.key</key>\n    </ssl>\n  </indexer>\n\n  <syscheck>\n    <disabled>no</disabled>\n    <frequency>43200</frequency>\n    <scan_on_start>yes</scan_on_start>\n    <alert_new_files>yes</alert_new_files>\n    <auto_ignore frequency=\"10\" timeframe=\"3600\">no</auto_ignore>\n    <directories check_all=\"yes\">/etc,/usr/bin,/usr/sbin</directories>\n    <directories check_all=\"yes\">/bin,/sbin,/boot</directories>\n    <ignore>/etc/mtab</ignore>\n    <ignore>/etc/hosts.deny</ignore>\n    <ignore>/etc/mail/statistics</ignore>\n    <ignore>/etc/random-seed</ignore>\n    <ignore>/etc/random.seed</ignore>\n    <ignore>/etc/adjtime</ignore>\n    <ignore>/etc/httpd/logs</ignore>\n    <ignore>/etc/utmpx</ignore>\n    <ignore>/etc/wtmpx</ignore>\n    <ignore>/etc/cups/certs</ignore>\n    <ignore>/etc/dumpdates</ignore>\n    <ignore>/etc/svc/volatile</ignore>\n    <ignore>/sys/kernel/security</ignore>\n    <ignore>/sys/kernel/debug</ignore>\n    <nodiff>/etc/ssl/private.key</nodiff>\n    <skip_nfs>yes</skip_nfs>\n    <remove_old_diff>yes</remove_old_diff>\n    <restart_audit>yes</restart_audit>\n  </syscheck>\n\n  <global>\n    <white_list>127.0.0.1</white_list>\n    <white_list>^localhost.localdomain$</white_list>\n    <white_list>10.66.0.2</white_list>\n  </global>\n\n  <command>\n    <name>disable-account</name>\n    <executable>disable-account.sh</executable>\n    <expect>user</expect>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <command>\n    <name>restart-ossec</name>\n    <executable>restart-ossec.sh</executable>\n    <expect></expect>\n  </command>\n\n  <command>\n    <name>firewall-drop</name>\n    <executable>firewall-drop</executable>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <command>\n    <name>host-deny</name>\n    <executable>host-deny.sh</executable>\n    <expect>srcip</expect>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <command>\n    <name>route-null</name>\n    <executable>route-null.sh</executable>\n    <expect>srcip</expect>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <command>\n    <name>win_route-null</name>\n    <executable>route-null.cmd</executable>\n    <expect>srcip</expect>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <command>\n    <name>win_route-null-2012</name>\n    <executable>route-null-2012.cmd</executable>\n    <expect>srcip</expect>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <command>\n    <name>netsh</name>\n    <executable>netsh.cmd</executable>\n    <expect>srcip</expect>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <command>\n    <name>netsh-win-2016</name>\n    <executable>netsh-win-2016.cmd</executable>\n    <expect>srcip</expect>\n    <timeout_allowed>yes</timeout_allowed>\n  </command>\n\n  <localfile>\n    <log_format>full_command</log_format>\n    <command>netstat -tulpn | sed 's/\\([[:alnum:]]\\+\\)\\ \\+[[:digit:]]\\+\\ \\+[[:digit:]]\\+\\ \\+\\(.*\\):\\([[:digit:]]*\\)\\ \\+\\([0-9\\.\\:\\*]\\+\\).\\+\\ \\([[:digit:]]*\\/[[:alnum:]\\-]*\\).*/\\1 \\2 == \\3 == \\4 \\5/' | sort -k 4 -g | sed 's/ == \\(.*\\) ==/:\\1/' | sed 1,2d</command>\n    <alias>netstat listening ports</alias>\n    <frequency>360</frequency>\n  </localfile>\n\n  <localfile>\n    <log_format>full_command</log_format>\n    <command>last -n 20</command>\n    <frequency>360</frequency>\n  </localfile>\n\n  <ruleset>\n    <decoder_dir>ruleset/decoders</decoder_dir>\n    <rule_dir>ruleset/rules</rule_dir>\n    <rule_exclude>0215-policy_rules.xml</rule_exclude>\n    <list>etc/lists/audit-keys</list>\n    <list>etc/lists/amazon/aws-sources</list>\n    <list>etc/lists/amazon/aws-eventnames</list>\n    <decoder_dir>etc/decoders</decoder_dir>\n    <rule_dir>etc/rules</rule_dir>\n  </ruleset>\n\n  <rule_test>\n    <enabled>yes</enabled>\n    <threads>1</threads>\n    <max_sessions>64</max_sessions>\n    <session_timeout>15m</session_timeout>\n  </rule_test>\n\n  <auth>\n    <disabled>no</disabled>\n    <port>1515</port>\n    <use_source_ip>no</use_source_ip>\n    <force>\n      <enabled>yes</enabled>\n      <key_mismatch>yes</key_mismatch>\n      <disconnected_time enabled=\"yes\">1h</disconnected_time>\n      <after_registration_time>1h</after_registration_time>\n    </force>\n    <purge>no</purge>\n    <use_password>yes</use_password>\n    <ciphers>HIGH:!ADH:!EXP:!MD5:!RC4:!3DES:!CAMELLIA:@STRENGTH</ciphers>\n    <ssl_verify_host>no</ssl_verify_host>\n    <ssl_manager_cert>/var/ossec/etc/sslmanager.cert</ssl_manager_cert>\n    <ssl_manager_key>/var/ossec/etc/sslmanager.key</ssl_manager_key>\n    <ssl_auto_negotiate>no</ssl_auto_negotiate>\n  </auth>\n\n  <cluster>\n    <name>wazuh</name>\n    <node_name>wazuh-manager-worker-___INDEX___</node_name>\n    <node_type>worker</node_type>\n    <key>to_be_replaced_by_cluster_key</key>\n    <port>1516</port>\n    <bind_addr>0.0.0.0</bind_addr>\n    <nodes>\n        <node>wazuh-manager-master-0.wazuh-manager-cluster</node>\n    </nodes>\n    <hidden>no</hidden>\n    <disabled>no</disabled>\n  </cluster>\n\n  <localfile>\n    <log_format>syslog</log_format>\n    <location>/var/ossec/logs/active-responses.log</location>\n  </localfile>\n\n  <localfile>\n    <log_format>syslog</log_format>\n    <location>/var/log/syslog</location>\n  </localfile>\n\n  <localfile>\n    <log_format>syslog</log_format>\n    <location>/var/log/dpkg.log</location>\n  </localfile>\n  <remote>\n    <connection>syslog</connection>\n    <port>514</port>\n    <protocol>tcp</protocol>\n    <allowed-ips>any</allowed-ips>\n    <local_ip>0.0.0.0</local_ip>\n  </remote>\n</ossec_config>"
+  local_decoder.xml: "<!-- Local Decoders -->\n\n<!-- Modify it at your will. -->\n<!-- Copyright (C) 2015, Wazuh Inc. -->\n\n<!--\n  - Allowed static fields:\n  - location   - where the log came from (only on FTS)\n  - srcuser    - extracts the source username\n  - dstuser    - extracts the destination (target) username\n  - user       - an alias to dstuser (only one of the two can be used)\n  - srcip      - source ip\n  - dstip      - dst ip\n  - srcport    - source port\n  - dstport    - destination port\n  - protocol   - protocol\n  - id         - event id\n  - url        - url of the event\n  - action     - event action (deny, drop, accept, etc)\n  - status     - event status (success, failure, etc)\n  - extra_data - Any extra data\n-->\n\n<decoder name=\"local_decoder_example\">\n    <program_name>local_decoder_example</program_name>\n</decoder>\n"
+  local_rules.xml: "<!-- Local rules -->\n\n<!-- Modify it at your will. -->\n<!-- Copyright (C) 2015, Wazuh Inc. -->\n\n<!-- Example -->\n<group name=\"local,syslog,sshd,\">\n\n  <!--\n  Dec 10 01:02:02 host sshd[1234]: Failed none for root from 1.1.1.1 port 1066 ssh2\n  -->\n  <rule id=\"100001\" level=\"5\">\n    <if_sid>5716</if_sid>\n    <srcip>1.1.1.1</srcip>\n    <description>sshd: authentication failed from IP 1.1.1.1.</description>\n    <group>authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,</group>\n  </rule>\n\n</group>\n"
+  internal_options.conf: "# internal_options.conf, Daniel B. Cid (dcid @ ossec.net).\n#\n# DO NOT TOUCH THIS FILE. The default configuration\n# is at ossec.conf. More information at:\n# https://documentation.wazuh.com\n#\n# This file should be handled with care. It contain\n# run time modifications that can affect the use\n# of ossec. Only change it if you know what you\n# are doing. Again, look first at ossec.conf\n# for most of the things you want to change.\n\n\n# Analysisd default rule timeframe.\nanalysisd.default_timeframe=360\n# Analysisd stats maximum diff.\nanalysisd.stats_maxdiff=999000\n# Analysisd stats minimum diff.\nanalysisd.stats_mindiff=1250\n# Analysisd stats percentage (how much to differ from average)\nanalysisd.stats_percent_diff=150\n# Analysisd FTS list size.\nanalysisd.fts_list_size=32\n# Analysisd FTS minimum string size.\nanalysisd.fts_min_size_for_str=14\n# Analysisd Enable the firewall log (at logs/firewall/firewall.log)\n# 1 to enable, 0 to disable.\nanalysisd.log_fw=1\n# Maximum number of fields in a decoder (order tag) [32..1024]\nanalysisd.decoder_order_size=256\n# Warn when rule-tree memory exceeds 25% of available memory (including cgroup limits).\nanalysisd.rule_tree_memory_warning=25%\n# Abort threshold for rule-tree memory; 0 leaves the limit disabled.\nanalysisd.rule_tree_memory_limit=0\n# Output GeoIP data at JSON alerts\nanalysisd.geoip_jsonout=0\n# Maximum label cache age (margin seconds with no reloading) [0..60]\nanalysisd.label_cache_maxage=10\n# Show hidden labels on alerts\nanalysisd.show_hidden_labels=0\n# Maximum number of file descriptor that Analysisd can open [1024..1048576]\nanalysisd.rlimit_nofile=458752\n# Minimum output rotate interval. This limits rotation by time and size. [10..86400]\nanalysisd.min_rotate_interval=600\n# Number of event decoder threads\nanalysisd.event_threads=0\n# Number of syscheck decoder threads\nanalysisd.syscheck_threads=0\n# Number of syscollector decoder threads\nanalysisd.syscollector_threads=0\n# Number of rootcheck decoder threads\nanalysisd.rootcheck_threads=0\n# Number of security configuration assessment decoder threads\nanalysisd.sca_threads=0\n# Number of hostinfo decoder threads\nanalysisd.hostinfo_threads=0\n# Number of Windows event decoder threads\nanalysisd.winevt_threads=0\n# Number of rule matching threads\nanalysisd.rule_matching_threads=0\n# Number of database synchronization dispatcher threads [0..32]\nanalysisd.dbsync_threads=0\n# Decoder event queue size\nanalysisd.decode_event_queue_size=16384\n# Decode syscheck queue size\nanalysisd.decode_syscheck_queue_size=16384\n# Decode syscollector queue size\nanalysisd.decode_syscollector_queue_size=16384\n# Decode rootcheck queue size\nanalysisd.decode_rootcheck_queue_size=16384\n# Decode security configuration assessment queue size\nanalysisd.decode_sca_queue_size=16384\n# Decode hostinfo queue size\nanalysisd.decode_hostinfo_queue_size=16384\n# Decode winevt queue size\nanalysisd.decode_winevt_queue_size=16384\n# Decode Output queue\nanalysisd.decode_output_queue_size=16384\n# Archives log queue size\nanalysisd.archives_queue_size=16384\n# Statistical log queue size\nanalysisd.statistical_queue_size=16384\n# Alerts log queue size\nanalysisd.alerts_queue_size=16384\n# Firewall log queue size\nanalysisd.firewall_queue_size=16384\n# FTS log queue size\nanalysisd.fts_queue_size=16384\n# Database synchronization message queue size [0..2000000]\nanalysisd.dbsync_queue_size=16384\n# Upgrade message queue size\nanalysisd.upgrade_queue_size=16384\n# Interval for analysisd status file updating (seconds) [0..86400]\n# 0 means disabled\nanalysisd.state_interval=5\n\n\n# Logcollector file loop timeout (check every 2 seconds for file changes)\nlogcollector.loop_timeout=2\n\n# Logcollector number of attempts to open a log file [2..998] (0=infinite)\nlogcollector.open_attempts=0\n\n# Logcollector - If it should accept remote commands from the manager\nlogcollector.remote_commands=0\n\n# Logcollector - File checking interval (seconds) [0..1024]\nlogcollector.vcheck_files=64\n\n# Logcollector - Maximum number of lines to read from the same file [100..1000000]\n# 0. Disable line burst limitation\n# A multi-line event still open at the limit is read to its end.\nlogcollector.max_lines=10000\n\n# Logcollector - Maximum number of files to be monitored [1..100000]\nlogcollector.max_files=1000\n\n# Time to reattempt a socket connection after a failure [1..3600]\nlogcollector.sock_fail_time=300\n\n# Logcollector - Number of input threads for reading files\nlogcollector.input_threads=4\n\n# Logcollector - Output queue size [128..220000]\nlogcollector.queue_size=1024\n\n# Sample log length limit for errors about large message [1..4096]\nlogcollector.sample_log_length=64\n\n# Maximum number of file descriptor that Logcollector can open [1024..1048576]\n# This value must be higher than logcollector.max_files\nlogcollector.rlimit_nofile=1100\n\n# Force file handler reloading: close and reopen monitored files\n# 0: Disabled\n# 1: Enabled\nlogcollector.force_reload=0\n\n# File reloading interval, in seconds, if force_reload=1 [1..86400]\n# This interval must be greater or equal than vcheck_files.\nlogcollector.reload_interval=64\n\n# File reloading delay (between close and open), in milliseconds [0..30000]\nlogcollector.reload_delay=1000\n\n# Excluded files refresh interval, in seconds [1..172800]\nlogcollector.exclude_files_interval=86400\n\n# State generation updating interval, in seconds [0..3600]\n# 0 means state file creation and updating is disabled\nlogcollector.state_interval=60\n\n# Logbuilder IP update interval [0..3600]\nlogcollector.ip_update_interval=60\n\n# Remoted counter io flush.\nremoted.recv_counter_flush=128\n\n# Remoted compression averages printout.\nremoted.comp_average_printout=19999\n\n# Verify msg id (set to 0 to disable it)\nremoted.verify_msg_id=0\n\n# Don't exit when client.keys empty\nremoted.pass_empty_keyfile=1\n\n# Number of shared file sender threads\nremoted.sender_pool=8\n\n# Limit of parallel request dispatchers [1..4096]\nremoted.request_pool=1024\n\n# Timeout to reject a new request (seconds) [1..600]\nremoted.request_timeout=10\n\n# Timeout for request responses (seconds) [1..3600]\nremoted.response_timeout=60\n\n# Retransmission timeout seconds [0..60]\nremoted.request_rto_sec=1\n\n# Retransmission timeout milliseconds [0..999]\nremoted.request_rto_msec=0\n\n# Max. number of sending attempts [1..16]\nremoted.max_attempts=4\n\n# Shared files reloading interval (sec) [1..18000]\nremoted.shared_reload=10\n\n# Maximum number of file descriptor that Remoted can open [1024..1048576]\nremoted.rlimit_nofile=458752\n\n# Maximum time waiting for a client response in TCP (seconds) [1..60]\nremoted.recv_timeout=1\n\n# Merge shared configuration to be broadcasted to agents\n# 0. Disable\n# 1. Enable (default)\nremoted.merge_shared=1\n\n# Store the temporary shared configuration file on disk\n# 0. No, store in memory (default)\n# 1. Yes, store on disk\nremoted.disk_storage=0\n\n# Keys file reloading latency (seconds) [1..3600]\nremoted.keyupdate_interval=10\n\n# Number of parallel worker threads [1..16]\nremoted.worker_pool=4\n\n# Interval for remoted status file updating (seconds) [0..86400]\n# 0 means disabled\nremoted.state_interval=5\n\n# Guess the group to which the agent belongs\n# 0. No, do not guess (default)\n# 1. Yes, do guess\nremoted.guess_agent_group=0\n\n# Receiving chunk size for TCP. We suggest using powers of two. [1024..16384]\nremoted.receive_chunk=4096\n\n# Sending chunk size for TCP. We suggest using powers of two. [512..16384]\nremoted.send_chunk=4096\n\n# Send buffer size for queue messages to send. We suggest using powers of two. [65536..1048576]\nremoted.send_buffer_size=131072\n\n# Sleep time to retry delivery to a client in TCP (seconds) [1..60]\nremoted.send_timeout_to_retry=1\n\n# Control message queue size for remoted (number of bytes or messages depending on version).\n# Newer Wazuh versions expect this key to be present: add a sane default to avoid \"Definition not\n# found\" errors during startup.\nremoted.control_msg_queue_size=65536\n\nremoted.router_forwarding_disabled=0\n# Deallocate network buffers after usage.\n# 0. Do not deallocate memory.\n# 1. Shrink memory to the reception chunk.\n# 2. Full memory deallocation.\nremoted.buffer_relax=1\n\n# Keepalive options\n# Time (in seconds) the connection needs to remain idle before TCP starts sending keepalive probes [1..7200]\nremoted.tcp_keepidle=30\n# The time (in seconds) between individual keepalive probes [1..100]\nremoted.tcp_keepintvl=10\n# Maximum number of keepalive probes TCP should send before dropping the connection [1..50]\nremoted.tcp_keepcnt=3\n\n# Timeout to execute remote requests [1..3600]\nexecd.request_timeout=60\n\n# Max timeout to lock the restart [0..3600]\nexecd.max_restart_lock=600\n\n# Maild strict checking (0=disabled, 1=enabled)\nmaild.strict_checking=1\n\n# Maild grouping (0=disabled, 1=enabled)\n# Groups alerts within the same e-mail.\nmaild.grouping=1\n\n# Maild full subject (0=disabled, 1=enabled)\nmaild.full_subject=0\n\n# Maild display GeoIP data (0=disabled, 1=enabled)\nmaild.geoip=1\n\n\n# Monitord day_wait. Amount of seconds to wait before rotating/compressing/signing [0..600]\n# the files.\nmonitord.day_wait=10\n\n# Monitord compress. (0=do not compress, 1=compress)\nmonitord.compress=1\n\n# Monitord sign. (0=do not sign, 1=sign)\nmonitord.sign=1\n\n# Monitord monitor_agents. (0=do not monitor, 1=monitor)\nmonitord.monitor_agents=1\n\n# Rotate plain and JSON logs daily. (0=no, 1=yes)\nmonitord.rotate_log=1\n\n# Days to keep old ossec.log files [0..500]\nmonitord.keep_log_days=31\n\n# Size of internal log files to rotate them (Megabytes) [0..4096]\nmonitord.size_rotate=512\n\n# Maximum number of rotations per day for internal logs [1..256]\nmonitord.daily_rotations=12\n\n# Number of minutes for deleting a disconnected agent [0..9600]. (0=disabled)\nmonitord.delete_old_agents=0\n\n# Syscheck perform a delay when dispatching real-time notifications so it avoids\n# triggering on some temporary files like vim edits. (ms) [0..1000]\nsyscheck.rt_delay=5\n\n# Maximum number of directories monitored for realtime on windows [1..1024]\nsyscheck.max_fd_win_rt=256\n\n# Maximum number of directories monitored for who-data on Linux [1..4096]\nsyscheck.max_audit_entries=256\n\n# Maximum level of recursivity allowed [1..320]\nsyscheck.default_max_depth=256\n\n# Check interval of the symbolic links configured in the directories section [1..2592000]\nsyscheck.symlink_scan_interval=600\n\n# Maximum file size for calcuting integrity hashes in MBytes [0..4095]\n#\u00a0A value of 0 MB means to disable this filter\nsyscheck.file_max_size=1024\n\n# Rootcheck checking/usage speed. The default is to sleep 50 milliseconds\n# per each suspicious port, and per each PID on systems other than Linux.\nrootcheck.sleep=50\n\n# Rootcheck - Highest PID checked by the hidden process scan. Linux only.\n# The default 32768 leaves out higher PIDs, which kernels with a larger\n# pid_max (4194304 on most 64-bit systems) can assign. Raise it up to 4194304\n# to check the whole range, at a higher CPU cost per scan. [32768..4194304]\nrootcheck.max_pid=32768\n\n# Time since the agent buffer is full to consider events flooding\nagent.tolerance=15\n# Level of occupied capacity in Agent buffer to trigger a warning message\nagent.warn_level=90\n# Level of occupied capacity in Agent buffer to come back to normal state\nagent.normal_level=70\n# Minimum events per second, configurable at XML settings [1..1000]\nagent.min_eps=50\n# Interval for agent status file updating (seconds) [0..86400]\n# 0 means disabled\nagent.state_interval=5\n\n# Maximum time waiting for a server response in TCP (seconds) [1..600]\nagent.recv_timeout=60\n\n# Apply remote configuration\n# 0. Disabled\n# 1. Enabled\nagent.remote_conf=1\n\n# Database - maximum number of reconnect attempts\ndbd.reconnect_attempts=10\n\n# Wazuh modules - nice value for tasks. Lower value means higher priority\nwazuh_modules.task_nice=10\n\n# Wazuh modules - maximum number of events per second sent by each module [1..1000]\nwazuh_modules.max_eps=100\n\n# Wazuh modules - time for a process to quit before killing it [0..3600]\n# 0: Kill immediately\nwazuh_modules.kill_timeout=10\n\n# Wazuh modules - maximum number of open file descriptors\nwazuh_modules.rlimit_nofile = 65536\n\n# Wazuh database module settings\n\n# Synchronize agent database with client.keys\nwazuh_database.sync_agents=1\n\n# Sync data in real time (supported on Linux only)\n# 0. Disabled\n# 1. Enabled (default)\nwazuh_database.real_time=1\n\n# Time interval between cycles (used only if real time disabled)\n# Default: 60 seconds (1 minute). Max: 86400 seconds (1 day)\nwazuh_database.interval=60\n\n# Maximum queued events (for inotify)\n# 0. Use system default\nwazuh_database.max_queued_events=0\n\n# Enable download module\n# 0. Disabled\n# 1. Enabled (default)\nwazuh_download.enabled=1\n\n# Number of worker threads (1..32)\nwazuh_db.worker_pool_size=8\n\n# Minimum time margin before committing (1..3600)\nwazuh_db.commit_time_min=10\n\n# Maximum time margin before committing (1..3600)\nwazuh_db.commit_time_max=60\n\n# Number of allowed open databases before closing (1..4096)\nwazuh_db.open_db_limit=64\n\n# Maximum number of file descriptor that WazuhDB can open [1024..1048576]\nwazuh_db.rlimit_nofile=458752\n\n# Indicates the max fragmentation allowed.\n# [0..100]\nwazuh_db.max_fragmentation=90\n\n# Indicates the allowed fragmentation threshold.\n# [0..100]\nwazuh_db.fragmentation_threshold=75\n\n# Indicates the allowed fragmentation difference between the last time the vacuum was performed and the current measurement.\n# [0..100]\nwazuh_db.fragmentation_delta=5\n\n# Indicates the minimum percentage of free pages present in a database that can trigger a vacuum. [0..99]\nwazuh_db.free_pages_percentage=0\n\n# Interval for database fragmentation check, in seconds [1..30758400]\nwazuh_db.check_fragmentation_interval=7200\n\n# Wazuh Command Module - If it should accept remote commands from the manager\nwazuh_command.remote_commands=0\n\n# Wazuh default stack size for child threads in KiB (2048..65536)\nwazuh.thread_stack_size=8192\n\n# Security Configuration Assessment DB request interval in minutes [0..60]\n#\u00a0This option sets the maximum waiting time to resend a scan when the DB integrity check fails\nsca.request_db_interval=5\n\n# Enable it to accept execute commands from SCA policies pushed from the manager in the shared configuration\n# Local policies ignore this option\nsca.remote_commands=0\n\n# Default timeout for executed commands during a SCA scan in seconds [1..300]\nsca.commands_timeout=30\n\n# Network timeout for Authd clients\nauth.timeout_seconds=1\nauth.timeout_microseconds=0\n\n# Vulnerability detector LRUs size\nvulnerability-detection.translation_lru_size=2048\nvulnerability-detection.osdata_lru_size=1000\nvulnerability-detection.remediation_lru_size=2048\n\n# Vulnerability detector - Enable or disable the scan manager\n# 0. Enabled\n# 1. Disabled\nvulnerability-detection.disable_scan_manager=1\n\n# Vulnerability detector - report queue size\nvulnerability-detection.report_queue_size=16384\n\n# Debug options.\n# Debug 0 -> no debug\n# Debug 1 -> first level of debug\n# Debug 2 -> full debugging\n\n# Windows debug (used by the Windows agent)\nwindows.debug=0\n\n# Syscheck (local, server and Unix agent)\nsyscheck.debug=0\n\n# Remoted (server debug)\nremoted.debug=0\n\n# Analysisd (server or local)\nanalysisd.debug=0\n\n# Auth daemon debug (server)\nauthd.debug=0\n\n# Exec daemon debug (server, local or Unix agent)\nexecd.debug=0\n\n# Monitor daemon debug (server, local or Unix agent)\nmonitord.debug=0\n\n# Log collector (server, local or Unix agent)\nlogcollector.debug=0\n\n# Integrator daemon debug (server, local or Unix agent)\nintegrator.debug=0\n\n# Unix agentd\nagent.debug=0\n\n# Wazuh DB debug level\nwazuh_db.debug=0\n\nwazuh_modules.debug=0\n\n# Wazuh Cluster debug level\nwazuh_clusterd.debug=0\n# EOF\n"
+  "example-agent.conf": "<agent_config>\n  <localfile>\n    <location>journald</location>\n    <log_format>journald</log_format>\n  </localfile>\n</agent_config>\n"
+
+---
+# Source: wazuh/templates/agent/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  # Name is only "wazuh" because of Certificates commonName
+  name: wazuh-agent
+  namespace: default
+  labels:
+    app: wazuh-agent
+    node-type: agent
+  annotations:
+    {}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 5000
+      targetPort: 5000
+  selector:
+    app: wazuh-agent
+    node-type: agent
+
+---
+# Source: wazuh/templates/dashboard/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  # Name is only "dashboard" because of Certicates commonName
+  name: wazuh-dashboard
+  namespace: default
+  labels:
+    app: wazuh-dashboard
+  annotations:
+    {}
+spec:
+  type: ClusterIP
+  ports:
+    - name: dashboard
+      port: 5601
+      targetPort: 5601
+  selector:
+    app: wazuh-dashboard
+
+---
+# Source: wazuh/templates/indexer/service-nodes.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: wazuh-indexer-nodes
+  namespace: default
+  labels:
+    app: wazuh-indexer
+  annotations:
+    {}
+spec:
+  clusterIP: None
+  ports:
+    - name: indexer-nodes
+      port: 9300
+      targetPort: 9300
+  selector:
+    app: wazuh-indexer
+
+---
+# Source: wazuh/templates/indexer/service-rest.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: wazuh-indexer
+  namespace: default
+  labels:
+    app: wazuh-indexer
+  annotations:
+    {}
+spec:
+  type: ClusterIP
+  ports:
+    - name: indexer-rest
+      port: 9200
+      targetPort: 9200
+  selector:
+    app: wazuh-indexer
+
+---
+# Source: wazuh/templates/manager/master/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: wazuh
+  namespace: default
+  labels:
+    app: wazuh-manager
+    node-type: master
+  annotations:
+    {}
+spec:
+  type: ClusterIP
+  ports:
+    - name: registration
+      protocol: TCP
+      port: 1515
+      targetPort: 1515
+    - name: api
+      protocol: TCP
+      port: 55000
+      targetPort: 55000
+  selector:
+    app: wazuh-manager
+    node-type: master
+
+---
+# Source: wazuh/templates/manager/service-cluster.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: wazuh-manager-cluster
+  namespace: default
+  labels:
+    app: wazuh-manager
+  annotations:
+    {}
+spec:
+  clusterIP: None
+  ports:
+    - name: cluster
+      port: 1516
+      targetPort: 1516
+  selector:
+    app: wazuh-manager
+
+---
+# Source: wazuh/templates/manager/worker/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: wazuh-manager-worker
+  namespace: default
+  labels:
+    app: wazuh-manager
+    node-type: worker
+  annotations:
+    {}
+spec:
+  type: ClusterIP
+  ports:
+    - name: agents-events
+      protocol: TCP
+      port: 1514
+      targetPort: 1514
+    - name: syslog-tcp
+      protocol: TCP
+      port: 514
+      targetPort: syslog-tcp
+  selector:
+    app: wazuh-manager
+    node-type: worker
+---
+# Source: wazuh/templates/agent/daemonset.yaml
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: wazuh-agent
+  namespace: default
+  labels:
+    app: wazuh-agent
+spec:
+  selector:
+    matchLabels:
+      app: wazuh-agent
+      node-type: agent
+  template:
+    metadata:
+      name: wazuh-agent
+      labels:
+        app: wazuh-agent
+        node-type: agent
+    spec:
+      serviceAccountName: default
+      containers:
+        - name: wazuh-agent
+          image: kinseii/wazuh-agent:4.14.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: agent-http
+              containerPort: 5000
+              protocol: TCP
+          securityContext:
+            privileged: true
+          env:
+            - name: WAZUH_MANAGER_SERVER
+              value: wazuh-manager-worker.default.svc.cluster.local
+            - name: WAZUH_REGISTRATION_SERVER
+              value: wazuh.default.svc.cluster.local
+            - name: WAZUH_REGISTRATION_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wazuh-authd-pass
+                  key: authd.pass
+            - name: JOIN_MANAGER_PROTOCOL
+              value: https
+            - name: JOIN_MANAGER_MASTER_HOST
+              value: wazuh.default.svc.cluster.local
+            - name: JOIN_MANAGER_WORKER_HOST
+              value: wazuh-manager-worker.default.svc.cluster.local
+            - name: JOIN_MANAGER_USER
+              valueFrom:
+                secretKeyRef:
+                  name: wazuh-api-cred
+                  key: API_USERNAME
+            - name: JOIN_MANAGER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wazuh-api-cred
+                  key: API_PASSWORD
+            - name: JOIN_MANAGER_API_PORT
+              value: "55000"
+            - name: JOIN_MANAGER_PORT
+              value: "1514"
+            - name: K8S_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: NODE_NAME
+              value: "$(K8S_NODE_NAME)"
+            - name: WAZUH_GROUPS
+              value: "default"
+            - name: HEALTH_CHECK_PROCESSES
+              value: "ossec-execd,ossec-syscheckd,ossec-logcollector,wazuh-modulesd,ossec-authd"
+          volumeMounts:
+            - name: local-internal-options
+              mountPath: /tmp/local_internal_options.conf
+              subPath: local_internal_options.conf
+              readOnly: true
+            - mountPath: /var/run
+              name: var-run
+            - mountPath: /host/dev
+              name: dev
+            - mountPath: /host/sys
+              name: sys
+              readOnly: true
+            - mountPath: /host/proc
+              name: proc
+              readOnly: true
+            - mountPath: /host/etc
+              name: etc
+              readOnly: true
+            - mountPath: /host/boot
+              name: boot
+              readOnly: true
+            - mountPath: /host/usr
+              name: usr
+              readOnly: true
+            - mountPath: /host/lib/modules
+              name: modules
+              readOnly: true
+            - mountPath: /host/var/log
+              name: log
+              readOnly: true
+          lifecycle:
+            postStart:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 5; cat /tmp/local_internal_options.conf >> /var/ossec/etc/local_internal_options.conf"]
+          resources:
+            limits:
+              cpu: 100m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+      volumes:
+        - name: local-internal-options
+          configMap:
+            name: wazuh-agent-local-internal-options
+            defaultMode: 0644
+        - hostPath:
+            path: /var/run
+          name: var-run
+        - hostPath:
+            path: /dev
+          name: dev
+        - hostPath:
+            path: /sys
+          name: sys
+        - hostPath:
+            path: /proc
+          name: proc
+        - hostPath:
+            path: /etc
+          name: etc
+        - hostPath:
+            path: /boot
+          name: boot
+        - hostPath:
+            path: /usr
+          name: usr
+        - hostPath:
+            path: /lib/modules
+          name: modules
+        - hostPath:
+            path: /var/log
+          name: log
+
+---
+# Source: wazuh/templates/dashboard/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wazuh-dashboard
+  namespace: default
+  labels:
+    app: wazuh-dashboard
+  annotations:
+    {}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wazuh-dashboard
+  template:
+    metadata:
+      labels:
+        app: wazuh-dashboard
+      annotations:
+      name: wazuh-dashboard
+    spec:
+      serviceAccountName: default
+      volumes:
+        - configMap:
+            name: wazuh-dashboard-config
+          name: config
+        - name: dashboard-certs
+          secret:
+            secretName: dashboard-tls
+      containers:
+        - name: wazuh-dashboard
+          imagePullPolicy: IfNotPresent
+          image: "wazuh/wazuh-dashboard:4.14.11"
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+            requests:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            failureThreshold: 10
+            httpGet:
+              path: /api/status
+              port: 5601
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            successThreshold: 1
+            timeoutSeconds: 5
+          readinessProbe:
+            failureThreshold: 10
+            httpGet:
+              path: /api/status
+              port: 5601
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            successThreshold: 1
+            timeoutSeconds: 5
+          volumeMounts:
+            # Config
+            - mountPath: /usr/share/wazuh-dashboard/config/opensearch_dashboards.yml
+              name: config
+              readOnly: false
+              subPath: opensearch_dashboards.yml
+            # Certs
+            - mountPath: /usr/share/wazuh-dashboard/certs/cert.pem
+              name: dashboard-certs
+              readOnly: true
+              subPath: tls.crt
+            - mountPath: /usr/share/wazuh-dashboard/certs/key.pem
+              name: dashboard-certs
+              readOnly: true
+              subPath: tls.key
+            - mountPath: /usr/share/wazuh-dashboard/certs/root-ca.pem
+              name: dashboard-certs
+              readOnly: true
+              subPath: ca.crt
+          ports:
+            - containerPort: 5601
+              name: dashboard
+          envFrom:
+            - secretRef:
+                name: indexer-cred
+            - secretRef:
+                name: wazuh-api-cred
+            - secretRef:
+                name: dashboard-cred
+          env:
+            - name: INDEXER_URL
+              value:
+                       "https://wazuh-indexer:9200"
+            - name: SERVER_SSL_ENABLED
+              value: "false"
+            - name: SERVER_SSL_CERTIFICATE
+              value: /usr/share/wazuh-dashboard/certs/cert.pem
+            - name: SERVER_SSL_KEY
+              value: /usr/share/wazuh-dashboard/certs/key.pem
+            - name: WAZUH_API_URL
+              value: "https://wazuh"
+            - name: WAZUH_API_PORT
+              value: "55000"
+---
+# Source: wazuh/templates/indexer/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: wazuh-indexer
+  namespace: default
+  labels:
+    app: wazuh-indexer
+  annotations:
+    {}
+spec:
+  serviceName: wazuh-indexer-nodes
+  replicas: 3
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: wazuh-indexer
+  template:
+    metadata:
+      labels:
+        app: wazuh-indexer
+      annotations:
+    spec:
+      serviceAccountName: default
+      securityContext:
+        fsGroup: 1000
+      volumes:
+      - name: indexer-certs
+        secret:
+          secretName: indexer-certs
+          defaultMode: 0600
+      - name: admin-certs
+        secret:
+          secretName: admin-tls
+          defaultMode: 0600
+      - name: node-certs
+        secret:
+          secretName: node-tls
+          defaultMode: 0600
+      - name: indexer-conf
+        configMap:
+          name: wazuh-indexer-config
+          defaultMode: 0600
+      - name: indexer-security
+        secret:
+          secretName: wazuh-securityconfig
+          defaultMode: 0600
+      containers:
+        - name: wazuh-indexer
+          imagePullPolicy: IfNotPresent
+          image: "wazuh/wazuh-indexer:4.14.11"
+          envFrom:
+            - secretRef:
+                name: indexer-cred
+          env:
+            - name: OPENSEARCH_JAVA_OPTS
+              value: "-Xms1g -Xmx1g -Dlog4j2.formatMsgNoLookups=true"
+            - name: CLUSTER_NAME
+              value: "wazuh"
+            - name: NETWORK_HOST
+              value: "0.0.0.0"
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: DISCOVERY_SERVICE
+              value: wazuh-indexer-rest
+            - name: KUBERNETES_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: DISABLE_INSTALL_DEMO_CONFIG
+              value: "true"
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 2Gi
+            requests:
+              cpu: 500m
+              memory: 1Gi
+          livenessProbe:
+            failureThreshold: 10
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            successThreshold: 1
+            tcpSocket:
+              port: 9200
+            timeoutSeconds: 5
+          readinessProbe:
+            failureThreshold: 10
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            successThreshold: 1
+            tcpSocket:
+              port: 9200
+            timeoutSeconds: 5
+          volumeMounts:
+            # PVC
+            - mountPath: /var/lib/wazuh-indexer
+              name: wazuh-indexer
+            # Certs
+            - mountPath: /usr/share/wazuh-indexer/config/certs/node-key.pem
+              name: node-certs
+              readOnly: true
+              subPath: tls.key
+            - mountPath: /usr/share/wazuh-indexer/config/certs/node.pem
+              name: node-certs
+              readOnly: true
+              subPath: tls.crt
+            - mountPath: /usr/share/wazuh-indexer/config/certs/root-ca.pem
+              name: node-certs
+              readOnly: true
+              subPath: ca.crt
+            - mountPath: /usr/share/wazuh-indexer/config/certs/admin.pem
+              name: admin-certs
+              readOnly: true
+              subPath: tls.crt
+            - mountPath: /usr/share/wazuh-indexer/config/certs/admin-key.pem
+              name: admin-certs
+              readOnly: true
+              subPath: tls.key
+            # Config
+            - name: indexer-conf
+              mountPath: /usr/share/wazuh-indexer/config/opensearch.yml
+              subPath: opensearch.yml
+              readOnly: true
+            - name: indexer-security
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/internal_users.yml
+              subPath: internal_users.yml
+              readOnly: true
+            - name: indexer-security
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/roles.yml
+              subPath: roles.yml
+              readOnly: true
+            - name: indexer-security
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/roles_mapping.yml
+              subPath: roles_mapping.yml
+              readOnly: true
+            - name: indexer-security
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/config.yml
+              subPath: config.yml
+              readOnly: true
+            - name: indexer-conf
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/tenants.yml
+              subPath: tenants.yml
+              readOnly: true
+            - name: indexer-conf
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/nodes_dn.yml
+              subPath: nodes_dn.yml
+              readOnly: true
+            - name: indexer-conf
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/whitelist.yml
+              subPath: whitelist.yml
+              readOnly: true
+          ports:
+            - containerPort: 9200
+              name: indexer-rest
+            - containerPort: 9300
+              name: indexer-nodes
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: wazuh-indexer
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 50Gi
+
+---
+# Source: wazuh/templates/manager/master/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: wazuh-manager-master
+  namespace: default
+  labels:
+    app: wazuh-manager
+    node-type: master
+  annotations:
+    {}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wazuh-manager
+      node-type: master
+  serviceName: wazuh-manager-cluster
+  podManagementPolicy: Parallel
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: wazuh-manager
+        node-type: master
+      name: wazuh-manager-master
+      annotations:
+    spec:
+      serviceAccountName: default
+      volumes:
+        - name: config
+          configMap:
+            name: wazuh-manager-config
+            defaultMode: 0755
+        - name: filebeat-certs
+          secret:
+            secretName: filebeat-tls
+        - name: wazuh-authd-pass
+          secret:
+            secretName: wazuh-authd-pass
+        - emptyDir: {}
+          name: result-config
+      securityContext:
+        fsGroup: 101
+      initContainers:
+        - name: update-index
+          image: alpine
+          imagePullPolicy: IfNotPresent
+          command: 
+            - 'sh'
+            - '-c'
+            - '/script.sh'
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+            requests:
+              cpu: 250m
+              memory: 512Mi
+          volumeMounts:
+            - mountPath: /ossec.conf
+              name: config
+              readOnly: true
+              subPath: master.conf
+            - mountPath: /wazuh-config-mount/etc/
+              name: result-config
+            - mountPath: /script.sh
+              name: config
+              readOnly: true
+              subPath: script.sh
+      containers:
+        - name: wazuh-manager
+          image: "wazuh/wazuh-manager:4.14.11"
+          imagePullPolicy: IfNotPresent
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+            requests:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            capabilities:
+              add:
+              - SYS_CHROOT
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                - /bin/sh
+                - -c
+                - |
+                  if [ -d "/var/ossec/etc/shared/example" ]; then
+                    chown -R wazuh:wazuh /var/ossec/etc/shared/example
+                    chmod 770 /var/ossec/etc/shared/example
+                    chmod 660 /var/ossec/etc/shared/example/* 2>/dev/null || true
+                  fi
+          volumeMounts:
+            # Wazuh Config
+            - mountPath: /wazuh-config-mount/etc/
+              name: result-config
+            - mountPath: /wazuh-config-mount/etc/internal_options.conf
+              name: config
+              readOnly: true
+              subPath: internal_options.conf
+            # Certs
+            - mountPath: /etc/ssl/root-ca.pem
+              name: filebeat-certs
+              readOnly: true
+              subPath: ca.crt
+            - mountPath: /etc/ssl/filebeat.pem
+              name: filebeat-certs
+              readOnly: true
+              subPath: tls.crt
+            - mountPath: /etc/ssl/filebeat.key
+              name: filebeat-certs
+              readOnly: true
+              subPath: tls.key
+            # Authd pass
+            - name: wazuh-authd-pass
+              mountPath: /wazuh-config-mount/etc/authd.pass
+              subPath: authd.pass
+              readOnly: true
+            # Rules and decoders
+            - mountPath: /wazuh-config-mount/etc/decoders/local_decoder.xml
+              name: config
+              readOnly: true
+              subPath: local_decoder.xml
+            - mountPath: /wazuh-config-mount/etc/rules/local_rules.xml
+              name: config
+              readOnly: true
+              subPath: local_rules.xml
+            # PVC
+            - name: wazuh-manager-master
+              mountPath: /var/ossec/api/configuration
+              subPath: wazuh/var/ossec/api/configuration
+            - name: wazuh-manager-master
+              mountPath: /var/ossec/etc
+              subPath: wazuh/var/ossec/etc
+            - name: wazuh-manager-master
+              mountPath: /var/ossec/logs
+              subPath: wazuh/var/ossec/logs
+            - name: wazuh-manager-master
+              mountPath: /var/ossec/queue
+              subPath: wazuh/var/ossec/queue
+            - name: wazuh-manager-master
+              mountPath: /var/ossec/var/multigroups
+              subPath: wazuh/var/ossec/var/multigroups
+            - name: wazuh-manager-master
+              mountPath: /var/ossec/integrations
+              subPath: wazuh/var/ossec/integrations
+            - name: wazuh-manager-master
+              mountPath: /var/ossec/active-response/bin
+              subPath: wazuh/var/ossec/active-response/bin
+            - name: wazuh-manager-master
+              mountPath: /var/ossec/agentless
+              subPath: wazuh/var/ossec/agentless
+            - name: wazuh-manager-master
+              mountPath: /var/ossec/wodles
+              subPath: wazuh/var/ossec/wodles
+            - name: wazuh-manager-master
+              mountPath: /etc/filebeat
+              subPath: filebeat/etc/filebeat
+            - name: wazuh-manager-master
+              mountPath: /var/lib/filebeat
+              subPath: filebeat/var/lib/filebeat
+            # Agent groups configuration
+            - name: config
+              mountPath: /wazuh-config-mount/etc/shared/example/agent.conf
+              subPath: example-agent.conf
+          ports:
+            - containerPort: 1515
+              name: registration
+            - containerPort: 55000
+              name: api
+            - containerPort: 1516
+              name: cluster
+          envFrom:
+            - secretRef:
+                name: indexer-cred
+            - secretRef:
+                name: wazuh-api-cred
+          env:
+            - name: INDEXER_URL
+              value:
+                       "https://wazuh-indexer:9200"
+            - name: FILEBEAT_SSL_VERIFICATION_MODE
+              value: "full"
+            # Certs
+            - name: SSL_CERTIFICATE_AUTHORITIES
+              value: /etc/ssl/root-ca.pem
+            - name: SSL_CERTIFICATE
+              value: /etc/ssl/filebeat.pem
+            - name: SSL_KEY
+              value: /etc/ssl/filebeat.key
+            - name: WAZUH_CLUSTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: "wazuh-cluster-key"
+                  key: "key"
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: wazuh-manager-master
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 50Gi
+
+---
+# Source: wazuh/templates/manager/worker/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: wazuh-manager-worker
+  namespace: default
+  labels:
+    app: wazuh-manager
+    node-type: worker
+  annotations:
+    {}
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: wazuh-manager
+      node-type: worker
+  serviceName: wazuh-manager-cluster
+  podManagementPolicy: Parallel
+  template:
+    metadata:
+      labels:
+        app: wazuh-manager
+        node-type: worker
+      name: wazuh-manager-worker
+      annotations:
+    spec:
+      serviceAccountName: default
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchExpressions:
+                    - {key: app, operator: In, values: [wazuh-manager-worker]}
+      volumes:
+        - name: config
+          configMap:
+            name: wazuh-manager-config
+            defaultMode: 0755
+        - name: filebeat-certs
+          secret:
+            secretName: filebeat-tls
+        - name: result-config
+          emptyDir: {}
+      securityContext:
+        fsGroup: 101
+      initContainers:
+        - name: update-index
+          image: alpine
+          imagePullPolicy: IfNotPresent
+          command: 
+            - 'sh'
+            - '-c'
+            - '/script.sh'
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+            requests:
+              cpu: 250m
+              memory: 512Mi
+          volumeMounts:
+            - mountPath: /ossec.conf
+              name: config
+              readOnly: true
+              subPath: worker.conf
+            - mountPath: /wazuh-config-mount/etc/
+              name: result-config
+            - mountPath: /script.sh
+              name: config
+              readOnly: true
+              subPath: script.sh
+      containers:
+        - name: wazuh-manager
+          image: "wazuh/wazuh-manager:4.14.11"
+          imagePullPolicy: IfNotPresent
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+            requests:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            capabilities:
+              add:
+              - SYS_CHROOT
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                - /bin/sh
+                - -c
+                - |
+                  if [ -d "/var/ossec/etc/shared/example" ]; then
+                    chown -R wazuh:wazuh /var/ossec/etc/shared/example
+                    chmod 770 /var/ossec/etc/shared/example
+                    chmod 660 /var/ossec/etc/shared/example/* 2>/dev/null || true
+                  fi
+          volumeMounts:
+            # Wazuh config
+            - mountPath: /wazuh-config-mount/etc/
+              name: result-config
+            - mountPath: /wazuh-config-mount/etc/internal_options.conf
+              name: config
+              readOnly: true
+              subPath: internal_options.conf
+            # Certs
+            - mountPath: /etc/ssl/root-ca.pem
+              name: filebeat-certs
+              readOnly: true
+              subPath: ca.crt
+            - mountPath: /etc/ssl/filebeat.pem
+              name: filebeat-certs
+              readOnly: true
+              subPath: tls.crt
+            - mountPath: /etc/ssl/filebeat.key
+              name: filebeat-certs
+              readOnly: true
+              subPath: tls.key
+            # PVC
+            - name: wazuh-manager-worker
+              mountPath: /var/ossec/api/configuration
+              subPath: wazuh/var/ossec/api/configuration
+            - name: wazuh-manager-worker
+              mountPath: /var/ossec/etc
+              subPath: wazuh/var/ossec/etc
+            - name: wazuh-manager-worker
+              mountPath: /var/ossec/logs
+              subPath: wazuh/var/ossec/logs
+            - name: wazuh-manager-worker
+              mountPath: /var/ossec/queue
+              subPath: wazuh/var/ossec/queue
+            - name: wazuh-manager-worker
+              mountPath: /var/ossec/var/multigroups
+              subPath: wazuh/var/ossec/var/multigroups
+            - name: wazuh-manager-worker
+              mountPath: /var/ossec/integrations
+              subPath: wazuh/var/ossec/integrations
+            - name: wazuh-manager-worker
+              mountPath: /var/ossec/active-response/bin
+              subPath: wazuh/var/ossec/active-response/bin
+            - name: wazuh-manager-worker
+              mountPath: /var/ossec/agentless
+              subPath: wazuh/var/ossec/agentless
+            - name: wazuh-manager-worker
+              mountPath: /var/ossec/wodles
+              subPath: wazuh/var/ossec/wodles
+            - name: wazuh-manager-worker
+              mountPath: /etc/filebeat
+              subPath: filebeat/etc/filebeat
+            - name: wazuh-manager-worker
+              mountPath: /var/lib/filebeat
+              subPath: filebeat/var/lib/filebeat
+            # Agent groups configuration
+            - name: config
+              mountPath: /wazuh-config-mount/etc/shared/example/agent.conf
+              subPath: example-agent.conf
+          ports:
+            - containerPort: 1514
+              name: agents-events
+            - containerPort: 514
+              name: syslog-tcp
+              protocol: TCP
+          envFrom:
+            - secretRef:
+                name: indexer-cred
+          env:
+            - name: INDEXER_URL
+              value:
+                       "https://wazuh-indexer:9200"
+            - name: FILEBEAT_SSL_VERIFICATION_MODE
+              value: "full"
+            - name: WAZUH_CLUSTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: "wazuh-cluster-key"
+                  key: "key"
+            # Certs
+            - name: SSL_CERTIFICATE_AUTHORITIES
+              value: /etc/ssl/root-ca.pem
+            - name: SSL_CERTIFICATE
+              value: /etc/ssl/filebeat.pem
+            - name: SSL_KEY
+              value: /etc/ssl/filebeat.key
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: wazuh-manager-worker
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 50Gi
+
+---
+# Source: wazuh/templates/certs/admin/certificate.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wazuh-admin
+  namespace: default
+spec:
+  # Secret names are always required.
+  secretName: admin-tls
+  privateKey:
+    algorithm: RSA
+    encoding: PKCS8
+    size: 2048
+  duration: 2160h
+  renewBefore: 360h
+  isCA: false
+  commonName: admin
+  subject:
+    organizations:
+      - Company
+    countries:
+      - US
+    localities:
+      - California
+  issuerRef:
+    # Admin cert must be signed by the CA Issuer so that it can be validated against node-tls secret
+    name: wazuh-ca-issuer
+---
+# Source: wazuh/templates/certs/dashboard/certificate.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wazuh-dashboard
+  namespace: default
+spec:
+  # Secret names are always required.
+  secretName: dashboard-tls
+  privateKey:
+    algorithm: RSA
+    encoding: PKCS8
+    size: 2048
+  duration: 2160h
+  renewBefore: 360h
+  isCA: false
+  commonName: wazuh-dashboard
+  dnsNames:
+    - wazuh-dashboard
+    - wazuh-dashboard.default
+    - wazuh-dashboard.default.svc
+    - wazuh-dashboard.default.svc.cluster.local
+  subject:
+    organizations:
+      - Company
+    countries:
+      - US
+    localities:
+      - California
+  # Issuer references are always required.
+  issuerRef:
+    name: wazuh-ca-issuer
+---
+# Source: wazuh/templates/certs/filebeat/certificate.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wazuh-filebeat
+  namespace: default
+spec:
+  # Secret names are always required.
+  secretName: filebeat-tls
+  privateKey:
+    algorithm: RSA
+    encoding: PKCS8
+    size: 2048
+  duration: 2160h
+  renewBefore: 360h
+  isCA: false
+  commonName: wazuh-manager
+  subject:
+    organizations:
+      - Company
+    countries:
+      - US
+    localities:
+      - California
+  dnsNames:
+    - wazuh-manager-master
+    - wazuh-manager-master.default
+    - wazuh-manager-master.default.svc
+    - wazuh-manager-master.default.svc.cluster.local
+    - wazuh-manager-worker
+    - wazuh-manager-worker.default
+    - wazuh-manager-worker.default.svc
+    - wazuh-manager-worker.default.svc.cluster.local
+    - "*.wazuh-manager-cluster.default.svc.cluster.local"
+  # Issuer references are always required.
+  issuerRef:
+    name: wazuh-ca-issuer
+---
+# Source: wazuh/templates/certs/node/certificate.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wazuh-node
+  namespace: default
+spec:
+  # Secret names are always required.
+  secretName: node-tls
+  privateKey:
+    algorithm: RSA
+    encoding: PKCS8
+    size: 2048
+  duration: 2160h
+  renewBefore: 360h
+  isCA: false
+  commonName: wazuh-indexer
+  subject:
+    organizations:
+      - Company
+    countries:
+      - US
+    localities:
+      - California
+  dnsNames:
+    - wazuh-indexer
+    - wazuh-indexer.default
+    - wazuh-indexer.default.svc
+    - wazuh-indexer.default.svc.cluster.local
+    - "*.wazuh-indexer-nodes.default.svc.cluster.local"
+    - wazuh-indexer-0.wazuh-indexer-nodes.default.svc.cluster.local
+    - wazuh-indexer-1.wazuh-indexer-nodes.default.svc.cluster.local
+    - wazuh-indexer-2.wazuh-indexer-nodes.default.svc.cluster.local
+  issuerRef:
+    # Indexer have to use the CA Issuer so that the certificate can be validated with node-tls secret
+    name: wazuh-ca-issuer
+---
+# Source: wazuh/templates/certs/root/rootca.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wazuh-root-ca
+  namespace: default  
+spec:
+  isCA: true
+  secretName: wazuh-root-secret
+  commonName: wazuh-root-ca
+  subject:
+    organizations:
+      - Company
+    countries:
+      - US
+    localities:
+      - California
+  privateKey:
+    algorithm: RSA
+    size: 2048
+  duration: 87600h # 3650d
+  issuerRef:
+    name: wazuh-selfsigned-issuer
+---
+# Source: wazuh/templates/certs/root/ca-issuer.yaml
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: wazuh-ca-issuer
+  namespace: default
+spec:
+  ca:
+    secretName: wazuh-root-secret
+---
+# Source: wazuh/templates/certs/root/selfsigned-issuer.yaml
+# https://cert-manager.io/docs/configuration/selfsigned/
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: wazuh-selfsigned-issuer
+  namespace: default
+spec:
+  selfSigned: {}
+---
+# Source: wazuh/templates/indexer/job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+  name: wazuh-indexer-securityadmin
+  namespace: default
+spec:
+  backoffLimit: 6
+  completionMode: NonIndexed
+  template:
+    metadata:
+      annotations:
+        appId: sand
+        appName: wazuh
+      labels:
+        batch.kubernetes.io/job-name: wazuh-indexer-securityadmin
+        job-name: wazuh-indexer-securityadmin
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - command:
+            - sh
+          args:
+            - /usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh
+            - -cd
+            - /usr/share/wazuh-indexer/config/opensearch-security/
+            - -nhnv
+            - -cacert
+            - /usr/share/wazuh-indexer/config/certs/root-ca.pem
+            - -cert
+            - /usr/share/wazuh-indexer/config/certs/admin.pem
+            - -key
+            - /usr/share/wazuh-indexer/config/certs/admin-key.pem
+            - -p
+            - "9200"
+            - -icl
+            - -h
+            - wazuh-indexer
+          image: "wazuh/wazuh-indexer:4.14.11"
+          imagePullPolicy: IfNotPresent
+          name: wazuh-indexer
+          resources:
+            limits:
+              cpu: 500m
+              memory: 1Gi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          env:
+            - name: JAVA_HOME
+              value: /usr/share/wazuh-indexer/jdk/
+          volumeMounts:
+            # Certs
+            - mountPath: /usr/share/wazuh-indexer/config/certs/node-key.pem
+              name: node-certs
+              readOnly: true
+              subPath: tls.key
+            - mountPath: /usr/share/wazuh-indexer/config/certs/node.pem
+              name: node-certs
+              readOnly: true
+              subPath: tls.crt
+            - mountPath: /usr/share/wazuh-indexer/config/certs/root-ca.pem
+              name: node-certs
+              readOnly: true
+              subPath: ca.crt
+            - mountPath: /usr/share/wazuh-indexer/config/certs/admin.pem
+              name: admin-certs
+              readOnly: true
+              subPath: tls.crt
+            - mountPath: /usr/share/wazuh-indexer/config/certs/admin-key.pem
+              name: admin-certs
+              readOnly: true
+              subPath: tls.key
+            # Config
+            - name: indexer-conf
+              mountPath: /usr/share/wazuh-indexer/config/opensearch.yml
+              subPath: opensearch.yml
+              readOnly: true
+            - name: indexer-security
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/internal_users.yml
+              subPath: internal_users.yml
+              readOnly: true
+            - name: indexer-security
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/roles.yml
+              subPath: roles.yml
+              readOnly: true
+            - name: indexer-security
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/roles_mapping.yml
+              subPath: roles_mapping.yml
+              readOnly: true
+            - name: indexer-security
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/config.yml
+              subPath: config.yml
+              readOnly: true
+            - name: indexer-conf
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/tenants.yml
+              subPath: tenants.yml
+              readOnly: true
+            - name: indexer-conf
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/nodes_dn.yml
+              subPath: nodes_dn.yml
+              readOnly: true
+            - name: indexer-conf
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/whitelist.yml
+              subPath: whitelist.yml
+              readOnly: true
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: admin-certs
+          secret:
+            secretName: admin-tls
+        - name: node-certs
+          secret:
+            secretName: node-tls
+        - name: indexer-conf
+          configMap:
+            name: wazuh-indexer-config
+        - name: indexer-security
+          secret:
+            secretName: wazuh-securityconfig
+            defaultMode: 0600
+

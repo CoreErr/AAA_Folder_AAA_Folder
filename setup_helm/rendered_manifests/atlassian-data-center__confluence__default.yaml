@@ -1,0 +1,692 @@
+---
+# Source: confluence/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: confluence
+  labels:
+    helm.sh/chart: confluence-2.0.22
+    app.kubernetes.io/name: confluence
+    app.kubernetes.io/instance: confluence
+    app.kubernetes.io/version: "10.2.22"
+    app.kubernetes.io/managed-by: Helm
+    
+---
+# Source: confluence/templates/config-jvm.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: confluence-jvm-config
+  labels:
+    helm.sh/chart: confluence-2.0.22
+    app.kubernetes.io/name: confluence
+    app.kubernetes.io/instance: confluence
+    app.kubernetes.io/version: "10.2.22"
+    app.kubernetes.io/managed-by: Helm
+    
+data:
+  additional_jvm_args: >-
+    -Dconfluence.cluster.hazelcast.listenPort=5701
+    -Dsynchrony.btf.disabled=true
+    -Dsynchrony.by.default.enable.collab.editing.if.manually.managed=true
+    -Dconfluence.clusterNodeName.useHostname=true
+    -Datlassian.logging.cloud.enabled=false
+    -XX:ActiveProcessorCount=2    
+  max_heap: 1g
+  min_heap: 1g
+  reserved_code_cache: 256m
+
+---
+# Source: confluence/templates/configmap-values-analytics.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: confluence-helm-values
+  labels:
+    helm.sh/chart: confluence-2.0.22
+    app.kubernetes.io/name: confluence
+    app.kubernetes.io/instance: confluence
+    app.kubernetes.io/version: "10.2.22"
+    app.kubernetes.io/managed-by: Helm
+    
+data:
+  values.yaml: |
+    additionalConfigMaps: []
+    additionalContainers: []
+    additionalFiles: []
+    additionalHosts: []
+    additionalInitContainers: []
+    additionalLabels: {}
+    affinity: {}
+    atlassianAnalyticsAndSupport:
+      analytics:
+        enabled: true
+      helmValues:
+        enabled: true
+    common:
+      global: {}
+    confluence:
+      accessLog:
+        enabled: true
+        localHomeSubPath: logs
+        mountPath: /opt/atlassian/confluence/logs
+      additionalAnnotations: {}
+      additionalBundledPlugins: []
+      additionalCertificates:
+        initContainer:
+          resources: {}
+          securityContext: {}
+        secretList: []
+      additionalEnvironmentVariables: []
+      additionalJvmArgs: []
+      additionalLibraries: []
+      additionalPorts: []
+      additionalVolumeClaimTemplates: []
+      additionalVolumeMounts: []
+      clustering:
+        enabled: false
+        usePodNameAsClusterNodeName: true
+      containerSecurityContext: {}
+      forceConfigUpdate: false
+      hazelcastService:
+        annotations: {}
+        enabled: false
+        port: 5701
+        type: ClusterIP
+      jvmDebug:
+        enabled: false
+      license:
+        secretKey: license-key
+      livenessProbe:
+        customProbe: {}
+        enabled: false
+        failureThreshold: 12
+        initialDelaySeconds: 60
+        periodSeconds: 5
+        timeoutSeconds: 1
+      ports:
+        hazelcast: 5701
+        http: 8090
+      postStart: {}
+      readinessProbe:
+        customProbe: {}
+        enabled: true
+        failureThreshold: 6
+        initialDelaySeconds: 10
+        periodSeconds: 5
+        timeoutSeconds: 1
+      resources:
+        container:
+          requests:
+            cpu: "2"
+            memory: 2G
+        jvm:
+          maxHeap: 1g
+          minHeap: 1g
+          reservedCodeCache: 256m
+      s3AttachmentsStorage: {}
+      securityContext:
+        fsGroup: 2002
+        fsGroupChangePolicy: OnRootMismatch
+      securityContextEnabled: true
+      seraphConfig:
+        autoLoginCookieAge: "1209600"
+        generateByHelm: false
+      service:
+        annotations: {}
+        port: 80
+        sessionAffinity: None
+        sessionAffinityConfig:
+          clientIP: {}
+        type: ClusterIP
+      session: {}
+      setPermissions: true
+      shutdown:
+        command: /shutdown-wait.sh
+        terminationGracePeriodSeconds: 25
+      startupProbe:
+        enabled: false
+        failureThreshold: 120
+        initialDelaySeconds: 60
+        periodSeconds: 5
+      tomcatConfig:
+        acceptCount: "100"
+        accessLogMaxDays: "-1"
+        accessLogPattern: '%h %{X-AUSERNAME}o %t &quot;%r&quot; %s %b %D %U %I &quot;%{User-Agent}i&quot;'
+        connectionTimeout: "20000"
+        customServerXml: ""
+        debug: "0"
+        enableLookups: "false"
+        generateByHelm: false
+        maxHttpHeaderSize: "8192"
+        maxThreads: "100"
+        mgmtPort: "8000"
+        minSpareThreads: "10"
+        port: "8090"
+        protocol: org.apache.coyote.http11.Http11NioProtocol
+        redirectPort: "8443"
+        requestAttributesEnabled: "false"
+        stuckThreadDetectionValveThreshold: "60"
+        uriEncoding: UTF-8
+      topologySpreadConstraints: []
+      tunnel:
+        additionalConnector:
+          URIEncoding: UTF-8
+          acceptCount: "10"
+          connectionTimeout: "20000"
+          enableLookups: "false"
+          maxThreads: "50"
+          minSpareThreads: "10"
+          secure: false
+      umask: "0022"
+      useHelmReleaseNameAsContainerName: false
+    database:
+      credentials:
+        passwordSecretKey: password
+        usernameSecretKey: username
+    fluentd:
+      customConfigFile: false
+      elasticsearch:
+        enabled: true
+        hostname: elasticsearch
+        indexNamePrefix: confluence
+      enabled: false
+      extraVolumes: []
+      fluentdCustomConfig: {}
+      httpPort: 9880
+      imageRepo: fluent/fluentd-kubernetes-daemonset
+      imageTag: v1.11.5-debian-elasticsearch7-1.2
+      resources: {}
+    gateway:
+      additionalRules: []
+      annotations: {}
+      create: false
+      filters: []
+      hostnames: []
+      https: true
+      labels: {}
+      parentRefs: []
+      pathType: PathPrefix
+      timeouts:
+        backendRequest: 60s
+        request: 60s
+    hostNamespaces: {}
+    image:
+      pullPolicy: IfNotPresent
+      repository: atlassian/confluence
+      tag: ""
+    ingress:
+      additionalPaths: []
+      annotations: {}
+      className: nginx
+      create: false
+      https: true
+      maxBodySize: 250m
+      nginx: true
+      openShiftRoute: false
+      proxyConnectTimeout: 60
+      proxyReadTimeout: 60
+      proxySendTimeout: 60
+      routeHttpHeaders: {}
+    monitoring:
+      exposeJmxMetrics: false
+      fetchJmxExporterJar: true
+      grafana:
+        createDashboards: false
+        dashboardAnnotations: {}
+        dashboardLabels: {}
+      jmxExporterCustomConfig: {}
+      jmxExporterImageRepo: bitnamilegacy/jmx-exporter
+      jmxExporterImageTag: 0.18.0
+      jmxExporterInitContainer:
+        customSecurityContext: {}
+        resources: {}
+        runAsRoot: true
+      jmxExporterPort: 9999
+      jmxExporterPortType: ClusterIP
+      jmxServiceAnnotations: {}
+      serviceMonitor:
+        create: false
+        prometheusLabelSelector: {}
+        scrapeIntervalSeconds: 30
+        scrapeTimeoutSeconds: 20
+    nodeSelector: {}
+    opensearch:
+      credentials:
+        createSecret: true
+        existingSecretRef: {}
+      enabled: false
+      envFrom:
+      - secretRef:
+          name: opensearch-initial-password
+      extraEnvs:
+      - name: plugins.security.ssl.http.enabled
+        value: "false"
+      persistence:
+        size: 10Gi
+      resources:
+        requests:
+          cpu: 1
+          memory: 1Gi
+      singleNode: true
+    openshift:
+      runWithRestrictedSCC: false
+    ordinals:
+      enabled: false
+      start: 0
+    podAnnotations: {}
+    podDisruptionBudget:
+      annotations: {}
+      enabled: false
+      labels: {}
+    podLabels: {}
+    replicaCount: 1
+    serviceAccount:
+      annotations: {}
+      clusterRole:
+        create: false
+      clusterRoleBinding:
+        create: false
+      create: true
+      eksIrsa: {}
+      imagePullSecrets: []
+      role:
+        create: true
+      roleBinding:
+        create: true
+    synchrony:
+      additionalCertificates:
+        initContainer:
+          resources: {}
+          securityContext: {}
+        secretList: []
+      additionalEnvironmentVariables: []
+      additionalJvmArgs: []
+      additionalLibraries: []
+      additionalPorts: []
+      additionalVolumeMounts: []
+      affinity: {}
+      containerSecurityContext: {}
+      enabled: false
+      hostNamespaces: {}
+      ingress: {}
+      nodeSelector: {}
+      podAnnotations: {}
+      ports:
+        hazelcast: 5701
+        http: 8091
+      readinessProbe:
+        failureThreshold: 10
+        healthcheckPath: /synchrony/heartbeat
+        initialDelaySeconds: 5
+        periodSeconds: 1
+        timeoutSeconds: 1
+      replicaCount: 1
+      resources:
+        container:
+          requests:
+            cpu: "2"
+            memory: 2.5G
+        jvm:
+          maxHeap: 2g
+          minHeap: 1g
+          stackSize: 2048k
+      securityContext:
+        fsGroup: 2002
+      securityContextEnabled: true
+      service:
+        annotations: {}
+        port: 80
+        type: ClusterIP
+      setPermissions: true
+      shutdown:
+        terminationGracePeriodSeconds: 25
+      tolerations: []
+      topologySpreadConstraints: []
+    testPods:
+      affinity: {}
+      annotations: {}
+      image:
+        permissionsTestContainer: debian:stable-slim
+        statusTestContainer: alpine:latest
+      labels: {}
+      nodeSelector: {}
+      resources: {}
+      tolerations: []
+    tolerations: []
+    updateStrategy: {}
+    volumes:
+      additional: []
+      additionalSynchrony: []
+      defaultPermissionsMode: 484
+      localHome:
+        customVolume: {}
+        mountPath: /var/atlassian/application-data/confluence
+        persistentVolumeClaim:
+          create: false
+          resources:
+            requests:
+              storage: 1Gi
+        persistentVolumeClaimRetentionPolicy: {}
+      sharedHome:
+        customVolume: {}
+        mountPath: /var/atlassian/application-data/shared-home
+        nfsPermissionFixer:
+          enabled: true
+          imageRepo: alpine
+          imageTag: latest
+          mountPath: /shared-home
+          resources: {}
+        persistentVolumeClaim:
+          accessModes:
+          - ReadWriteMany
+          create: false
+          resources:
+            requests:
+              storage: 1Gi
+      synchronyHome:
+        customVolume: {}
+        mountPath: /var/atlassian/application-data/confluence
+        persistentVolumeClaim:
+          create: false
+          resources:
+            requests:
+              storage: 1Gi
+        persistentVolumeClaimRetentionPolicy: {}
+  analytics.json: |
+    
+    {
+      "imageTag": "10.2.22",
+      "replicas": 1,
+      "isJmxEnabled": false,
+      "ingressType": "NONE",
+      "k8sVersion": "1.30",
+      "serviceType": "CLUSTER_IP",
+      "dbType": "UNKNOWN",
+      "isS3AttachmentsStorageEnabled":false,
+      "isClusteringEnabled": false,
+      "isSharedHomePVCCreated": false,
+      "isServiceMonitorCreated": false,
+      "isGrafanaDashboardsCreated": false,
+      "isRunOnOpenshift": false,
+      "isRunWithRestrictedSCC": false,
+      "isOpenshiftRouteCreated": false
+    }
+
+---
+# Source: confluence/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: confluence
+  labels:
+    helm.sh/chart: confluence-2.0.22
+    app.kubernetes.io/name: confluence
+    app.kubernetes.io/instance: confluence
+    app.kubernetes.io/version: "10.2.22"
+    app.kubernetes.io/managed-by: Helm
+    
+  annotations:
+spec:
+  type: ClusterIP
+  sessionAffinity: None
+  ports:
+    - port: 80
+      targetPort: http
+      protocol: TCP
+      name: http
+    - port: 5701
+      targetPort: hazelcast
+      protocol: TCP
+      name: hazelcast
+  selector:
+    app.kubernetes.io/name: confluence
+    app.kubernetes.io/instance: confluence
+
+---
+# Source: confluence/templates/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: confluence
+  labels:
+    helm.sh/chart: confluence-2.0.22
+    app.kubernetes.io/name: confluence
+    app.kubernetes.io/instance: confluence
+    app.kubernetes.io/version: "10.2.22"
+    app.kubernetes.io/managed-by: Helm
+    
+  annotations:
+spec:
+  
+  replicas: 1
+  serviceName: confluence
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: confluence
+      app.kubernetes.io/instance: confluence
+  template:
+    metadata:
+      annotations:
+        checksum/config-jvm: a33be7f3c13b3f1143b0356a5b34016f74b824b1054217d5d13d592957d5af6b
+        
+      labels:
+        helm.sh/chart: confluence-2.0.22
+        app.kubernetes.io/name: confluence
+        app.kubernetes.io/instance: confluence
+        app.kubernetes.io/version: "10.2.22"
+        app.kubernetes.io/managed-by: Helm
+        
+        
+    spec:
+      serviceAccountName: confluence
+      terminationGracePeriodSeconds: 25
+      securityContext:
+        
+        fsGroup: 2002
+        fsGroupChangePolicy: OnRootMismatch
+      hostAliases:
+        
+      initContainers:
+        
+        - name: nfs-permission-fixer
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsUser: 0 # make sure we run as root so we get the ability to change the volume permissions
+          volumeMounts:
+            - name: shared-home
+              mountPath: "/shared-home"
+          command: ["sh", "-c", "(chgrp 2002 /shared-home; chmod g+w /shared-home)"]
+        
+      containers:
+        - name: confluence
+          image: "atlassian/confluence:10.2.22"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8090
+              protocol: TCP
+            - name: hazelcast
+              containerPort: 5701
+              protocol: TCP
+            
+            
+          readinessProbe:
+            httpGet:
+              port: 8090
+              path: /status
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 1
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: "2"
+              memory: 2G
+          volumeMounts:
+            
+            - name: local-home
+              mountPath: "/var/atlassian/application-data/confluence"
+            - name: local-home
+              mountPath: "/opt/atlassian/confluence/logs"
+              subPath: "logs"
+            - name: shared-home
+              mountPath: "/var/atlassian/application-data/shared-home"
+            - name: helm-values
+              mountPath: /opt/atlassian/helm
+            
+            
+            
+            
+            
+          env:
+            
+            
+            
+            - name: ATL_TOMCAT_SCHEME
+              value: "https"
+            - name: ATL_TOMCAT_SECURE
+              value: "true"
+            
+            
+            - name: ATL_TOMCAT_PORT
+              value: "8090"
+            
+            - name: ATL_TOMCAT_ACCESS_LOG
+              value: "true"
+            - name: UMASK
+              value: "0022"
+            - name: SET_PERMISSIONS
+              value: "true"
+            - name: ATL_PRODUCT_HOME_SHARED
+              value: "/var/atlassian/application-data/shared-home"
+            - name: JVM_SUPPORT_RECOMMENDED_ARGS
+              valueFrom:
+                configMapKeyRef:
+                  key: additional_jvm_args
+                  name: confluence-jvm-config
+            
+            
+            
+            
+            
+            
+            
+            
+            - name: JVM_MINIMUM_MEMORY
+              valueFrom:
+                configMapKeyRef:
+                  key: min_heap
+                  name: confluence-jvm-config
+            - name: JVM_MAXIMUM_MEMORY
+              valueFrom:
+                configMapKeyRef:
+                  key: max_heap
+                  name: confluence-jvm-config
+            - name: JVM_RESERVED_CODE_CACHE_SIZE
+              valueFrom:
+                configMapKeyRef:
+                  key: reserved_code_cache
+                  name: confluence-jvm-config
+            
+            
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sh", "-c", "/shutdown-wait.sh"]
+        
+        
+        
+      volumes:
+        
+        
+        
+        - name: local-home
+        
+          emptyDir: {}
+        - name: shared-home
+        
+          emptyDir: {}
+        - name: helm-values
+          configMap:
+            name: confluence-helm-values
+---
+# Source: confluence/templates/tests/test-application-status.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "confluence-application-status-test"
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": "before-hook-creation,hook-succeeded"
+    
+  labels:
+    helm.sh/chart: confluence-2.0.22
+    app.kubernetes.io/name: confluence
+    app.kubernetes.io/instance: confluence
+    app.kubernetes.io/version: "10.2.22"
+    app.kubernetes.io/managed-by: Helm
+    
+spec:
+  containers:
+    - name: test
+      image: alpine:latest
+      env:
+        - name: STATUS_URL
+          value: "http://confluence:80/status"
+      command:
+        - /bin/sh
+        - -ec
+        - |
+          apk add -q jq curl
+          STATUS=$(curl -s "$STATUS_URL")
+          echo "Verifying application state is RUNNING or FIRST_RUN: $STATUS"
+          echo $STATUS | jq -e '.state|test("RUNNING|FIRST_RUN")'
+  restartPolicy: Never
+
+---
+# Source: confluence/templates/tests/test-shared-home-permissions.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "confluence-shared-home-permissions-test"
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": "before-hook-creation,hook-succeeded"
+    
+  labels:
+    helm.sh/chart: confluence-2.0.22
+    app.kubernetes.io/name: confluence
+    app.kubernetes.io/instance: confluence
+    app.kubernetes.io/version: "10.2.22"
+    app.kubernetes.io/managed-by: Helm
+    
+spec:
+  containers:
+    - name: test
+      image: debian:stable-slim
+      imagePullPolicy: IfNotPresent
+      securityContext:
+        # We assume that the UID and GID used by the product images are the same, which in practice they are
+        runAsUser: 2002
+        runAsGroup: 2002
+      volumeMounts:
+        - name: shared-home
+          mountPath: /shared-home
+      command:
+        - /bin/sh
+        - -ec
+        - |
+          ls -ld /shared-home
+          echo "Creating temporary file in shared home as user $(id -u):$(id -g)"
+          touch /shared-home/permissions-test
+          ls -l /shared-home/permissions-test
+          rm /shared-home/permissions-test
+  volumes:
+    
+    - name: shared-home
+    
+      emptyDir: {}
+  restartPolicy: Never
+

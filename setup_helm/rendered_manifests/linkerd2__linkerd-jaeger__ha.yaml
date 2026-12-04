@@ -1,0 +1,1056 @@
+---
+# Source: linkerd-jaeger/templates/rbac.yaml
+###
+### collector RBAC
+###
+kind: ServiceAccount
+apiVersion: v1
+metadata:
+  name: collector
+  namespace: default
+  labels:
+    linkerd.io/extension: jaeger
+
+---
+# Source: linkerd-jaeger/templates/rbac.yaml
+kind: ServiceAccount
+apiVersion: v1
+metadata:
+  name: jaeger-injector
+  namespace: default
+  labels:
+    linkerd.io/extension: jaeger
+
+---
+# Source: linkerd-jaeger/templates/rbac.yaml
+###
+### jaeger RBAC
+###
+kind: ServiceAccount
+apiVersion: v1
+metadata:
+  name: jaeger
+  namespace: default
+  labels:
+    linkerd.io/extension: jaeger
+
+---
+# Source: linkerd-jaeger/templates/rbac.yaml
+kind: Secret
+apiVersion: v1
+metadata:
+  name: jaeger-injector-k8s-tls
+  namespace: default
+  labels:
+    linkerd.io/extension: jaeger
+type: kubernetes.io/tls
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURQVENDQWlXZ0F3SUJBZ0lRTkFOL1VzU1VZU3A5YzZnRThmYVpCekFOQmdrcWhraUc5dzBCQVFzRkFEQW0KTVNRd0lnWURWUVFERXh0cVlXVm5aWEl0YVc1cVpXTjBiM0l1WkdWbVlYVnNkQzV6ZG1Nd0hoY05Nall4TWpBMApNVEkwT0RNNVdoY05NamN4TWpBME1USTBPRE01V2pBbU1TUXdJZ1lEVlFRREV4dHFZV1ZuWlhJdGFXNXFaV04wCmIzSXVaR1ZtWVhWc2RDNXpkbU13Z2dFaU1BMEdDU3FHU0liM0RRRUJBUVVBQTRJQkR3QXdnZ0VLQW9JQkFRQ3cKbzlzL2RRWmR6V2dIMm5MS0RRQlVCQnNqMjZCS2pSd0E4N0dCNXZ2enBMY1lXcFY1aVpvcEJWSDdKWFYxY2MvRwpaU3JJOWlmbk1vOWN2VDI0MWM0RTBqaXlPYmtVY1RaSThsYVplRXZFU1V2eWdybC9sUU9IVmpTYTVrUDU2V2hLClg4NklMY01vRjJUWit2N0ZMeDVidXF0RUFudnRJRmhyM1dRMG51VG9tUnpaY0RwQWxTK1AvbGdYN1JaZ214WjUKVndZRXQwQU9YMS8ySG5QWDRWdGxFNkdWWm9BVFBQQUpJaTJpdTZxNmpkKzNZdjRuNndBUnRFc2M5NTAya2ZsRwpoMmVURU9vMnZyb3J2TE1QWnB5UXBhdEJjYlhhTzcvZ21PN0ZxM1g4Zk1HaXBUcW5aR3U3cjZ4R0xOZUNOT2ZoCnlmK0NXdEZteHROZFlQb1JjSnRKQWdNQkFBR2paekJsTUE0R0ExVWREd0VCL3dRRUF3SUZvREFkQmdOVkhTVUUKRmpBVUJnZ3JCZ0VGQlFjREFRWUlLd1lCQlFVSEF3SXdEQVlEVlIwVEFRSC9CQUl3QURBbUJnTlZIUkVFSHpBZApnaHRxWVdWblpYSXRhVzVxWldOMGIzSXVaR1ZtWVhWc2RDNXpkbU13RFFZSktvWklodmNOQVFFTEJRQURnZ0VCCkFBTUhGSS9RaEZ6MERWUDBZSk1OWHVmMzVQU3VXL1JtR0pPaURHZzF6ODRUK3hESHRxcC9ha1JSeEVWbDB1QWgKMmpZbkxpUTIzaWtEZVNORlFYN2RPK2RKMHI5OW1IcE8zdXBMeTRXU25vSVpmTiswY3l6L3RKdUxtQStuUU9ULwpWZTFTaXdLL1dUTDhqdFFiazQvSVNIcGtna0tSK3BLSjBLcUFMbTlBaEFNV2NmbGxUNEdiUHVUWW1MU2xsQkUvCjFZNjVlcHN4V0NZWSsyMXByWHpScTBHZWdmUTlvMlF6bjkzVUhnRkFnTkp5UWRKRmdLZVFxRjZNOGsxVTNFYnAKK3IvTjYwcTlZaXBwVFY2VkdFVm9WTlBSYUh4STFpVGdEYlozeGNSMjhueHFmZ0pPZWxxM09wbGMrYXlqNzNaNgpPZjIyU3NCVFlIdzRqSHFXREVZZU1Caz0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQ==
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcFFJQkFBS0NBUUVBc0tQYlAzVUdYYzFvQjlweXlnMEFWQVFiSTl1Z1NvMGNBUE94Z2ViNzg2UzNHRnFWCmVZbWFLUVZSK3lWMWRYSFB4bVVxeVBZbjV6S1BYTDA5dU5YT0JOSTRzam01RkhFMlNQSldtWGhMeEVsTDhvSzUKZjVVRGgxWTBtdVpEK2Vsb1NsL09pQzNES0JkazJmcit4UzhlVzdxclJBSjc3U0JZYTkxa05KN2s2SmtjMlhBNgpRSlV2ai81WUYrMFdZSnNXZVZjR0JMZEFEbDlmOWg1ejErRmJaUk9obFdhQUV6endDU0l0b3J1cXVvM2Z0MkwrCkorc0FFYlJMSFBlZE5wSDVSb2Rua3hEcU5yNjZLN3l6RDJhY2tLV3JRWEcxMmp1LzRKanV4YXQxL0h6Qm9xVTYKcDJScnU2K3NSaXpYZ2pUbjRjbi9nbHJSWnNiVFhXRDZFWENiU1FJREFRQUJBb0lCQUJ5MmRlUXB4S0FvekhsQwpWQmh0NXBqQmxodk5EcEF2d2RhUnhrL2tXUjR3cnlhQlN2elhsanlHeGQyNktBNndNbU1BZk9UdnhtcTVlRDVOCjhLT0Q5Wm9wQmRoS3M4QVQ2d3dPZ0c4djg3anpaU29GZjl1eVFFR1dqTFNGSzVXTEVFM09wd2JSMFlCSjFUWHQKcTg0bnE1cWpqRVZnMWY0a25Ocmp3TzhneVByWjZ6alZ0VzhDUWVoa0YvZXF4bVFOQ3QxMmxxRzM4TkQ3bjZnWQpSS2VuRlRQSGNla0pMSTdIUDJDQXY3bERHZEtjeXd4ZFNISUZSd3R0bnJndmIzM3gwTWtyRURadDc1ekVSenBBCnRmV01YNFJhYnRSK0dxMWpFWlByREFyL0RmemR1eURlK0x0WlFDOTN6c1dKdmt3ZDFaWWUvWEc4Ry9EVWNSbUQKTU1NM2tjVUNnWUVBd1VyaVhVN3FsRnc4V3dzNkV4MUNLMUVZVElDaE5scmFTWEZ6TWlGczFuT2VVcXB5eVkrZgpBZ1AxVFZJcmVhUDVVTDBiMmVRWnhOcWQ3UWg1ZUpPckFyWU14RTQ3a2RXMzhLQXQ0OEJwbzV3ZnpidE5SR2dWCnlmeXdraGVJZE1WVVJyZ21xT1hQQ2E0WTJ5clVWSWZpUndqSHJkOVg2bGRxdjhHUVpPN3BXNThDZ1lFQTZmSDQKb0JyV3JrUmM3aTRvQkd1MWFrU1hKOXVqK1pRVHVDZjF3aFpMMXJNQ3ZLZWp4YlBtUWpybnRjM1E0VzdheU4weApVNGF6bjdIcXN6T29Ma04zOG9jUUJ5MVQ0KzdWdDIvc2hsaEh0T2dUZjVia3Rad0VHaHJnQmpkbDlIVC9BTTBVCkRPZ0NXWTJOb1owWmdjRndVRC9lK3VSbzY4dW4zeFFVOTdNS29CY0NnWUVBZ0ZheU9mWDk5d2ZPNHp4dkVPWHEKVzB4Njc4Q3dTYURGTXVKcTlDd1JVY3B1b3NDZGVvc3JybkRtWExKa1AxM0tXZnRXRkxSSkQ5Vi82alFvUXhENQpDTkhMWkVQMWRYMExwbThVU1JZbWpnVkpjSlllVlg4dWlIQ0k1RmRQdVFpVVRtaFM4dTJ6SytBMmpMN0JRR2NBCnJOMTloMHExMnRpei9pSU5ONWNSeGswQ2dZRUF1VmtIUlRuZVNwVkpGeitrWHRSREdCMmRzR3Q0LzV5TS93TlIKMTJLNDFUSmdnYjFEcUxnK1BzelNsWnlwMkdGdW4yTjMyQmhKcWNWWkVIOWx5TG1WaDZYd1VlOWNucUt6MmpDbgpzVXl5Q3ljdmc0KzJSaGlFdTNYOWRZOWdqSXhCR0k1aVMxTnB3Uy9BUFlIdEdudDZrMm4zTE1uWVFyRElvSm9WCmZxWHdUaU1DZ1lFQXIwWmlXWHp2T0l1YUdrMGtkU0MvYlMzNnZzT1k5UEZ3cWdRbjJteDNoVjB4bWN0aTBLbjIKYTBFU0NBZWkzdlhKc0s3U3FGSUhyRTNKTWhuclNJbmtHWkplL0V0SW1QNWI4MnRBWkhDazJDZDFka0E2TmUzVQptYVJWNklnMW9PUUFlN0Nmc3VMU09kWGl6RHprSWFuWkJHMXk2dEtyUmgyQXRpRmtqWjBxZFJ3PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQ==
+
+---
+# Source: linkerd-jaeger/templates/tracing.yaml
+###
+### Tracing Collector Service
+###
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: collector-config
+  namespace: default
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+data:
+  collector-config: |
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+          http:
+      opencensus:
+      zipkin:
+      jaeger:
+        protocols:
+          grpc:
+          thrift_http:
+          thrift_compact:
+          thrift_binary:
+    processors:
+      batch:
+    extensions:
+      health_check:
+    exporters:
+      jaeger:
+        endpoint: jaeger.${POD_NAMESPACE}:14250
+        tls:
+          insecure: true
+    service:
+      extensions: [health_check]
+      pipelines:
+        traces:
+          receivers: [otlp,opencensus,zipkin,jaeger]
+          processors: [batch]
+          exporters: [jaeger]
+
+---
+# Source: linkerd-jaeger/templates/rbac.yaml
+###
+### Jaeger Injector RBAC
+###
+kind: ClusterRole
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: linkerd-jaeger-injector
+  labels:
+    linkerd.io/extension: jaeger
+rules:
+- apiGroups: [""]
+  resources: ["namespaces"]
+  verbs: ["get", "list", "watch"]
+
+---
+# Source: linkerd-jaeger/templates/rbac.yaml
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: linkerd-jaeger-injector
+  labels:
+    linkerd.io/extension: jaeger
+subjects:
+- kind: ServiceAccount
+  name: jaeger-injector
+  namespace: default
+  apiGroup: ""
+roleRef:
+  kind: ClusterRole
+  name: linkerd-jaeger-injector
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# Source: linkerd-jaeger/templates/jaeger-injector.yaml
+kind: Service
+apiVersion: v1
+metadata:
+  name: jaeger-injector
+  namespace: default
+  labels:
+    linkerd.io/extension: jaeger
+    component: jaeger-injector
+spec:
+  type: ClusterIP
+  selector:
+    linkerd.io/extension: jaeger
+    component: jaeger-injector
+  ports:
+  - name: jaeger-injector
+    port: 443
+    targetPort: jaeger-injector
+
+---
+# Source: linkerd-jaeger/templates/tracing.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: collector
+  namespace: default
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+spec:
+  type: ClusterIP
+  ports:
+  - name: otlp
+    port: 4317
+    protocol: TCP
+    targetPort: 4317
+  - name: otlp-http
+    port: 4318
+    protocol: TCP
+    targetPort: 4318
+  - name: opencensus
+    port: 55678
+    protocol: TCP
+    targetPort: 55678
+  - name: zipkin
+    port: 9411
+    protocol: TCP
+    targetPort: 9411
+  - name: jaeger-thrift
+    port: 14268
+    protocol: TCP
+    targetPort: 14268
+  - name: jaeger-grpc
+    port: 14250
+    protocol: TCP
+    targetPort: 14250
+  selector:
+    component: collector
+
+---
+# Source: linkerd-jaeger/templates/tracing.yaml
+###
+### Tracing Jaeger Service
+###
+apiVersion: v1
+kind: Service
+metadata:
+  name: jaeger
+  namespace: default
+  labels:
+    linkerd.io/extension: jaeger
+    component: jaeger
+spec:
+  type: ClusterIP
+  selector:
+    component: jaeger
+  ports:
+    - name: collection
+      port: 14268
+    - name: grpc
+      port: 14250
+    - name: ui
+      port: 16686
+
+---
+# Source: linkerd-jaeger/templates/jaeger-injector.yaml
+###
+### Jaeger Injector
+###
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    linkerd.io/extension: jaeger
+    app.kubernetes.io/name: jaeger-injector
+    app.kubernetes.io/part-of: Linkerd
+    app.kubernetes.io/version: stable-2.14.10
+    component: jaeger-injector
+  name: jaeger-injector
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      linkerd.io/extension: jaeger
+      component: jaeger-injector
+  template:
+    metadata:
+      annotations:
+        checksum/config: c08e434317a26ff2d381bab8b29ff838f6e44380f4ae4a58d6ee03f9cc18ecf2
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: "enabled"
+        config.alpha.linkerd.io/proxy-wait-before-exit-seconds: "0"
+        cluster-autoscaler.kubernetes.io/safe-to-evict: "true"
+      labels:
+        linkerd.io/extension: jaeger
+        component: jaeger-injector
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+      - args:
+        - -collector-svc-addr=collector.linkerd-jaeger:55678
+        - -collector-svc-account=collector
+        - -log-level=info
+        - -cluster-domain=cluster.local
+        - -linkerd-namespace=linkerd
+        - -enable-pprof=false
+        image: cr.l5d.io/linkerd/jaeger-webhook:stable-2.14.10
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /ping
+            port: 9995
+          initialDelaySeconds: 10
+        name: jaeger-injector
+        ports:
+        - containerPort: 8443
+          name: jaeger-injector
+        - containerPort: 9995
+          name: admin-http
+        readinessProbe:
+          failureThreshold: 7
+          httpGet:
+            path: /ready
+            port: 9995
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 2103
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - mountPath: /var/run/linkerd/tls
+          name: tls
+          readOnly: true
+        resources:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: jaeger-injector
+      volumes:
+      - name: tls
+        secret:
+          secretName: jaeger-injector-k8s-tls
+
+---
+# Source: linkerd-jaeger/templates/tracing.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    linkerd.io/extension: jaeger
+    app.kubernetes.io/name: collector
+    app.kubernetes.io/part-of: Linkerd
+    component: collector
+  name: collector
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      component: collector
+  minReadySeconds: 5
+  progressDeadlineSeconds: 120
+  template:
+    metadata:
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: "enabled"
+        config.alpha.linkerd.io/proxy-wait-before-exit-seconds: "0"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8888"
+        prometheus.io/scrape: "true"
+        cluster-autoscaler.kubernetes.io/safe-to-evict: "true"
+      labels:
+        linkerd.io/extension: jaeger
+        component: collector
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+      - command:
+        - /otelcol
+        - --config=/conf/collector-config.yaml
+        env:
+        - name: GOGC
+          value: "80"
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+        image: otel/opentelemetry-collector:0.59.0
+        imagePullPolicy: Always
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 13133
+        name: ot-collector
+        ports:
+        - containerPort: 13133
+        - containerPort: 4317
+        - containerPort: 4318
+        - containerPort: 55678
+        - containerPort: 9411
+        - containerPort: 14268
+        - containerPort: 14250
+        - containerPort: 8888
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 13133
+        resources:
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 2103
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - mountPath: /conf
+          name: collector-config-val
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: collector
+      volumes:
+      - configMap:
+          items:
+          - key: collector-config
+            path: collector-config.yaml
+          name: collector-config
+        name: collector-config-val
+
+---
+# Source: linkerd-jaeger/templates/tracing.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    linkerd.io/extension: jaeger
+    app.kubernetes.io/name: jaeger
+    app.kubernetes.io/part-of: Linkerd
+    component: jaeger
+  name: jaeger
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      component: jaeger
+  template:
+    metadata:
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: "enabled"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "14269"
+        prometheus.io/scrape: "true"
+        cluster-autoscaler.kubernetes.io/safe-to-evict: "true"
+      labels:
+        linkerd.io/extension: jaeger
+        component: jaeger
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+      - args:
+        - --query.base-path=/jaeger
+        image: jaegertracing/all-in-one:1.31
+        imagePullPolicy: Always
+        name: jaeger
+        ports:
+        - containerPort: 14269
+          name: admin
+        - containerPort: 14268
+          name: collection
+        - containerPort: 14250
+          name: grpc
+        - containerPort: 16686
+          name: ui
+        resources:
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 2103
+          seccompProfile:
+            type: RuntimeDefault
+      dnsPolicy: ClusterFirst
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: jaeger
+
+---
+# Source: linkerd-jaeger/templates/rbac.yaml
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingWebhookConfiguration
+metadata:
+  name: linkerd-jaeger-injector-webhook-config
+  labels:
+    linkerd.io/extension: jaeger
+webhooks:
+- name: jaeger-injector.linkerd.io
+  clientConfig:
+    service:
+      name: jaeger-injector
+      namespace: default
+      path: "/"
+    caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURQVENDQWlXZ0F3SUJBZ0lRTkFOL1VzU1VZU3A5YzZnRThmYVpCekFOQmdrcWhraUc5dzBCQVFzRkFEQW0KTVNRd0lnWURWUVFERXh0cVlXVm5aWEl0YVc1cVpXTjBiM0l1WkdWbVlYVnNkQzV6ZG1Nd0hoY05Nall4TWpBMApNVEkwT0RNNVdoY05NamN4TWpBME1USTBPRE01V2pBbU1TUXdJZ1lEVlFRREV4dHFZV1ZuWlhJdGFXNXFaV04wCmIzSXVaR1ZtWVhWc2RDNXpkbU13Z2dFaU1BMEdDU3FHU0liM0RRRUJBUVVBQTRJQkR3QXdnZ0VLQW9JQkFRQ3cKbzlzL2RRWmR6V2dIMm5MS0RRQlVCQnNqMjZCS2pSd0E4N0dCNXZ2enBMY1lXcFY1aVpvcEJWSDdKWFYxY2MvRwpaU3JJOWlmbk1vOWN2VDI0MWM0RTBqaXlPYmtVY1RaSThsYVplRXZFU1V2eWdybC9sUU9IVmpTYTVrUDU2V2hLClg4NklMY01vRjJUWit2N0ZMeDVidXF0RUFudnRJRmhyM1dRMG51VG9tUnpaY0RwQWxTK1AvbGdYN1JaZ214WjUKVndZRXQwQU9YMS8ySG5QWDRWdGxFNkdWWm9BVFBQQUpJaTJpdTZxNmpkKzNZdjRuNndBUnRFc2M5NTAya2ZsRwpoMmVURU9vMnZyb3J2TE1QWnB5UXBhdEJjYlhhTzcvZ21PN0ZxM1g4Zk1HaXBUcW5aR3U3cjZ4R0xOZUNOT2ZoCnlmK0NXdEZteHROZFlQb1JjSnRKQWdNQkFBR2paekJsTUE0R0ExVWREd0VCL3dRRUF3SUZvREFkQmdOVkhTVUUKRmpBVUJnZ3JCZ0VGQlFjREFRWUlLd1lCQlFVSEF3SXdEQVlEVlIwVEFRSC9CQUl3QURBbUJnTlZIUkVFSHpBZApnaHRxWVdWblpYSXRhVzVxWldOMGIzSXVaR1ZtWVhWc2RDNXpkbU13RFFZSktvWklodmNOQVFFTEJRQURnZ0VCCkFBTUhGSS9RaEZ6MERWUDBZSk1OWHVmMzVQU3VXL1JtR0pPaURHZzF6ODRUK3hESHRxcC9ha1JSeEVWbDB1QWgKMmpZbkxpUTIzaWtEZVNORlFYN2RPK2RKMHI5OW1IcE8zdXBMeTRXU25vSVpmTiswY3l6L3RKdUxtQStuUU9ULwpWZTFTaXdLL1dUTDhqdFFiazQvSVNIcGtna0tSK3BLSjBLcUFMbTlBaEFNV2NmbGxUNEdiUHVUWW1MU2xsQkUvCjFZNjVlcHN4V0NZWSsyMXByWHpScTBHZWdmUTlvMlF6bjkzVUhnRkFnTkp5UWRKRmdLZVFxRjZNOGsxVTNFYnAKK3IvTjYwcTlZaXBwVFY2VkdFVm9WTlBSYUh4STFpVGdEYlozeGNSMjhueHFmZ0pPZWxxM09wbGMrYXlqNzNaNgpPZjIyU3NCVFlIdzRqSHFXREVZZU1Caz0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQ==
+  failurePolicy: Ignore
+  admissionReviewVersions: ["v1", "v1beta1"]
+  reinvocationPolicy: IfNeeded
+  rules:
+  - operations: [ "CREATE" ]
+    apiGroups: [""]
+    apiVersions: ["v1"]
+    resources: ["pods"]
+  sideEffects: None
+
+---
+# Source: linkerd-jaeger/templates/jaeger-injector-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  namespace: default
+  name: jaeger-injector
+  labels:
+    linkerd.io/extension: jaeger
+    component: jaeger-injector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: jaeger-injector-webhook
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: NetworkAuthentication
+    name: kube-api-server
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  namespace: default
+  name: collector-otlp
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: collector-otlp
+  # allow connections from any pod (meshed or not) sending trace data
+  requiredAuthenticationRefs: []
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  namespace: default
+  name: collector-otlp-http
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: collector-otlp-http
+  # allow connections from any pod (meshed or not) sending trace data
+  requiredAuthenticationRefs: []
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  namespace: default
+  name: collector-opencensus
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: collector-opencensus
+  # allow connections from any pod (meshed or not) sending trace data
+  requiredAuthenticationRefs: []
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  namespace: default
+  name: collector-zipkin
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: collector-zipkin
+  # allow connections from any pod (meshed or not) sending trace data
+  requiredAuthenticationRefs: []
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  namespace: default
+  name: collector-jaeger-thrift
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: collector-jaeger-thrift
+  # allow connections from any pod (meshed or not) sending trace data
+  requiredAuthenticationRefs: []
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  namespace: default
+  name: collector-jaeger-grpc
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: collector-jaeger-grpc
+  # allow connections from any pod (meshed or not) sending trace data
+  requiredAuthenticationRefs: []
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  namespace: default
+  name: jaeger-grpc
+  labels:
+    linkerd.io/extension: jaeger
+    component: jaeger
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: jaeger-grpc
+  requiredAuthenticationRefs:
+    - kind: ServiceAccount
+      name: collector
+      namespace: default
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  namespace: default
+  name: jaeger-admin
+  labels:
+    linkerd.io/extension: jaeger
+    component: jaeger
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: jaeger-admin
+  requiredAuthenticationRefs:
+    # if not using linkerd-viz' prometheus, replace its SA here
+    - kind: ServiceAccount
+      name: prometheus
+      namespace: linkerd-viz
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  namespace: default
+  name: jaeger-ui
+  labels:
+    linkerd.io/extension: jaeger
+    component: jaeger
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: jaeger-ui
+  requiredAuthenticationRefs:
+    # for the optional dashboard integration
+    - kind: ServiceAccount
+      name: web
+      namespace: linkerd-viz
+
+---
+# Source: linkerd-jaeger/templates/jaeger-injector-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: NetworkAuthentication
+metadata:
+  namespace: default
+  name: kube-api-server
+  labels:
+    linkerd.io/extension: viz
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  # Ideally, this should be restricted to the actual set of IPs the kube-api
+  # server uses for webhooks in a cluster. This can't easily be discovered.
+  networks:
+  - cidr: "0.0.0.0/0"
+  - cidr: "::/0"
+
+---
+# Source: linkerd-jaeger/templates/jaeger-injector-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: jaeger-injector-webhook
+  labels:
+    linkerd.io/extension: jaeger
+    component: jaeger-injector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      linkerd.io/extension: jaeger
+      component: jaeger-injector
+  port: jaeger-injector
+  proxyProtocol: TLS
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: collector-otlp
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      component: collector
+  port: 4317
+  proxyProtocol: gRPC
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: collector-otlp-http
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      component: collector
+  port: 4318
+  proxyProtocol: HTTP/1
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: collector-opencensus
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      component: collector
+  port: 55678
+  proxyProtocol: gRPC
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: collector-zipkin
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      component: collector
+  port: 9411
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: collector-jaeger-thrift
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      component: collector
+  port: 14268
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: collector-jaeger-grpc
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      component: collector
+  port: 14250
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: collector-admin
+  labels:
+    linkerd.io/extension: jaeger
+    component: collector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      component: collector
+  port: 13133
+  proxyProtocol: HTTP/1
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: jaeger-grpc
+  labels:
+    linkerd.io/extension: jaeger
+    component: jaeger
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      component: jaeger
+  port: grpc
+  proxyProtocol: gRPC
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: jaeger-admin
+  labels:
+    linkerd.io/extension: jaeger
+    component: jaeger
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      component: jaeger
+  port: admin
+  proxyProtocol: HTTP/1
+
+---
+# Source: linkerd-jaeger/templates/tracing-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: jaeger-ui
+  labels:
+    linkerd.io/extension: jaeger
+    component: jaeger
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      component: jaeger
+  port: ui
+  proxyProtocol: HTTP/1
+---
+# Source: linkerd-jaeger/templates/namespace-metadata-rbac.yaml
+kind: ServiceAccount
+apiVersion: v1
+metadata:
+  labels:
+    linkerd.io/extension: jaeger
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    "helm.sh/hook": post-install
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  name: namespace-metadata
+  namespace: default
+
+---
+# Source: linkerd-jaeger/templates/namespace-metadata-rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  labels:
+    linkerd.io/extension: jaeger
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    "helm.sh/hook": post-install
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  name: namespace-metadata
+  namespace: default
+rules:
+- apiGroups: [""]
+  resources: ["namespaces"]
+  verbs: ["get", "patch"]
+  resourceNames: ["default"]
+
+---
+# Source: linkerd-jaeger/templates/namespace-metadata-rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    linkerd.io/extension: jaeger
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    "helm.sh/hook": post-install
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  name: namespace-metadata
+  namespace: default
+roleRef:
+  kind: Role
+  name: namespace-metadata
+  apiGroup: rbac.authorization.k8s.io
+subjects:
+- kind: ServiceAccount
+  name: namespace-metadata
+  namespace: default
+
+---
+# Source: linkerd-jaeger/templates/namespace-metadata-rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  namespace: linkerd
+  labels:
+    linkerd.io/extension: jaeger
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    "helm.sh/hook": post-install
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  name: jaeger-namespace-metadata-linkerd-config
+roleRef:
+  kind: Role
+  name: ext-namespace-metadata-linkerd-config
+  apiGroup: rbac.authorization.k8s.io
+subjects:
+- kind: ServiceAccount
+  name: namespace-metadata
+  namespace: default
+
+---
+# Source: linkerd-jaeger/templates/namespace-metadata.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    "helm.sh/hook": post-install
+    "helm.sh/hook-weight": "1"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  labels:
+    linkerd.io/extension: jaeger
+    app.kubernetes.io/name: namespace-metadata
+    app.kubernetes.io/part-of: Linkerd
+    app.kubernetes.io/version: stable-2.14.10
+  name: namespace-metadata
+  namespace: default
+spec:
+  template:
+    metadata:
+      annotations:
+        linkerd.io/created-by: linkerd/helm stable-2.14.10
+        linkerd.io/inject: disabled
+      labels:
+        linkerd.io/extension: jaeger
+        app.kubernetes.io/name: namespace-metadata
+        app.kubernetes.io/part-of: Linkerd
+        app.kubernetes.io/version: stable-2.14.10
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      restartPolicy: Never
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: namespace-metadata
+      containers:
+      - name: namespace-metadata
+        image: cr.l5d.io/linkerd/extension-init:v0.1.0
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 2103
+          seccompProfile:
+            type: RuntimeDefault
+        args:
+        - --extension
+        - jaeger
+        - --namespace
+        - default
+        - --linkerd-namespace
+        - linkerd
+

@@ -1,0 +1,156 @@
+---
+# Source: meshery/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: meshery-server
+  namespace: default
+  labels:
+    helm.sh/chart: meshery-v1.0.85
+    app.kubernetes.io/name: meshery
+    app.kubernetes.io/instance: meshery
+    app.kubernetes.io/version: "v1.0.85"
+    app.kubernetes.io/managed-by: Helm
+
+---
+# Source: meshery/templates/clusterrole.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: meshery-server
+  labels:
+    helm.sh/chart: meshery-v1.0.85
+    app.kubernetes.io/name: meshery
+    app.kubernetes.io/instance: meshery
+    app.kubernetes.io/version: "v1.0.85"
+    app.kubernetes.io/managed-by: Helm
+rules:
+- apiGroups:
+  - '*'
+  resources:
+  - '*'
+  verbs:
+  - '*'
+- nonResourceURLs: ["/metrics", "/health", "/ping"]
+  verbs:
+  - get
+---
+# Source: meshery/templates/clusterrolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: meshery-server
+  labels:
+    helm.sh/chart: meshery-v1.0.85
+    app.kubernetes.io/name: meshery
+    app.kubernetes.io/instance: meshery
+    app.kubernetes.io/version: "v1.0.85"
+    app.kubernetes.io/managed-by: Helm
+roleRef:
+  kind: ClusterRole
+  name: meshery-server
+  apiGroup: rbac.authorization.k8s.io
+subjects:
+- kind: ServiceAccount
+  name: meshery-server
+  namespace: default
+---
+# Source: meshery/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: meshery
+  namespace: default
+  labels:
+    helm.sh/chart: meshery-v1.0.85
+    app.kubernetes.io/name: meshery
+    app.kubernetes.io/instance: meshery
+    app.kubernetes.io/version: "v1.0.85"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    {}
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 9081
+      targetPort: 8080
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: meshery
+    app.kubernetes.io/instance: meshery
+
+---
+# Source: meshery/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: meshery
+  namespace: default
+  labels:
+    helm.sh/chart: meshery-v1.0.85
+    app.kubernetes.io/name: meshery
+    app.kubernetes.io/instance: meshery
+    app.kubernetes.io/version: "v1.0.85"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    {}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: meshery
+      app.kubernetes.io/instance: meshery
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: meshery
+        app.kubernetes.io/instance: meshery
+    spec:
+      restartPolicy: Always
+      serviceAccountName: meshery-server
+      securityContext:
+        {}
+      containers:
+        - name: meshery
+          securityContext:
+            {}
+          image: "meshery/meshery:stable-latest"
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: http
+            initialDelaySeconds: 80
+            periodSeconds: 12
+            failureThreshold: 4
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 4
+            failureThreshold: 4
+            timeoutSeconds: 3
+          env:
+          - name: ADAPTER_URLS
+            value: meshery-istio:10000 meshery-linkerd:10001 meshery-consul:10002 meshery-kuma:10007 meshery-nsm:10004 meshery-traefik-mesh:10006 meshery-cilium:10012
+          - name: EVENT
+            value: mesheryLocal
+          - name: KEYS_PATH
+            value: ../../server/permissions/keys.csv
+          - name: MESHERY_SERVER_CALLBACK_URL
+            value: 
+          - name: MESHSYNC_DEFAULT_DEPLOYMENT_MODE
+            value: embedded
+          - name: PROVIDER
+            value: 
+          - name: PROVIDER_BASE_URLS
+            value: https://cloud.meshery.io,https://perf.smp-spec.io,https://cloud.layer5.io,https://platform.tata-consulting.co.uk,https://collab.eti.cisco.com,https://kickstart.metabit.com,https://provider.od10.in
+          resources:
+            {}

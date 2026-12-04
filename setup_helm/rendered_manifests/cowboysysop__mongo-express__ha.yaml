@@ -1,0 +1,274 @@
+---
+# Source: mongo-express/templates/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mongo-express
+  namespace: "default"
+  labels:
+    helm.sh/chart: mongo-express-7.0.0
+    app.kubernetes.io/name: mongo-express
+    app.kubernetes.io/instance: mongo-express
+    app.kubernetes.io/version: "1.0.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: mongo-express
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mongo-express
+      app.kubernetes.io/instance: mongo-express
+      app.kubernetes.io/component: mongo-express
+
+---
+# Source: mongo-express/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mongo-express
+  namespace: "default"
+  labels:
+    helm.sh/chart: mongo-express-7.0.0
+    app.kubernetes.io/name: mongo-express
+    app.kubernetes.io/instance: mongo-express
+    app.kubernetes.io/version: "1.0.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: mongo-express
+---
+# Source: mongo-express/templates/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mongo-express
+  namespace: "default"
+  labels:
+    helm.sh/chart: mongo-express-7.0.0
+    app.kubernetes.io/name: mongo-express
+    app.kubernetes.io/instance: mongo-express
+    app.kubernetes.io/version: "1.0.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: mongo-express
+type: Opaque
+data:
+  mongodb-auth-password: ""
+  site-cookie-secret: "SWtSaGdQOXB3em42S3FadmVZeEhSSUk4RWVMbHR0YTc="
+  site-session-secret: "S0tFa0RLbEJsOVFyUzVNUllRUHh3OEZvZEpucGE3aHY="
+
+---
+# Source: mongo-express/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo-express
+  namespace: "default"
+  labels:
+    helm.sh/chart: mongo-express-7.0.0
+    app.kubernetes.io/name: mongo-express
+    app.kubernetes.io/instance: mongo-express
+    app.kubernetes.io/version: "1.0.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: mongo-express
+spec:
+  type: ClusterIP
+  sessionAffinity: None
+  ports:
+    - port: 8081
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: mongo-express
+    app.kubernetes.io/instance: mongo-express
+    app.kubernetes.io/component: mongo-express
+
+---
+# Source: mongo-express/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo-express
+  namespace: "default"
+  labels:
+    helm.sh/chart: mongo-express-7.0.0
+    app.kubernetes.io/name: mongo-express
+    app.kubernetes.io/instance: mongo-express
+    app.kubernetes.io/version: "1.0.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: mongo-express
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mongo-express
+      app.kubernetes.io/instance: mongo-express
+      app.kubernetes.io/component: mongo-express
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mongo-express
+        app.kubernetes.io/instance: mongo-express
+        app.kubernetes.io/component: mongo-express
+      annotations:
+        checksum/secret: df40197e05cd61e49e43f1ea44b9ef2c66feba27ad69ffaeb2d69f3be23bb586
+    spec:
+      enableServiceLinks: false
+      
+      serviceAccountName: mongo-express
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mongo-express
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+          image: docker.io/mongo-express:1.0.2
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PORT
+              value: "8081"
+            - name: MONGODB_SERVER
+              value: "mongodb"
+            - name: MONGODB_PORT
+              value: "27017"
+            - name: ME_CONFIG_MONGODB_ENABLE_ADMIN
+              value: "false"
+            - name: MONGODB_DATABASE
+              value: ""
+            - name: ME_CONFIG_MONGODB_URL
+              value: "mongodb://$(MONGODB_SERVER):$(MONGODB_PORT)/$(MONGODB_DATABASE)"
+            - name: ME_CONFIG_SITE_BASEURL
+              value: "/"
+            - name: ME_CONFIG_SITE_COOKIESECRET
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-express
+                  key: site-cookie-secret
+            - name: ME_CONFIG_SITE_SESSIONSECRET
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-express
+                  key: site-session-secret
+            - name: ME_CONFIG_BASICAUTH
+              value: "false"
+          ports:
+            - name: http
+              containerPort: 8081
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /status
+              port: http
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+            successThreshold: 1
+          readinessProbe:
+            httpGet:
+              path: /status
+              port: http
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+            successThreshold: 1
+          resources:
+            {}
+          volumeMounts:
+      volumes:
+
+---
+# Source: mongo-express/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mongo-express
+  namespace: "default"
+  labels:
+    helm.sh/chart: mongo-express-7.0.0
+    app.kubernetes.io/name: mongo-express
+    app.kubernetes.io/instance: mongo-express
+    app.kubernetes.io/version: "1.0.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: mongo-express
+spec:
+  rules:
+    - host: "mongo-express.local"
+      http:
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: mongo-express
+                port:
+                  number: 8081
+---
+# Source: mongo-express/templates/tests/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mongo-express-tests
+  namespace: "default"
+  labels:
+    helm.sh/chart: mongo-express-7.0.0
+    app.kubernetes.io/name: mongo-express
+    app.kubernetes.io/instance: mongo-express
+    app.kubernetes.io/version: "1.0.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: tests
+  annotations:
+    helm.sh/hook: test
+data:
+  test_all.py: |
+    import requests
+
+
+    def test_service_connection():
+        url = "http://mongo-express:8081/"
+
+        response = requests.get(url)
+
+        assert response.status_code == 200
+
+---
+# Source: mongo-express/templates/tests/pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mongo-express-tests
+  namespace: "default"
+  labels:
+    helm.sh/chart: mongo-express-7.0.0
+    app.kubernetes.io/name: mongo-express
+    app.kubernetes.io/instance: mongo-express
+    app.kubernetes.io/version: "1.0.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: tests
+  annotations:
+    helm.sh/hook: test
+spec:
+  
+  containers:
+    - name: tests
+      image: ghcr.io/cowboysysop/pytest:1.2.0
+      imagePullPolicy: IfNotPresent
+      volumeMounts:
+        - name: tests
+          mountPath: /tests
+          readOnly: true
+      workingDir: /tests
+  restartPolicy: Never
+  volumes:
+    - name: tests
+      configMap:
+        name: mongo-express-tests
+

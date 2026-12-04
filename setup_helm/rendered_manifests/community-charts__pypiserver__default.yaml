@@ -1,0 +1,99 @@
+---
+# Source: pypiserver/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pypiserver
+  labels:
+    helm.sh/chart: pypiserver-0.1.9
+    app.kubernetes.io/name: pypiserver
+    app.kubernetes.io/instance: pypiserver
+    app.kubernetes.io/version: "v2.4.1"
+    app.kubernetes.io/managed-by: Helm
+automountServiceAccountToken: true
+
+---
+# Source: pypiserver/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: pypiserver
+  labels:
+    helm.sh/chart: pypiserver-0.1.9
+    app.kubernetes.io/name: pypiserver
+    app.kubernetes.io/instance: pypiserver
+    app.kubernetes.io/version: "v2.4.1"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: pypiserver
+    app.kubernetes.io/instance: pypiserver
+
+---
+# Source: pypiserver/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pypiserver
+  labels:
+    helm.sh/chart: pypiserver-0.1.9
+    app.kubernetes.io/name: pypiserver
+    app.kubernetes.io/instance: pypiserver
+    app.kubernetes.io/version: "v2.4.1"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pypiserver
+      app.kubernetes.io/instance: pypiserver
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: pypiserver-0.1.9
+        app.kubernetes.io/name: pypiserver
+        app.kubernetes.io/instance: pypiserver
+        app.kubernetes.io/version: "v2.4.1"
+        app.kubernetes.io/managed-by: Helm
+    spec:
+      serviceAccountName: pypiserver
+      securityContext:
+        {}
+      containers:
+        - name: pypiserver
+          securityContext:
+            {}
+          image: "pypiserver/pypiserver:v2.4.1"
+          imagePullPolicy: IfNotPresent
+          args:
+            - run
+            - -a
+            - .
+            - -P
+            - .
+            - --overwrite
+          env:
+            - name: PYPISERVER_PORT
+              value: "8080"
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          resources:
+            {}

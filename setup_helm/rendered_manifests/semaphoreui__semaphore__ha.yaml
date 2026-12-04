@@ -1,0 +1,343 @@
+---
+# Source: semaphore/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+
+metadata:
+  name: semaphore
+  namespace: default
+  labels:
+    helm.sh/chart: "semaphore-16.2.2"
+    app.kubernetes.io/name: "semaphore"
+    app.kubernetes.io/instance: "semaphore"
+    app.kubernetes.io/version: "2.18.3"
+    app.kubernetes.io/managed-by: "Helm"
+---
+# Source: semaphore/templates/secret-general.yaml
+apiVersion: v1
+kind: Secret
+
+metadata:
+  name: semaphore-general
+  namespace: default
+  labels:
+    helm.sh/chart: "semaphore-16.2.2"
+    app.kubernetes.io/name: "semaphore"
+    app.kubernetes.io/instance: "semaphore"
+    app.kubernetes.io/version: "2.18.3"
+    app.kubernetes.io/managed-by: "Helm"
+
+type: Opaque
+data:
+  cookieHash: UVZVM2VVSmFiV294UVZaM01WVk9jSEZpWTFsRmVuQkRhVFpoYjIxdFVVUT0=
+  cookieEncryption: U214S2QxVTJjbU54VUcxcmQyZDJPV2hwWjJ4VlVFRk9kSFJHYURWNFJuYz0=
+  accesskeyEncryption: ZVhGSFdUSlZOVU5aWlVodE1FSlNjemxqV1RKdFFWWjZTMnBpTldweGNYRT0=
+
+---
+# Source: semaphore/templates/secret-runner.yaml
+apiVersion: v1
+kind: Secret
+
+metadata:
+  name: semaphore-runner
+  namespace: default
+  labels:
+    helm.sh/chart: "semaphore-16.2.2"
+    app.kubernetes.io/name: "semaphore"
+    app.kubernetes.io/instance: "semaphore"
+    app.kubernetes.io/version: "2.18.3"
+    app.kubernetes.io/managed-by: "Helm"
+
+type: Opaque
+data:
+  token: cGJJMlFwQ2ZMU2FYcVpYb2YwaU05R1RKZzQwWW5pN20=
+
+---
+# Source: semaphore/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: semaphore-config
+  namespace: default
+  labels:
+    helm.sh/chart: "semaphore-16.2.2"
+    app.kubernetes.io/name: "semaphore"
+    app.kubernetes.io/instance: "semaphore"
+    app.kubernetes.io/version: "2.18.3"
+    app.kubernetes.io/managed-by: "Helm"
+
+data:
+  config.json: |
+    {
+    }
+
+---
+# Source: semaphore/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: semaphore-boltdb
+  namespace: default
+  labels:
+    helm.sh/chart: "semaphore-16.2.2"
+    app.kubernetes.io/name: "semaphore"
+    app.kubernetes.io/instance: "semaphore"
+    app.kubernetes.io/version: "2.18.3"
+    app.kubernetes.io/managed-by: "Helm"
+
+spec:
+  accessModes:
+    - "ReadWriteOnce"
+
+  resources:
+    requests:
+      storage: "5G"
+
+---
+# Source: semaphore/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: semaphore-workdir
+  namespace: default
+  labels:
+    helm.sh/chart: "semaphore-16.2.2"
+    app.kubernetes.io/name: "semaphore"
+    app.kubernetes.io/instance: "semaphore"
+    app.kubernetes.io/version: "2.18.3"
+    app.kubernetes.io/managed-by: "Helm"
+
+spec:
+  accessModes:
+    - "ReadWriteOnce"
+
+  resources:
+    requests:
+      storage: "10G"
+
+---
+# Source: semaphore/templates/service.yaml
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: semaphore
+  namespace: default
+  labels:
+    helm.sh/chart: "semaphore-16.2.2"
+    app.kubernetes.io/name: "semaphore"
+    app.kubernetes.io/instance: "semaphore"
+    app.kubernetes.io/version: "2.18.3"
+    app.kubernetes.io/managed-by: "Helm"
+
+spec:
+  type: ClusterIP
+
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+      protocol: TCP
+
+  selector:
+    app.kubernetes.io/name: semaphore
+    app.kubernetes.io/instance: semaphore
+
+---
+# Source: semaphore/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: semaphore
+  namespace: default
+  labels:
+    helm.sh/chart: "semaphore-16.2.2"
+    app.kubernetes.io/name: "semaphore"
+    app.kubernetes.io/instance: "semaphore"
+    app.kubernetes.io/version: "2.18.3"
+    app.kubernetes.io/managed-by: "Helm"
+
+spec:
+  replicas: 1
+
+  strategy:
+    
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: semaphore
+      app.kubernetes.io/instance: semaphore
+
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: "semaphore-16.2.2"
+        app.kubernetes.io/name: "semaphore"
+        app.kubernetes.io/instance: "semaphore"
+        app.kubernetes.io/version: "2.18.3"
+        app.kubernetes.io/managed-by: "Helm"
+      annotations:
+        checksum/config: 6db2d80fdda45e7be278174345179b6ece77d6ca957902f08bb3ba861921e4a8
+        checksum/secret-general: 118634165b12395155f73bddb0e75746bf9d6a300df6dfa371f22e629398ad23
+        checksum/secret-runner: ce5779cf32d805ff6173bb28583cbd6c53fb446d24b8572b0c51a991c47214c7
+
+    spec:
+      serviceAccountName: semaphore
+
+      securityContext:
+        fsGroup: 1001
+
+      containers:
+        - name: semaphore
+          image: semaphoreui/semaphore:v2.18.3
+          imagePullPolicy: IfNotPresent
+
+          env:
+            - name: SEMAPHORE_PORT
+              value: "3000"
+            - name: SEMAPHORE_GIT_CLIENT
+              value: "cmd_git"
+            - name: SEMAPHORE_TMP_PATH
+              value: "/tmp/semaphore"
+            - name: SEMAPHORE_MAX_PARALLEL_TASKS
+              value: "0"
+            - name: SEMAPHORE_PASSWORD_LOGIN_DISABLED
+              value: "false"
+            - name: SEMAPHORE_NON_ADMIN_CAN_CREATE_PROJECT
+              value: "false"
+            - name: SEMAPHORE_USE_REMOTE_RUNNER
+              value: "false"
+            - name: SEMAPHORE_DB_DIALECT
+              value: "bolt"
+            - name: SEMAPHORE_DB_HOST
+              value: "/var/lib/semaphore/database.boltdb"
+            - name: SEMAPHORE_LDAP_ENABLE
+              value: "false"
+            - name: SEMAPHORE_EMAIL_ALERT
+              value: "false"
+            - name: SEMAPHORE_TELEGRAM_ALERT
+              value: "false"
+            - name: SEMAPHORE_SLACK_ALERT
+              value: "false"
+            - name: SEMAPHORE_RUNNER_REGISTRATION_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: semaphore-runner
+                  key: token
+            - name: SEMAPHORE_COOKIE_HASH
+              valueFrom:
+                secretKeyRef:
+                  name: semaphore-general
+                  key: cookieHash
+            - name: SEMAPHORE_COOKIE_ENCRYPTION
+              valueFrom:
+                secretKeyRef:
+                  name: semaphore-general
+                  key: cookieEncryption
+            - name: SEMAPHORE_ACCESS_KEY_ENCRYPTION
+              valueFrom:
+                secretKeyRef:
+                  name: semaphore-general
+                  key: accesskeyEncryption
+
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+
+          resources:
+            limits: {}
+            requests:
+              cpu: 100m
+              memory: 64Mi
+
+          volumeMounts:
+            - name: config
+              mountPath: /etc/semaphore/config.json
+              subPath: config.json
+            - name: workdir
+              mountPath: /tmp/semaphore
+            - name: boltdb
+              mountPath: /var/lib/semaphore
+
+      volumes:
+        - name: config
+          configMap:
+            name: semaphore-config
+        - name: workdir
+          persistentVolumeClaim:
+            claimName: semaphore-workdir
+        - name: boltdb
+          persistentVolumeClaim:
+            claimName: semaphore-boltdb
+
+---
+# Source: semaphore/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+
+metadata:
+  name: semaphore
+  namespace: default
+  labels:
+    helm.sh/chart: "semaphore-16.2.2"
+    app.kubernetes.io/name: "semaphore"
+    app.kubernetes.io/instance: "semaphore"
+    app.kubernetes.io/version: "2.18.3"
+    app.kubernetes.io/managed-by: "Helm"
+
+spec:
+  rules:
+    - host: example.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: semaphore
+                port:
+                  name: http
+---
+# Source: semaphore/templates/tests/test-connection.yaml
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: "semaphore-test-connection"
+  labels:
+    helm.sh/chart: "semaphore-16.2.2"
+    app.kubernetes.io/name: "semaphore"
+    app.kubernetes.io/instance: "semaphore"
+    app.kubernetes.io/version: "2.18.3"
+    app.kubernetes.io/managed-by: "Helm"
+  annotations:
+    helm.sh/hook: "test-success"
+
+spec:
+  restartPolicy: Never
+
+  containers:
+    - name: wget
+      image: busybox
+      command:
+        - wget
+      args:
+        - --spider
+        - http://semaphore:3000
+

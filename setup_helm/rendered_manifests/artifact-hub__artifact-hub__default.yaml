@@ -1,0 +1,924 @@
+---
+# Source: artifact-hub/charts/postgresql/templates/primary/networkpolicy.yaml
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: artifact-hub-postgresql
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: postgresql-18.0.15
+    app.kubernetes.io/component: primary
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: artifact-hub
+      app.kubernetes.io/name: postgresql
+      app.kubernetes.io/component: primary
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    - {}
+  ingress:
+    - ports:
+        - port: 5432
+
+---
+# Source: artifact-hub/charts/postgresql/templates/primary/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: artifact-hub-postgresql
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: postgresql-18.0.15
+    app.kubernetes.io/component: primary
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: artifact-hub
+      app.kubernetes.io/name: postgresql
+      app.kubernetes.io/component: primary
+
+---
+# Source: artifact-hub/charts/postgresql/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: artifact-hub-postgresql
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: postgresql-18.0.15
+automountServiceAccountToken: false
+
+---
+# Source: artifact-hub/templates/hub_serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: hub
+  labels:
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+automountServiceAccountToken: true
+
+---
+# Source: artifact-hub/charts/postgresql/templates/secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: artifact-hub-postgresql
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: postgresql-18.0.15
+type: Opaque
+data:
+  postgres-password: "V2d3bmZ6ek1vdQ=="
+  password: "aHVi"
+  # We don't auto-generate LDAP password when it's not provided as we do for other passwords
+
+---
+# Source: artifact-hub/templates/db_migrator_secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-migrator-config
+  labels:
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+type: Opaque
+stringData:
+  tern.conf: |-
+    [database]
+    host = artifact-hub-postgresql.default
+    port = 5432
+    database = hub
+    user = hub
+    password = hub
+    sslmode = prefer
+
+    [data]
+    loadSampleData = true
+
+---
+# Source: artifact-hub/templates/hub_secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: hub-config
+  labels:
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+type: Opaque
+stringData:
+  hub.yaml: |-
+    restrictedHTTPClient: false
+    log:
+      level: info
+      pretty: false
+    db:
+      host: artifact-hub-postgresql.default
+      port: 5432
+      database: hub
+      user: "hub"
+      password: "hub"
+    email:
+      fromName: 
+      from: 
+      replyTo: 
+      smtp:
+        auth: plain
+        host: 
+        port: 587
+        username: 
+        password: 
+    images:
+      store: pg
+    server:
+      allowPrivateRepositories: false
+      allowUserSignUp: true
+      bannersURL: 
+      baseURL: 
+      shutdownTimeout: 10s
+      addr: 0.0.0.0:8000
+      metricsAddr: 0.0.0.0:8001
+      webBuildPath: ./web
+      widgetBuildPath: ./widget
+      motd: 
+      motdSeverity: info
+      basicAuth:
+        enabled: false
+        username: hub
+        password: changeme
+      cookie:
+        hashKey: default-unsafe-key
+        secure: false
+      csrf:
+        authKey: default-unsafe-key
+        secure: false
+      oauth:
+      xffIndex: 0
+    analytics:
+      gaTrackingID: 
+    theme:
+      colors:
+        primary: "#417598"
+        secondary: "#2D4857"
+      images:
+        appleTouchIcon192: "/static/media/logo192_v2.png"
+        appleTouchIcon512: "/static/media/logo512_v2.png"
+        openGraphImage: "/static/media/artifactHub_v2.png"
+        shortcutIcon: "/static/media/logo_v2.png"
+        websiteLogo: "/static/media/logo/artifacthub-brand-white.svg"
+      reportURL: 
+      sampleQueries:
+      siteName: "Artifact hub"
+
+---
+# Source: artifact-hub/templates/scanner_secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: scanner-config
+  labels:
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+type: Opaque
+stringData:
+  scanner.yaml: |-
+    restrictedHTTPClient: false
+    log:
+      level: info
+      pretty: false
+    db:
+      host: artifact-hub-postgresql.default
+      port: 5432
+      database: hub
+      user: "hub"
+      password: "hub"
+    creds:
+      dockerUsername: 
+      dockerPassword: 
+    events:
+      scanningErrors: false
+    scanner:
+      concurrency: 3
+      maxImageSize: 4294967296
+      trivyURL: http://trivy:8081
+
+---
+# Source: artifact-hub/templates/tracker_secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: tracker-config
+  labels:
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+type: Opaque
+stringData:
+  tracker.yaml: |-
+    restrictedHTTPClient: false
+    log:
+      level: info
+      pretty: false
+    db:
+      host: artifact-hub-postgresql.default
+      port: 5432
+      database: hub
+      user: "hub"
+      password: "hub"
+    creds:
+      dockerUsername: 
+      dockerPassword: 
+    images:
+      store: pg
+    events:
+      trackingErrors: false
+    tracker:
+      concurrency: 10
+      repositoryTimeout: 15m
+      repositoriesNames: []
+      repositoriesKinds: []
+      bypassDigestCheck: false
+      categoryModelPath: ./ml/category/model
+
+---
+# Source: artifact-hub/templates/hub_rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: job-reader
+  labels:
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+rules:
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "list", "watch"]
+
+---
+# Source: artifact-hub/templates/hub_rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: hub-job-reader
+  labels:
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+subjects:
+  - kind: ServiceAccount
+    name: hub
+roleRef:
+  kind: Role
+  name: job-reader
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# Source: artifact-hub/charts/postgresql/templates/primary/svc-headless.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: artifact-hub-postgresql-hl
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: postgresql-18.0.15
+    app.kubernetes.io/component: primary
+  annotations:
+spec:
+  type: ClusterIP
+  clusterIP: None
+  # We want all pods in the StatefulSet to have their addresses published for
+  # the sake of the other Postgresql pods even before they're ready, since they
+  # have to be able to talk to each other in order to become ready.
+  publishNotReadyAddresses: true
+  ports:
+    - name: tcp-postgresql
+      port: 5432
+      targetPort: tcp-postgresql
+  selector:
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/component: primary
+
+---
+# Source: artifact-hub/charts/postgresql/templates/primary/svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: artifact-hub-postgresql
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: postgresql-18.0.15
+    app.kubernetes.io/component: primary
+spec:
+  type: ClusterIP
+  sessionAffinity: None
+  ports:
+    - name: tcp-postgresql
+      port: 5432
+      targetPort: tcp-postgresql
+      nodePort: null
+  selector:
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/component: primary
+
+---
+# Source: artifact-hub/templates/hub_service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: hub
+  labels:
+    app.kubernetes.io/component: hub
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: NodePort
+  ports:
+    - port: 80
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/component: hub
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+
+---
+# Source: artifact-hub/templates/trivy_service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: trivy
+  labels:
+    app.kubernetes.io/component: trivy
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8081
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/component: trivy
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+
+---
+# Source: artifact-hub/templates/hub_deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hub
+  labels:
+    app.kubernetes.io/component: hub
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: hub
+      app.kubernetes.io/name: artifact-hub
+      app.kubernetes.io/instance: artifact-hub
+  template:
+    metadata:
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "8001"
+      labels:
+        app.kubernetes.io/component: hub
+        app.kubernetes.io/name: artifact-hub
+        app.kubernetes.io/instance: artifact-hub
+    spec:
+      serviceAccountName: hub
+      initContainers:
+        -
+          name: check-db-ready
+          image: registry-1.docker.io/artifacthub/postgres:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PGHOST
+              value: artifact-hub-postgresql.default
+            - name: PGPORT
+              value: "5432"
+            - name: PGUSER
+              value: "hub"
+          command: ['sh', '-c', 'until pg_isready; do echo waiting for database; sleep 2; done;']
+        - name: check-db-migrator-run
+          image: "rancher/kubectl:v1.30.0"
+          imagePullPolicy: IfNotPresent
+          command: ['kubectl', 'wait', '--namespace=default', '--for=condition=complete', 'job/db-migrator-install', '--timeout=60s']
+      containers:
+        - name: hub
+          image: artifacthub/hub:v1.24.0
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: hub-config
+              mountPath: "/home/hub/.cfg"
+              readOnly: true
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+      volumes:
+        - name: hub-config
+          secret:
+            secretName: hub-config
+
+---
+# Source: artifact-hub/templates/trivy_deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trivy
+  labels:
+    app.kubernetes.io/component: trivy
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: trivy
+      app.kubernetes.io/name: artifact-hub
+      app.kubernetes.io/instance: artifact-hub
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: trivy
+        app.kubernetes.io/name: artifact-hub
+        app.kubernetes.io/instance: artifact-hub
+    spec:
+      containers:
+        - name: trivy
+          image: aquasec/trivy:0.76.2
+          command: ['trivy', '--debug', '--cache-dir', '/trivy', 'server', '--listen', '0.0.0.0:8081']
+          volumeMounts:
+            - name: trivy
+              mountPath: "/trivy"
+          ports:
+            - name: http
+              containerPort: 8081
+              protocol: TCP
+      volumes:
+        - name: trivy
+          emptyDir: {}
+
+---
+# Source: artifact-hub/charts/postgresql/templates/primary/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: artifact-hub-postgresql
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: postgresql-18.0.15
+    app.kubernetes.io/component: primary
+spec:
+  replicas: 1
+  serviceName: artifact-hub-postgresql-hl
+  updateStrategy:
+    rollingUpdate: {}
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: artifact-hub
+      app.kubernetes.io/name: postgresql
+      app.kubernetes.io/component: primary
+  template:
+    metadata:
+      name: artifact-hub-postgresql
+      labels:
+        app.kubernetes.io/instance: artifact-hub
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: postgresql
+        app.kubernetes.io/version: 18.0.0
+        helm.sh/chart: postgresql-18.0.15
+        app.kubernetes.io/component: primary
+    spec:
+      serviceAccountName: artifact-hub-postgresql
+      
+      automountServiceAccountToken: false
+      affinity:
+        podAffinity:
+          
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/instance: artifact-hub
+                    app.kubernetes.io/name: postgresql
+                    app.kubernetes.io/component: primary
+                topologyKey: kubernetes.io/hostname
+              weight: 1
+        nodeAffinity:
+          
+      securityContext:
+        fsGroup: 1001
+        fsGroupChangePolicy: Always
+        supplementalGroups: []
+        sysctls: []
+      hostNetwork: false
+      hostIPC: false
+      containers:
+        - name: postgresql
+          image: registry-1.docker.io/artifacthub/postgres:latest
+          imagePullPolicy: "IfNotPresent"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+            seLinuxOptions: {}
+            seccompProfile:
+              type: RuntimeDefault
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: POSTGRESQL_PORT_NUMBER
+              value: "5432"
+            - name: POSTGRESQL_VOLUME_DIR
+              value: "/bitnami/postgresql"
+            - name: PGDATA
+              value: "/bitnami/postgresql/data"
+            # Authentication
+            - name: POSTGRES_USER
+              value: "hub"
+            - name: POSTGRES_PASSWORD_FILE
+              value: /opt/bitnami/postgresql/secrets/password
+            - name: POSTGRES_POSTGRES_PASSWORD_FILE
+              value: /opt/bitnami/postgresql/secrets/postgres-password
+            - name: POSTGRES_DATABASE
+              value: "hub"
+            # LDAP
+            - name: POSTGRESQL_ENABLE_LDAP
+              value: "no"
+            # TLS
+            - name: POSTGRESQL_ENABLE_TLS
+              value: "no"
+            # Audit
+            - name: POSTGRESQL_LOG_HOSTNAME
+              value: "false"
+            - name: POSTGRESQL_LOG_CONNECTIONS
+              value: "false"
+            - name: POSTGRESQL_LOG_DISCONNECTIONS
+              value: "false"
+            - name: POSTGRESQL_PGAUDIT_LOG_CATALOG
+              value: "off"
+            # Others
+            - name: POSTGRESQL_CLIENT_MIN_MESSAGES
+              value: "error"
+            - name: POSTGRESQL_SHARED_PRELOAD_LIBRARIES
+              value: "pgaudit"
+          ports:
+            - name: tcp-postgresql
+              containerPort: 5432
+          livenessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - exec pg_isready -U "hub" -d "dbname=hub" -h 127.0.0.1 -p 5432
+          readinessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - -e
+                - |
+                  exec pg_isready -U "hub" -d "dbname=hub" -h 127.0.0.1 -p 5432
+                  [ -f /opt/bitnami/postgresql/tmp/.initialized ] || [ -f /bitnami/postgresql/.initialized ]
+          resources:
+            limits:
+              cpu: 150m
+              ephemeral-storage: 2Gi
+              memory: 192Mi
+            requests:
+              cpu: 100m
+              ephemeral-storage: 50Mi
+              memory: 128Mi
+          volumeMounts:
+            - name: empty-dir
+              mountPath: /tmp
+              subPath: tmp-dir
+            - name: empty-dir
+              mountPath: /opt/bitnami/postgresql/conf
+              subPath: app-conf-dir
+            - name: empty-dir
+              mountPath: /opt/bitnami/postgresql/tmp
+              subPath: app-tmp-dir
+            - name: postgresql-password
+              mountPath: /opt/bitnami/postgresql/secrets/
+            - name: dshm
+              mountPath: /dev/shm
+            - name: data
+              mountPath: /bitnami/postgresql
+            - mountPath: /var/run/postgresql
+              name: run
+      volumes:
+        - name: empty-dir
+          emptyDir: {}
+        - name: postgresql-password
+          secret:
+            secretName: artifact-hub-postgresql
+        - emptyDir: {}
+          name: run
+        - name: dshm
+          emptyDir:
+            medium: Memory
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: "8Gi"
+        
+
+---
+# Source: artifact-hub/templates/db_migrator_job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migrator-install
+  labels:
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  ttlSecondsAfterFinished: 
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: artifact-hub-1.24.0
+        app.kubernetes.io/name: artifact-hub
+        app.kubernetes.io/instance: artifact-hub
+        app.kubernetes.io/version: "1.24.0"
+        app.kubernetes.io/managed-by: Helm
+    spec:
+      automountServiceAccountToken: true
+      serviceAccountName: default
+      restartPolicy: Never
+      initContainers:
+        -
+          name: check-db-ready
+          image: registry-1.docker.io/artifacthub/postgres:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PGHOST
+              value: artifact-hub-postgresql.default
+            - name: PGPORT
+              value: "5432"
+            - name: PGUSER
+              value: "hub"
+          command: ['sh', '-c', 'until pg_isready; do echo waiting for database; sleep 2; done;']
+      containers:
+        - name: db-migrator
+          image: artifacthub/db-migrator:v1.24.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TERN_CONF
+              value: /home/db-migrator/.cfg/tern.conf
+          volumeMounts:
+            - name: db-migrator-config
+              mountPath: /home/db-migrator/.cfg
+              readOnly: true
+          command: ["./migrate.sh"]
+      volumes:
+        - name: db-migrator-config
+          secret:
+            secretName: db-migrator-config
+
+---
+# Source: artifact-hub/templates/scanner_cronjob.yaml
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: scanner
+  labels:
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  schedule: "15,45 * * * *"
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            helm.sh/chart: artifact-hub-1.24.0
+            app.kubernetes.io/name: artifact-hub
+            app.kubernetes.io/instance: artifact-hub
+            app.kubernetes.io/version: "1.24.0"
+            app.kubernetes.io/managed-by: Helm
+        spec:
+          serviceAccountName: default
+          restartPolicy: Never
+          initContainers:
+            -
+              name: check-db-ready
+              image: registry-1.docker.io/artifacthub/postgres:latest
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: PGHOST
+                  value: artifact-hub-postgresql.default
+                - name: PGPORT
+                  value: "5432"
+                - name: PGUSER
+                  value: "hub"
+              command: ['sh', '-c', 'until pg_isready; do echo waiting for database; sleep 2; done;']
+          containers:
+            - name: scanner
+              image: artifacthub/scanner:v1.24.0
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: TMPDIR
+                  value: "/tmp/scanner"
+              volumeMounts:
+                - name: scanner-config
+                  mountPath: "/home/scanner/.cfg"
+                  readOnly: true
+                - name: tmp-dir
+                  mountPath: "/tmp/scanner"
+          volumes:
+            - name: scanner-config
+              secret:
+                secretName: scanner-config
+            - name: tmp-dir
+              emptyDir:
+                sizeLimit: 23622320128
+
+---
+# Source: artifact-hub/templates/tracker_cronjob.yaml
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: tracker
+  labels:
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  schedule: "1,30 * * * *"
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            helm.sh/chart: artifact-hub-1.24.0
+            app.kubernetes.io/name: artifact-hub
+            app.kubernetes.io/instance: artifact-hub
+            app.kubernetes.io/version: "1.24.0"
+            app.kubernetes.io/managed-by: Helm
+        spec:
+          serviceAccountName: default
+          restartPolicy: Never
+          initContainers:
+            -
+              name: check-db-ready
+              image: registry-1.docker.io/artifacthub/postgres:latest
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: PGHOST
+                  value: artifact-hub-postgresql.default
+                - name: PGPORT
+                  value: "5432"
+                - name: PGUSER
+                  value: "hub"
+              command: ['sh', '-c', 'until pg_isready; do echo waiting for database; sleep 2; done;']
+          containers:
+            - name: tracker
+              image: artifacthub/tracker:v1.24.0
+              imagePullPolicy: IfNotPresent
+              volumeMounts:
+                - name: tracker-config
+                  mountPath: "/home/tracker/.cfg"
+                  readOnly: true
+          volumes:
+            - name: tracker-config
+              secret:
+                secretName: tracker-config
+
+---
+# Source: artifact-hub/templates/hub_ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hub
+  labels:
+    app.kubernetes.io/component: hub
+    helm.sh/chart: artifact-hub-1.24.0
+    app.kubernetes.io/name: artifact-hub
+    app.kubernetes.io/instance: artifact-hub
+    app.kubernetes.io/version: "1.24.0"
+    app.kubernetes.io/managed-by: Helm
+spec:  
+  defaultBackend:
+    service:
+      name: hub
+      port:
+        number: 80

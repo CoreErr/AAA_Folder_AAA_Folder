@@ -1,0 +1,1629 @@
+---
+# Source: linkerd-viz/templates/metrics-api-rbac.yaml
+kind: ServiceAccount
+apiVersion: v1
+metadata:
+  name: metrics-api
+  namespace: default
+  labels:
+    linkerd.io/extension: viz
+    component: metrics-api
+
+---
+# Source: linkerd-viz/templates/prometheus-rbac.yaml
+kind: ServiceAccount
+apiVersion: v1
+metadata:
+  name: prometheus
+  namespace: default
+  labels:
+    linkerd.io/extension: viz
+    component: prometheus
+    namespace: default
+
+---
+# Source: linkerd-viz/templates/tap-injector-rbac.yaml
+kind: ServiceAccount
+apiVersion: v1
+metadata:
+  name: tap-injector
+  namespace: default
+  labels:
+    linkerd.io/extension: viz
+
+---
+# Source: linkerd-viz/templates/tap-rbac.yaml
+kind: ServiceAccount
+apiVersion: v1
+metadata:
+  name: tap
+  namespace: default
+  labels:
+    linkerd.io/extension: viz
+    component: tap
+    namespace: default
+
+---
+# Source: linkerd-viz/templates/web-rbac.yaml
+kind: ServiceAccount
+apiVersion: v1
+metadata:
+  name: web
+  namespace: default
+  labels:
+    linkerd.io/extension: viz
+    component: web
+    namespace: default
+
+---
+# Source: linkerd-viz/templates/tap-injector-rbac.yaml
+kind: Secret
+apiVersion: v1
+metadata:
+  name: tap-injector-k8s-tls
+  namespace: default
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+  labels:
+    linkerd.io/extension: viz
+type: kubernetes.io/tls
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUROVENDQWgyZ0F3SUJBZ0lSQVAyY0R6THBEd3cvSWxsVTZXVEhHa1V3RFFZSktvWklodmNOQVFFTEJRQXcKSXpFaE1COEdBMVVFQXhNWWRHRndMV2x1YW1WamRHOXlMbVJsWm1GMWJIUXVjM1pqTUI0WERUSTJNVEl3TkRFeQpORGcwTUZvWERUSTNNVEl3TkRFeU5EZzBNRm93SXpFaE1COEdBMVVFQXhNWWRHRndMV2x1YW1WamRHOXlMbVJsClptRjFiSFF1YzNaak1JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBUThBTUlJQkNnS0NBUUVBMTUwMGpRNXkKRms2MGpPQ0xjVDZ4YzMybWJ1blkxaWFpN09tYVBuNkJkSGRDWUk1WU8xVFIwRnprSkc4ZWthZmk5WTVtKzhkZQpCNmhkc3pJNldPejFCSDhhaEFGaktzWVk2SkVQMVFnUjZvMVB5VWJEd2pGZXBoSW1SUzZWU0N5TS80RlBLNmcwCkJSWlMxK3JIUFh1SDZ1QmIvQnE1U3dab2R0L3VrL3RKZHQ3QWg0bkJrUHNkQTZOakxiK0UwWkZRUmhZMTdYNTIKODdXSzZBeDI1eUNpdWU1T3hmaUNGYStPUS9NelpSVnk0QXQ3UDJjZkprUWlMNjBXbCt2WWp2dWpKT2ZsOURTdwo1Vkd5aWNCMFVlaGdoYVMrWlJGRit2NjJHV2twNSs4WFBYZU5oZ3RuL3NDaTZ4cHJDeDBzK1dSVVNHcVBRa0ZVCjk2dGRWajFTc1MzeDRRSURBUUFCbzJRd1lqQU9CZ05WSFE4QkFmOEVCQU1DQmFBd0hRWURWUjBsQkJZd0ZBWUkKS3dZQkJRVUhBd0VHQ0NzR0FRVUZCd01DTUF3R0ExVWRFd0VCL3dRQ01BQXdJd1lEVlIwUkJCd3dHb0lZZEdGdwpMV2x1YW1WamRHOXlMbVJsWm1GMWJIUXVjM1pqTUEwR0NTcUdTSWIzRFFFQkN3VUFBNElCQVFDUVlXSXVtSnNLCnRlZGpNL2RiTUxld1JaTm91RDlIQS9pSUdyYUwvSzBnUzZSVndOOHoyWFZZcnd3ajZpRHAyYnBRT3cxSHFEWEsKK2tqTlZzWFpCeW1YbEgwTzg4TGRxRE5LMmFRa1ZtUk96eFRNS08vUm5zQ1lzT0dzc0RjckpNNmVSTHZNOEFwUApsSVEzU1h5dUpHUU0zd3hZSTVWdzJkNFJtWVRrZFNaekFuU0hUak8rcFEzQXI4dHl5VmlLWXhYd091dGlNYzNZCjl1eW45YkRXQzdkM0Y2LzQrWXpjVG9wRlRDaTlQNEZZOWsyQk9lenBQUE55c21ha2N5OVQ1NEhHMjhqbnUvcDUKY3IxOE9qdXF2MnNmTnhwc0tuQWNHR2sxZFZrSjJnaTZDQzlaazBYZXJnQjc5L2gyOWhESXF1K0NmNmMzd2ZwMQptMUpTMUtDRWpOOVIKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQ==
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFb3dJQkFBS0NBUUVBMTUwMGpRNXlGazYwak9DTGNUNnhjMzJtYnVuWTFpYWk3T21hUG42QmRIZENZSTVZCk8xVFIwRnprSkc4ZWthZmk5WTVtKzhkZUI2aGRzekk2V096MUJIOGFoQUZqS3NZWTZKRVAxUWdSNm8xUHlVYkQKd2pGZXBoSW1SUzZWU0N5TS80RlBLNmcwQlJaUzErckhQWHVINnVCYi9CcTVTd1pvZHQvdWsvdEpkdDdBaDRuQgprUHNkQTZOakxiK0UwWkZRUmhZMTdYNTI4N1dLNkF4MjV5Q2l1ZTVPeGZpQ0ZhK09RL016WlJWeTRBdDdQMmNmCkprUWlMNjBXbCt2WWp2dWpKT2ZsOURTdzVWR3lpY0IwVWVoZ2hhUytaUkZGK3Y2MkdXa3A1KzhYUFhlTmhndG4KL3NDaTZ4cHJDeDBzK1dSVVNHcVBRa0ZVOTZ0ZFZqMVNzUzN4NFFJREFRQUJBb0lCQUFNdlJ6OXVIekZGS0ZXTQpXNExvc2laS2pOTEdrWFZZVEwvREU0d293akMrTWpUSzVYSzY1ZjUxNE1qSSsyS2JZRGJRUzZVY1pMOG9OWG9ZCkc5U0VhM29OaG82OGxvSmpPcXIwdVk4ajkxL0hobzRxaFdtdzRQMEM5NTI5K21aK2dmYWtLazh5eE5IdWFuclYKOU90cmo2NWdjZnRmU2ExYUF1RCtuYitCenF2NngxbG1vZzVwVjRRT2FmQ0xuZFFtZjU0NXhxa3BlMGRqRkZ6RQpybUk1QUVDQ1Z2NlRrRGRqYlpDdUlYYW5XOW5mQjRsdjVERzJWOFlNaytZQjRjK3VkM1oramt0eTBJZUoxbkxpCnVUekthbzZOTUZFV3ovcXJlOGkvdVJTbDB5ZXlBY1d0ZEJKaEd5eWZOQmNSYkRyQkdUQ2JyK0hSMGpWUjZseCsKMWNIdHB5RUNnWUVBK1RGZS9BNURVTnhySUNKbE15S3FETkkvWEVOZ3dVaWU0cG02dFZ2UEtmWlJlRUc5RXZ5ZAp2Um9TTkFsSXFOUmp5cXg2U1h4SktYOXNCTTQwdjFNWkRuZXF2NkhqdHlPYlF3bFVJM3pHSE9WM2ViL2xqZEF5CnN3VEZKbzVyeGo0L01Qa20yNWExVHY1TnNDSnJRWEUxZW9nOGlCOGNJcC9Wd3FvSTNkd3lyZWNDZ1lFQTNZRUQKeGtyUG5rdTc5eWVBMU9zZFJtODlPalcyKzBHOHptM0hadHZncjE5OU85UHowY0ZjckJ3MUR3VFd0SkF1dU9uUgo5UG0wd3FKb3dMVWxLYjc4TWdyYWo1T2NGc0VXTEtwdFYwN2cyWldxWk5ZUDdzaVBFTVZ1b3Z5MkpUa1lQT1gxCkF1NFVjQWVzem1oTGZvYkdJMWxXR0xqbzVFb01zbDJiaDZ2aG1QY0NnWUVBOVN4K0o4Qmd1czRqR0JxL052Q0UKSHRrOVBhbU5LSjRxdFFoTGl1UXBqeitxS0llRlg0anNLWUhkSnhWN1I2Q3dEbGhrZUtpdjB3UnJZczcvVnI2TAppSkIwanRiWkZQY1RhNEZpSndnOFkzSGhld2d5OHJSRkxaMGozQ3VFSGloZ1ErN2ZMRzI3TlYwL1VteUsybmhvCkJZYkZCNmlVSmZ6Y2RBcVhickdYcTBFQ2dZQlFEZjdWUGRpSHQ0dDVxaGRQM0tHNkFSNDUyWXdHaHgyNzVjVTUKa2FKRS85ZjlOWDliZ2UwQ2J6ZGw5RE85RXBjd1VhR0dUbkZjSHVLSk0yNzVCWU9VZW9PL2ZIUGZiVzJjT3dSRgpsOGFBSFMxMlFEK0Y1NHA5WHoyN1BtWitVWUpIRUQxYkQ3em5PSDdtSXArV1hSTmpWemhjdXdmQTZscG9aSmgvCmtrbDR4UUtCZ0dPK0tueXl2V0lwYWhJU2F2Nm12YlpOb01IeGxjelVTMzlqN3I5em0vVGpSby92dlI5SUZTc2UKMVhMU3VVVENia040eCsraWFmSUFuOHZRNUxVMzM5TFo3T2RTYjZ5VVZlVnBBK2twekNjWitDc0o2VmlnK3g1TQpoQXpKTlpXb2Y3R3FlNmtGQVVzYlVrd0xJdzd5NGNwY2xwMDNuL1lGUVJRMUoweE1CQ1hSCi0tLS0tRU5EIFJTQSBQUklWQVRFIEtFWS0tLS0t
+
+---
+# Source: linkerd-viz/templates/tap-rbac.yaml
+kind: Secret
+apiVersion: v1
+metadata:
+  name: tap-k8s-tls
+  namespace: default
+  labels:
+    linkerd.io/extension: viz
+    component: tap
+    namespace: default
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+type: kubernetes.io/tls
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURHVENDQWdHZ0F3SUJBZ0lRYWRvSCtOTVVSc0lBcnVmWVVrb0hPekFOQmdrcWhraUc5dzBCQVFzRkFEQWEKTVJnd0ZnWURWUVFERXc5MFlYQXVaR1ZtWVhWc2RDNXpkbU13SGhjTk1qWXhNakEwTVRJME9EUXdXaGNOTWpjeApNakEwTVRJME9EUXdXakFhTVJnd0ZnWURWUVFERXc5MFlYQXVaR1ZtWVhWc2RDNXpkbU13Z2dFaU1BMEdDU3FHClNJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUJBUUM0VzVTZHZSTU1GbjBaSnFBOWpvZXZSMVJzcUFsQ1FnRVEKYnhnamZodFVBV21qZGt3NDQ1ZkJLU3JNOFpVMmtMS1hGL1d5dWFLYWhRMy9aNlVqK1ZiL0l3UHhNSFd4UWl1ZQpxMXhReXJTKzRBdHJiTVhMRUhKcmxtNDNRYWdCekdTNHZuZVErN1FBcHJERmt0RDhDb2F3K3RaKzl6VHpxKzI1CitCMWNsNG14RHRrQ0t3RE1Vc3BhZnloNnE1Unl2bnVwbW9LRUpqNkdkU2xob1VIWFBHQ1lzTjlSTFZ5amNyUE8KanVaZVJVVXlVRG5hV1Z1YzFJK1JYU0FCSlNDS0w2bkxmZWdWYTdKZ3h0UG12cmduR05uVHhua2RVMFRYKzRmZgpNTjl5NCtITTNxRWo1aVcvUkxNYVNMOEg4dmZPRHZsS0MwcmlrK1BlSlJDZWk2L3FVbFNSQWdNQkFBR2pXekJaCk1BNEdBMVVkRHdFQi93UUVBd0lGb0RBZEJnTlZIU1VFRmpBVUJnZ3JCZ0VGQlFjREFRWUlLd1lCQlFVSEF3SXcKREFZRFZSMFRBUUgvQkFJd0FEQWFCZ05WSFJFRUV6QVJnZzkwWVhBdVpHVm1ZWFZzZEM1emRtTXdEUVlKS29aSQpodmNOQVFFTEJRQURnZ0VCQUlyRWhlR1RmR1hxWW1RTmYwTmhHTUwwMFRrbGE0UmVzVDg1aHhWZ2o0b1FvVnFPClBVSWF1MFNHWVNvYXMzQnhTV3pjcDg0aHZHWHM2VTNrSlNOWUh6WDJuUTlmTHpoTzFhdU1GWHV3OU9OQWp5WnQKQkEwOFd4dFZEMk16OEpTS21pY1oxL0lUdmdlRURRajAxdWswRkFJeWRWajVGVVdoS2RBNUZvM2p6M3JDUjZiUgpBa3FLc1RSM3pDTkFEcVFoMnVjemhvOC96a25Ob1VEOTlPZWJJcUZDRzZjQ1hYS012UVc5WGxhNW1DcXpYWGtiCnU1c1VzdWZHQ1JBencvYWdHOE5xUXpybHNRWW1MMWpNcmIwV0RVY2I4ZW00VHdXVS92ZTN3MEZ0L3IrcDV0dEgKdTJGQ1ZBZ2FkOGpSNnlDYmV5bHVrN25jdkxLc0xaSGpiRGxpWGxVPQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0t
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFb2dJQkFBS0NBUUVBdUZ1VW5iMFREQlo5R1NhZ1BZNkhyMGRVYktnSlFrSUJFRzhZSTM0YlZBRnBvM1pNCk9PT1h3U2txelBHVk5wQ3lseGYxc3JtaW1vVU4vMmVsSS9sVy95TUQ4VEIxc1VJcm5xdGNVTXEwdnVBTGEyekYKeXhCeWE1WnVOMEdvQWN4a3VMNTNrUHUwQUthd3haTFEvQXFHc1ByV2Z2YzA4NnZ0dWZnZFhKZUpzUTdaQWlzQQp6RkxLV244b2VxdVVjcjU3cVpxQ2hDWStoblVwWWFGQjF6eGdtTERmVVMxY28zS3p6bzdtWGtWRk1sQTUybGxiCm5OU1BrVjBnQVNVZ2lpK3B5MzNvRld1eVlNYlQ1cjY0SnhqWjA4WjVIVk5FMS91SDN6RGZjdVBoek42aEkrWWwKdjBTekdraS9CL0wzemc3NVNndEs0cFBqM2lVUW5vdXY2bEpVa1FJREFRQUJBb0lCQUV4aThjU2I2M0QyUG5ZMQoyVzQ0Q01OWThFT25LbEx3UzBXV2FtK0dXR2Rwd0c0UTNZc3l6aFdrYTQ0SVNUV1hKZEJTQnFVN29vS1l2OUNFCkR0cEZmVVR3cXJqOFJiK2c5YmJrTkxkckRoSUtmZURRYkhIemloMUc4cnJsY3VudjJRbnRMVmgrMmpuczExQzkKd09hMXE5SlgxSms5NzR4SlFCSnVtaWZieUJyNm9tbjRZNXpxM0lOR2VXMFlLdkdTZThqVVl1YVJhckxjRkNGWApzV2RpTWhFU3dyOWR6TWM5V2ozeUt5VFpjcGlyTS8ybk81Z25ZRGJBNGZGWStuSTNjVUxmUTVncENZcWF5TytzCnkyQ3hNZys5clBwaGdWRHkxOHc0UUlTT2tJOWJ1Z29PU0U1ZEJlUjV1anFRNjlRVE1EdWU2WVdKUGF6VjZDRXMKdUlRS1hYc0NnWUVBMTNtR0QzdnlYeGRyZ1NMZE5uZzFlU3JRY08rTXg1YzI0TVBoTm85Ryt4MFBzaXV6c3UxOApSTE5HWStjemo3YUkzZ1A3Z2lsTjdtUVh4dDVhS0ljbnc1UmVHb1JweEdVUXcyaGphY2lQZVdObFZmS2JPaUFZCmlCbUlqOGtMRFM0aG93TkxqZWFPdXJpdnAxQ3FwVjBlejAxeERCelZTTk9lUkpRVDVZQ0ZoeGNDZ1lFQTJ3ZmQKdEgxRlV5MlhiMERUVzg3YzRoY0NhUUNmTkJUUE5XS0JKcEdBZU0xWUtXcW1PdkVNYU9hRGNleWhNazdFMUtYYQo2SFlDcFRYcVA0Rkd2cTVnbW1rSFZZcGRWa3d1ZWl3Q2VybllxTzYvcEVId2FFRUlRNHFWaFJZZDR0b0dleldRCkh0YUk0RHpDUUZkVkZVeUdMVUFkejFEZWNmU0lCZCtTOVlOMVNwY0NnWUJhTmlpb1p1NHNYYlBHbHdBaWcrVnYKV3p0MWJQVjF3cHRaTXVraFhJOE5KemVoRXFiamJJWXdoUllkVVhqRzNGY2xER25LTHR6UHg5d2tpSWNhbkt0TApPTnpGSVZiZXdLbHFCbFJJdjQxQjl4bEFDSmh3bDJ0dDM3TEs4QkxPYTlmdFZiM1dKUWJ3cWMzd3NOY2c4SUdyCnJQSjliYnptQnFNbWR4QjFiMzkzOVFLQmdHQVFxeVNtYk9sMmJaeldDZDJTZFQ2VWFQSTAyNTYwSWMyQVRyVGoKekQwdmt5TlhLMkZlcDlxNmY1eFA5TU5qMk9DTGZkL0hJcEhqZThJdXFTQ295cVh1dXREQnh2NDZtNGZxRll4TwpSc0NSTm15TW55eWFtVTFHVXgzei9WZXAySDNobUR4dVM4cE4yOFRzaU55Mm00THRSQ1hSaWo3Z3lXZ0tEeUt2CmJab3hBb0dBRndIeWNFVUF5WGFCaWVNTHU5VlFEbzFRbXN2dnAwcjQ3T0djS0NaSjN4RW11c2pYUC9EOWhNek4KNXN1YzNSYTBJSG1Fc0NLUDVYd0lCNUg3ci9XaE1JOUtkR21Tb2RwM0VYaGJIRk5OQ0Q2UmN1eThaUUdlcHFVLwpaVGZEZXhqdnc2cGJiS3Zla2pob3NhMU14ZFBjTWs0YVo3QjVSaFBuZjJjdjduelpmanc9Ci0tLS0tRU5EIFJTQSBQUklWQVRFIEtFWS0tLS0t
+
+---
+# Source: linkerd-viz/templates/prometheus.yaml
+###
+### Prometheus
+###
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: prometheus-config
+  namespace: default
+  labels:
+    linkerd.io/extension: viz
+    component: prometheus
+    namespace: default
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+data:
+  prometheus.yml: |-
+    global:
+      evaluation_interval: 10s
+      scrape_interval: 10s
+      scrape_timeout: 10s
+
+    rule_files:
+    - /etc/prometheus/*_rules.yml
+    - /etc/prometheus/*_rules.yaml
+
+    scrape_configs:
+    - job_name: 'prometheus'
+      static_configs:
+      - targets: ['localhost:9090']
+
+    #  Required for: https://grafana.com/grafana/dashboards/315
+    - job_name: 'kubernetes-nodes-cadvisor'
+      scheme: https
+      tls_config:
+        ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        insecure_skip_verify: true
+      bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+      kubernetes_sd_configs:
+      - role: node
+      relabel_configs:
+      - action: labelmap
+        regex: __meta_kubernetes_node_label_(.+)
+      - target_label: __address__
+        replacement: kubernetes.default.svc:443
+      - source_labels: [__meta_kubernetes_node_name]
+        regex: (.+)
+        target_label: __metrics_path__
+        replacement: /api/v1/nodes/$1/proxy/metrics/cadvisor
+      metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: '(container|machine)_(cpu|memory|network|fs)_(.+)'
+        action: keep
+      - source_labels: [__name__]
+        regex: 'container_memory_failures_total' # unneeded large metric
+        action: drop
+
+    - job_name: 'linkerd-controller'
+      kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names:
+          - 'linkerd'
+          - 'default'
+      relabel_configs:
+      - source_labels:
+        - __meta_kubernetes_pod_container_port_name
+        action: keep
+        regex: admin-http
+      - source_labels: [__meta_kubernetes_pod_container_name]
+        action: replace
+        target_label: component
+
+    - job_name: 'linkerd-service-mirror'
+      kubernetes_sd_configs:
+      - role: pod
+      relabel_configs:
+      - source_labels:
+        - __meta_kubernetes_pod_label_component
+        - __meta_kubernetes_pod_container_port_name
+        action: keep
+        regex: linkerd-service-mirror;admin-http$
+      - source_labels: [__meta_kubernetes_pod_container_name]
+        action: replace
+        target_label: component
+
+    - job_name: 'linkerd-proxy'
+      kubernetes_sd_configs:
+      - role: pod
+      relabel_configs:
+      - source_labels:
+        - __meta_kubernetes_pod_container_name
+        - __meta_kubernetes_pod_container_port_name
+        - __meta_kubernetes_pod_label_linkerd_io_control_plane_ns
+        action: keep
+        regex: ^linkerd-proxy;linkerd-admin;linkerd$
+      - source_labels: [__meta_kubernetes_namespace]
+        action: replace
+        target_label: namespace
+      - source_labels: [__meta_kubernetes_pod_name]
+        action: replace
+        target_label: pod
+      # special case k8s' "job" label, to not interfere with prometheus' "job"
+      # label
+      # __meta_kubernetes_pod_label_linkerd_io_proxy_job=foo =>
+      # k8s_job=foo
+      - source_labels: [__meta_kubernetes_pod_label_linkerd_io_proxy_job]
+        action: replace
+        target_label: k8s_job
+      # drop __meta_kubernetes_pod_label_linkerd_io_proxy_job
+      - action: labeldrop
+        regex: __meta_kubernetes_pod_label_linkerd_io_proxy_job
+      # __meta_kubernetes_pod_label_linkerd_io_proxy_deployment=foo =>
+      # deployment=foo
+      - action: labelmap
+        regex: __meta_kubernetes_pod_label_linkerd_io_proxy_(.+)
+      # drop all labels that we just made copies of in the previous labelmap
+      - action: labeldrop
+        regex: __meta_kubernetes_pod_label_linkerd_io_proxy_(.+)
+      # __meta_kubernetes_pod_label_linkerd_io_foo=bar =>
+      # foo=bar
+      - action: labelmap
+        regex: __meta_kubernetes_pod_label_linkerd_io_(.+)
+      # Copy all pod labels to tmp labels
+      - action: labelmap
+        regex: __meta_kubernetes_pod_label_(.+)
+        replacement: __tmp_pod_label_$1
+      # Take `linkerd_io_` prefixed labels and copy them without the prefix
+      - action: labelmap
+        regex: __tmp_pod_label_linkerd_io_(.+)
+        replacement:  __tmp_pod_label_$1
+      # Drop the `linkerd_io_` originals
+      - action: labeldrop
+        regex: __tmp_pod_label_linkerd_io_(.+)
+      # Copy tmp labels into real labels
+      - action: labelmap
+        regex: __tmp_pod_label_(.+)
+
+---
+# Source: linkerd-viz/templates/metrics-api-rbac.yaml
+###
+### Metrics API RBAC
+###
+kind: ClusterRole
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: linkerd-default-metrics-api
+  labels:
+    linkerd.io/extension: viz
+    component: metrics-api
+rules:
+- apiGroups: ["extensions", "apps"]
+  resources: ["daemonsets", "deployments", "replicasets", "statefulsets"]
+  verbs: ["list", "get", "watch"]
+- apiGroups: ["extensions", "batch"]
+  resources: ["cronjobs", "jobs"]
+  verbs: ["list" , "get", "watch"]
+- apiGroups: [""]
+  resources: ["pods", "endpoints", "services", "replicationcontrollers", "namespaces"]
+  verbs: ["list", "get", "watch"]
+- apiGroups: ["linkerd.io"]
+  resources: ["serviceprofiles"]
+  verbs: ["list", "get", "watch"]
+- apiGroups: ["policy.linkerd.io"]
+  resources: ["servers", "serverauthorizations", "authorizationpolicies", "httproutes"]
+  verbs: ["list", "get"]
+
+---
+# Source: linkerd-viz/templates/prometheus-rbac.yaml
+###
+### Prometheus RBAC
+###
+kind: ClusterRole
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: linkerd-default-prometheus
+  labels:
+    linkerd.io/extension: viz
+    component: prometheus
+rules:
+- apiGroups: [""]
+  resources: ["nodes", "nodes/proxy", "pods"]
+  verbs: ["get", "list", "watch"]
+
+---
+# Source: linkerd-viz/templates/tap-injector-rbac.yaml
+###
+### Tap Injector RBAC
+###
+kind: ClusterRole
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: linkerd-tap-injector
+  labels:
+    linkerd.io/extension: viz
+rules:
+- apiGroups: [""]
+  resources: ["namespaces"]
+  verbs: ["get", "list", "watch"]
+
+---
+# Source: linkerd-viz/templates/tap-rbac.yaml
+###
+### Tap RBAC
+###
+kind: ClusterRole
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: linkerd-default-tap
+  labels:
+    linkerd.io/extension: viz
+    component: tap
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "replicationcontrollers", "namespaces", "nodes"]
+  verbs: ["list", "get", "watch"]
+- apiGroups: ["extensions", "apps"]
+  resources: ["daemonsets", "deployments", "replicasets", "statefulsets"]
+  verbs: ["list", "get", "watch"]
+- apiGroups: ["extensions", "batch"]
+  resources: ["cronjobs", "jobs"]
+  verbs: ["list" , "get", "watch"]
+
+---
+# Source: linkerd-viz/templates/tap-rbac.yaml
+kind: ClusterRole
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: linkerd-default-tap-admin
+  labels:
+    linkerd.io/extension: viz
+    component: tap
+rules:
+- apiGroups: [""]
+  resources: ["namespaces"]
+  verbs: ["list"]
+- apiGroups: ["tap.linkerd.io"]
+  resources: ["*"]
+  verbs: ["watch"]
+
+---
+# Source: linkerd-viz/templates/web-rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: linkerd-default-web-check
+  labels:
+    linkerd.io/extension: viz
+    component: web
+rules:
+- apiGroups: ["rbac.authorization.k8s.io"]
+  resources: ["clusterroles", "clusterrolebindings"]
+  verbs: ["list"]
+- apiGroups: ["apiextensions.k8s.io"]
+  resources: ["customresourcedefinitions"]
+  verbs: ["list"]
+- apiGroups: ["admissionregistration.k8s.io"]
+  resources: ["mutatingwebhookconfigurations", "validatingwebhookconfigurations"]
+  verbs: ["list"]
+- apiGroups: ["linkerd.io"]
+  resources: ["serviceprofiles"]
+  verbs: ["list"]
+- apiGroups: [""]
+  resources: ["nodes", "pods", "services"]
+  verbs: ["list"]
+- apiGroups: ["apiregistration.k8s.io"]
+  resources: ["apiservices"]
+  verbs: ["get"]
+
+---
+# Source: linkerd-viz/templates/web-rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: linkerd-default-web-api
+  labels:
+    linkerd.io/extension: viz
+    component: web
+rules:
+- apiGroups: [""]
+  resources: ["namespaces"]
+  verbs: ["list"]
+
+---
+# Source: linkerd-viz/templates/metrics-api-rbac.yaml
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: linkerd-default-metrics-api
+  labels:
+    linkerd.io/extension: viz
+    component: metrics-api
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: linkerd-default-metrics-api
+subjects:
+- kind: ServiceAccount
+  name: metrics-api
+  namespace: default
+
+---
+# Source: linkerd-viz/templates/prometheus-rbac.yaml
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: linkerd-default-prometheus
+  labels:
+    linkerd.io/extension: viz
+    component: prometheus
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: linkerd-default-prometheus
+subjects:
+- kind: ServiceAccount
+  name: prometheus
+  namespace: default
+
+---
+# Source: linkerd-viz/templates/tap-injector-rbac.yaml
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: linkerd-tap-injector
+  labels:
+    linkerd.io/extension: viz
+subjects:
+- kind: ServiceAccount
+  name: tap-injector
+  namespace: default
+roleRef:
+  kind: ClusterRole
+  name: linkerd-tap-injector
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# Source: linkerd-viz/templates/tap-rbac.yaml
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: linkerd-default-tap
+  labels:
+    linkerd.io/extension: viz
+    component: tap
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: linkerd-default-tap
+subjects:
+- kind: ServiceAccount
+  name: tap
+  namespace: default
+
+---
+# Source: linkerd-viz/templates/tap-rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: linkerd-default-tap-auth-delegator
+  labels:
+    linkerd.io/extension: viz
+    component: tap
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:auth-delegator
+subjects:
+- kind: ServiceAccount
+  name: tap
+  namespace: default
+
+---
+# Source: linkerd-viz/templates/web-rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: linkerd-default-web-check
+  labels:
+    linkerd.io/extension: viz
+    component: web
+roleRef:
+  kind: ClusterRole
+  name: linkerd-default-web-check
+  apiGroup: rbac.authorization.k8s.io
+subjects:
+- kind: ServiceAccount
+  name: web
+  namespace: default
+
+---
+# Source: linkerd-viz/templates/web-rbac.yaml
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: linkerd-default-web-admin
+  labels:
+    linkerd.io/extension: viz
+    component: web
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: linkerd-default-tap-admin
+subjects:
+- kind: ServiceAccount
+  name: web
+  namespace: default
+
+---
+# Source: linkerd-viz/templates/web-rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: linkerd-default-web-api
+  labels:
+    linkerd.io/extension: viz
+    component: web
+roleRef:
+  kind: ClusterRole
+  name: linkerd-default-web-api
+  apiGroup: rbac.authorization.k8s.io
+subjects:
+- kind: ServiceAccount
+  name: web
+  namespace: default
+
+---
+# Source: linkerd-viz/templates/web-rbac.yaml
+###
+### Web RBAC
+###
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: web
+  namespace: linkerd
+  labels:
+    linkerd.io/extension: viz
+    component: web
+    namespace: linkerd
+rules:
+- apiGroups: [""]
+  resources: ["configmaps"]
+  verbs: ["get"]
+  resourceNames: ["linkerd-config"]
+- apiGroups: [""]
+  resources: ["namespaces", "configmaps"]
+  verbs: ["get"]
+- apiGroups: [""]
+  resources: ["serviceaccounts", "pods"]
+  verbs: ["list"]
+- apiGroups: ["apps"]
+  resources: ["replicasets"]
+  verbs: ["list"]
+
+---
+# Source: linkerd-viz/templates/tap-rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: linkerd-default-tap-auth-reader
+  namespace: kube-system
+  labels:
+    linkerd.io/extension: viz
+    component: tap
+    namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: extension-apiserver-authentication-reader
+subjects:
+- kind: ServiceAccount
+  name: tap
+  namespace: default
+
+---
+# Source: linkerd-viz/templates/web-rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: web
+  namespace: linkerd
+  labels:
+    linkerd.io/extension: viz
+    component: web
+    namespace: linkerd
+roleRef:
+  kind: Role
+  name: web
+  apiGroup: rbac.authorization.k8s.io
+subjects:
+- kind: ServiceAccount
+  name: web
+  namespace: default
+
+---
+# Source: linkerd-viz/templates/metrics-api.yaml
+###
+### Metrics API
+###
+kind: Service
+apiVersion: v1
+metadata:
+  name: metrics-api
+  namespace: default
+  labels:
+    linkerd.io/extension: viz
+    component: metrics-api
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    linkerd.io/inject: enabled
+spec:
+  type: ClusterIP
+  selector:
+    linkerd.io/extension: viz
+    component: metrics-api
+  ports:
+  - name: http
+    port: 8085
+    targetPort: 8085
+
+---
+# Source: linkerd-viz/templates/prometheus.yaml
+kind: Service
+apiVersion: v1
+metadata:
+  name: prometheus
+  namespace: default
+  labels:
+    linkerd.io/extension: viz
+    component: prometheus
+    namespace: default
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    linkerd.io/inject: enabled
+spec:
+  type: ClusterIP
+  selector:
+    linkerd.io/extension: viz
+    component: prometheus
+  ports:
+  - name: admin-http
+    port: 9090
+    targetPort: 9090
+
+---
+# Source: linkerd-viz/templates/tap-injector.yaml
+###
+### Tap Injector
+###
+kind: Service
+apiVersion: v1
+metadata:
+  name: tap-injector
+  namespace: default
+  labels:
+    linkerd.io/extension: viz
+    component: tap-injector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    linkerd.io/inject: enabled
+spec:
+  type: ClusterIP
+  selector:
+    linkerd.io/extension: viz
+    component: tap-injector
+  ports:
+  - name: tap-injector
+    port: 443
+    targetPort: tap-injector
+
+---
+# Source: linkerd-viz/templates/tap.yaml
+###
+### Tap
+###
+kind: Service
+apiVersion: v1
+metadata:
+  name: tap
+  namespace: default
+  labels:
+    linkerd.io/extension: viz
+    component: tap
+    namespace: default
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    linkerd.io/inject: enabled
+spec:
+  type: ClusterIP
+  selector:
+    linkerd.io/extension: viz
+    component: tap
+  ports:
+  - name: grpc
+    port: 8088
+    targetPort: 8088
+  - name: apiserver
+    port: 443
+    targetPort: apiserver
+
+---
+# Source: linkerd-viz/templates/web.yaml
+###
+### Web
+###
+kind: Service
+apiVersion: v1
+metadata:
+  name: web
+  namespace: default
+  labels:
+    linkerd.io/extension: viz
+    component: web
+    namespace: default
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    
+    linkerd.io/inject: enabled
+spec:
+  type: ClusterIP
+  selector:
+    linkerd.io/extension: viz
+    component: web
+  ports:
+  - name: http
+    port: 8084
+    targetPort: 8084
+  - name: admin-http
+    port: 9994
+    targetPort: 9994
+
+---
+# Source: linkerd-viz/templates/metrics-api.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    linkerd.io/inject: enabled
+    config.linkerd.io/proxy-await: "enabled"
+  labels:
+    linkerd.io/extension: viz
+    app.kubernetes.io/name: metrics-api
+    app.kubernetes.io/part-of: Linkerd
+    app.kubernetes.io/version: stable-2.14.10
+    component: metrics-api
+  name: metrics-api
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      linkerd.io/extension: viz
+      component: metrics-api
+  template:
+    metadata:
+      annotations:
+        checksum/config: c7b62ca668afea406bccbd1c2a66d99d9151d3da9b95f745c035c39119aa13ea
+        linkerd.io/created-by: linkerd/helm stable-2.14.10
+        linkerd.io/inject: enabled
+        config.alpha.linkerd.io/proxy-wait-before-exit-seconds: "0"
+        cluster-autoscaler.kubernetes.io/safe-to-evict: "true"
+      labels:
+        linkerd.io/extension: viz
+        component: metrics-api
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      
+      containers:
+      - args:
+        - -controller-namespace=linkerd
+        - -log-level=info
+        - -log-format=plain
+        - -cluster-domain=cluster.local
+        - -prometheus-url=http://prometheus.default.svc.cluster.local:9090
+        - -enable-pprof=false
+        image: cr.l5d.io/linkerd/metrics-api:stable-2.14.10
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /ping
+            port: 9995
+          initialDelaySeconds: 10
+        name: metrics-api
+        ports:
+        - containerPort: 8085
+          name: http
+        - containerPort: 9995
+          name: admin-http
+        readinessProbe:
+          failureThreshold: 7
+          httpGet:
+            path: /ready
+            port: 9995
+        resources:
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          runAsUser: 2103
+          seccompProfile:
+            type: RuntimeDefault
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: metrics-api
+
+---
+# Source: linkerd-viz/templates/prometheus.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    linkerd.io/inject: enabled
+    config.linkerd.io/proxy-await: "enabled"
+  labels:
+    linkerd.io/extension: viz
+    app.kubernetes.io/name: prometheus
+    app.kubernetes.io/part-of: Linkerd
+    app.kubernetes.io/version: stable-2.14.10
+    component: prometheus
+    namespace: default
+  name: prometheus
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      linkerd.io/extension: viz
+      component: prometheus
+      namespace: default
+  template:
+    metadata:
+      annotations:
+        linkerd.io/created-by: linkerd/helm stable-2.14.10
+        linkerd.io/inject: enabled
+        config.alpha.linkerd.io/proxy-wait-before-exit-seconds: "0"
+      labels:
+        linkerd.io/extension: viz
+        component: prometheus
+        namespace: default
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+      - args:
+        - --log.level=info
+        - --log.format=logfmt
+        - --config.file=/etc/prometheus/prometheus.yml
+        - --storage.tsdb.path=/data
+        - --storage.tsdb.retention.time=6h
+        image: prom/prometheus:v2.48.0
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /-/healthy
+            port: 9090
+          initialDelaySeconds: 30
+          timeoutSeconds: 30
+        name: prometheus
+        ports:
+        - containerPort: 9090
+          name: admin-http
+        readinessProbe:
+          httpGet:
+            path: /-/ready
+            port: 9090
+          initialDelaySeconds: 30
+          timeoutSeconds: 30
+        resources:
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 65534
+          runAsGroup: 65534
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - mountPath: /data
+          name: data
+        - mountPath: /etc/prometheus/prometheus.yml
+          name: prometheus-config
+          subPath: prometheus.yml
+          readOnly: true
+      securityContext:
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: prometheus
+      volumes:
+      - name: data
+        emptyDir: {}
+      - configMap:
+          name: prometheus-config
+        name: prometheus-config
+
+---
+# Source: linkerd-viz/templates/tap-injector.yaml
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    linkerd.io/inject: enabled
+    config.linkerd.io/proxy-await: "enabled"
+  labels:
+    linkerd.io/extension: viz
+    app.kubernetes.io/name: tap-injector
+    app.kubernetes.io/part-of: Linkerd
+    component: tap-injector
+  name: tap-injector
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      component: tap-injector
+  template:
+    metadata:
+      annotations:
+        checksum/config: 1ebc1cbc904abbf1ef3569787020960c06387b020f56f7360992a9b373fdcb74
+        linkerd.io/created-by: linkerd/helm stable-2.14.10
+        linkerd.io/inject: enabled
+        config.alpha.linkerd.io/proxy-wait-before-exit-seconds: "0"
+        cluster-autoscaler.kubernetes.io/safe-to-evict: "true"
+      labels:
+        linkerd.io/extension: viz
+        component: tap-injector
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      
+      containers:
+      - args:
+        - injector
+        - -tap-service-name=tap.default.serviceaccount.identity.linkerd.cluster.local
+        - -log-level=info
+        - -log-format=plain
+        - -enable-pprof=false
+        image: cr.l5d.io/linkerd/tap:stable-2.14.10
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /ping
+            port: 9995
+          initialDelaySeconds: 10
+        name: tap-injector
+        ports:
+        - containerPort: 8443
+          name: tap-injector
+        - containerPort: 9995
+          name: admin-http
+        readinessProbe:
+          failureThreshold: 7
+          httpGet:
+            path: /ready
+            port: 9995
+        resources:
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 2103
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - mountPath: /var/run/linkerd/tls
+          name: tls
+          readOnly: true
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: tap-injector
+      volumes:
+      - name: tls
+        secret:
+          secretName: tap-injector-k8s-tls
+
+---
+# Source: linkerd-viz/templates/tap.yaml
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    linkerd.io/inject: enabled
+    config.linkerd.io/proxy-await: "enabled"
+  labels:
+    linkerd.io/extension: viz
+    app.kubernetes.io/name: tap
+    app.kubernetes.io/part-of: Linkerd
+    app.kubernetes.io/version: stable-2.14.10
+    component: tap
+    namespace: default
+  name: tap
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      linkerd.io/extension: viz
+      component: tap
+      namespace: default
+  template:
+    metadata:
+      annotations:
+        checksum/config: ccdca2b48618c68fb2c621e9715c675845fd14da12054ce115da79f4fc061a1c
+        linkerd.io/created-by: linkerd/helm stable-2.14.10
+        linkerd.io/inject: enabled
+        config.alpha.linkerd.io/proxy-wait-before-exit-seconds: "0"
+        cluster-autoscaler.kubernetes.io/safe-to-evict: "true"
+      labels:
+        linkerd.io/extension: viz
+        component: tap
+        namespace: default
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      
+      containers:
+      - args:
+        - api
+        - -api-namespace=linkerd
+        - -log-level=info
+        - -log-format=plain
+        - -identity-trust-domain=cluster.local
+        - -enable-pprof=false
+        image: cr.l5d.io/linkerd/tap:stable-2.14.10
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /ping
+            port: 9998
+          initialDelaySeconds: 10
+        name: tap
+        ports:
+        - containerPort: 8088
+          name: grpc
+        - containerPort: 8089
+          name: apiserver
+        - containerPort: 9998
+          name: admin-http
+        readinessProbe:
+          failureThreshold: 7
+          httpGet:
+            path: /ready
+            port: 9998
+        resources:
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 2103
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - mountPath: /var/run/linkerd/tls
+          name: tls
+          readOnly: true
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: tap
+      volumes:
+      - name: tls
+        secret:
+          secretName: tap-k8s-tls
+
+---
+# Source: linkerd-viz/templates/web.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    linkerd.io/inject: enabled
+    config.linkerd.io/proxy-await: "enabled"
+  labels:
+    linkerd.io/extension: viz
+    app.kubernetes.io/name: web
+    app.kubernetes.io/part-of: Linkerd
+    app.kubernetes.io/version: stable-2.14.10
+    component: web
+    namespace: default
+  name: web
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      linkerd.io/extension: viz
+      component: web
+      namespace: default
+  template:
+    metadata:
+      annotations:
+        linkerd.io/created-by: linkerd/helm stable-2.14.10
+        linkerd.io/inject: enabled
+        config.alpha.linkerd.io/proxy-wait-before-exit-seconds: "0"
+        cluster-autoscaler.kubernetes.io/safe-to-evict: "true"
+      labels:
+        linkerd.io/extension: viz
+        component: web
+        namespace: default
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+      - args:
+        - -linkerd-metrics-api-addr=metrics-api.default.svc.cluster.local:8085
+        - -cluster-domain=cluster.local
+        - -controller-namespace=linkerd
+        - -log-level=info
+        - -log-format=plain
+        - -enforced-host=^(localhost|127\.0\.0\.1|web\.default\.svc\.cluster\.local|web\.default\.svc|\[::1\])(:\d+)?$
+        - -enable-pprof=false
+        image: cr.l5d.io/linkerd/web:stable-2.14.10
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /ping
+            port: 9994
+          initialDelaySeconds: 10
+        name: web
+        ports:
+        - containerPort: 8084
+          name: http
+        - containerPort: 9994
+          name: admin-http
+        readinessProbe:
+          failureThreshold: 7
+          httpGet:
+            path: /ready
+            port: 9994
+        resources:
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 2103
+          seccompProfile:
+            type: RuntimeDefault
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: web
+
+---
+# Source: linkerd-viz/templates/tap-rbac.yaml
+apiVersion: apiregistration.k8s.io/v1
+kind: APIService
+metadata:
+  name: v1alpha1.tap.linkerd.io
+  labels:
+    linkerd.io/extension: viz
+    component: tap
+spec:
+  group: tap.linkerd.io
+  version: v1alpha1
+  groupPriorityMinimum: 1000
+  versionPriority: 100
+  service:
+    name: tap
+    namespace: default
+  caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURHVENDQWdHZ0F3SUJBZ0lRYWRvSCtOTVVSc0lBcnVmWVVrb0hPekFOQmdrcWhraUc5dzBCQVFzRkFEQWEKTVJnd0ZnWURWUVFERXc5MFlYQXVaR1ZtWVhWc2RDNXpkbU13SGhjTk1qWXhNakEwTVRJME9EUXdXaGNOTWpjeApNakEwTVRJME9EUXdXakFhTVJnd0ZnWURWUVFERXc5MFlYQXVaR1ZtWVhWc2RDNXpkbU13Z2dFaU1BMEdDU3FHClNJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUJBUUM0VzVTZHZSTU1GbjBaSnFBOWpvZXZSMVJzcUFsQ1FnRVEKYnhnamZodFVBV21qZGt3NDQ1ZkJLU3JNOFpVMmtMS1hGL1d5dWFLYWhRMy9aNlVqK1ZiL0l3UHhNSFd4UWl1ZQpxMXhReXJTKzRBdHJiTVhMRUhKcmxtNDNRYWdCekdTNHZuZVErN1FBcHJERmt0RDhDb2F3K3RaKzl6VHpxKzI1CitCMWNsNG14RHRrQ0t3RE1Vc3BhZnloNnE1Unl2bnVwbW9LRUpqNkdkU2xob1VIWFBHQ1lzTjlSTFZ5amNyUE8KanVaZVJVVXlVRG5hV1Z1YzFJK1JYU0FCSlNDS0w2bkxmZWdWYTdKZ3h0UG12cmduR05uVHhua2RVMFRYKzRmZgpNTjl5NCtITTNxRWo1aVcvUkxNYVNMOEg4dmZPRHZsS0MwcmlrK1BlSlJDZWk2L3FVbFNSQWdNQkFBR2pXekJaCk1BNEdBMVVkRHdFQi93UUVBd0lGb0RBZEJnTlZIU1VFRmpBVUJnZ3JCZ0VGQlFjREFRWUlLd1lCQlFVSEF3SXcKREFZRFZSMFRBUUgvQkFJd0FEQWFCZ05WSFJFRUV6QVJnZzkwWVhBdVpHVm1ZWFZzZEM1emRtTXdEUVlKS29aSQpodmNOQVFFTEJRQURnZ0VCQUlyRWhlR1RmR1hxWW1RTmYwTmhHTUwwMFRrbGE0UmVzVDg1aHhWZ2o0b1FvVnFPClBVSWF1MFNHWVNvYXMzQnhTV3pjcDg0aHZHWHM2VTNrSlNOWUh6WDJuUTlmTHpoTzFhdU1GWHV3OU9OQWp5WnQKQkEwOFd4dFZEMk16OEpTS21pY1oxL0lUdmdlRURRajAxdWswRkFJeWRWajVGVVdoS2RBNUZvM2p6M3JDUjZiUgpBa3FLc1RSM3pDTkFEcVFoMnVjemhvOC96a25Ob1VEOTlPZWJJcUZDRzZjQ1hYS012UVc5WGxhNW1DcXpYWGtiCnU1c1VzdWZHQ1JBencvYWdHOE5xUXpybHNRWW1MMWpNcmIwV0RVY2I4ZW00VHdXVS92ZTN3MEZ0L3IrcDV0dEgKdTJGQ1ZBZ2FkOGpSNnlDYmV5bHVrN25jdkxLc0xaSGpiRGxpWGxVPQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0t
+
+---
+# Source: linkerd-viz/templates/tap-injector-rbac.yaml
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingWebhookConfiguration
+metadata:
+  name: linkerd-tap-injector-webhook-config
+  labels:
+    linkerd.io/extension: viz
+webhooks:
+- name: tap-injector.linkerd.io
+  clientConfig:
+    service:
+      name: tap-injector
+      namespace: default
+      path: "/"
+    caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUROVENDQWgyZ0F3SUJBZ0lSQVAyY0R6THBEd3cvSWxsVTZXVEhHa1V3RFFZSktvWklodmNOQVFFTEJRQXcKSXpFaE1COEdBMVVFQXhNWWRHRndMV2x1YW1WamRHOXlMbVJsWm1GMWJIUXVjM1pqTUI0WERUSTJNVEl3TkRFeQpORGcwTUZvWERUSTNNVEl3TkRFeU5EZzBNRm93SXpFaE1COEdBMVVFQXhNWWRHRndMV2x1YW1WamRHOXlMbVJsClptRjFiSFF1YzNaak1JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBUThBTUlJQkNnS0NBUUVBMTUwMGpRNXkKRms2MGpPQ0xjVDZ4YzMybWJ1blkxaWFpN09tYVBuNkJkSGRDWUk1WU8xVFIwRnprSkc4ZWthZmk5WTVtKzhkZQpCNmhkc3pJNldPejFCSDhhaEFGaktzWVk2SkVQMVFnUjZvMVB5VWJEd2pGZXBoSW1SUzZWU0N5TS80RlBLNmcwCkJSWlMxK3JIUFh1SDZ1QmIvQnE1U3dab2R0L3VrL3RKZHQ3QWg0bkJrUHNkQTZOakxiK0UwWkZRUmhZMTdYNTIKODdXSzZBeDI1eUNpdWU1T3hmaUNGYStPUS9NelpSVnk0QXQ3UDJjZkprUWlMNjBXbCt2WWp2dWpKT2ZsOURTdwo1Vkd5aWNCMFVlaGdoYVMrWlJGRit2NjJHV2twNSs4WFBYZU5oZ3RuL3NDaTZ4cHJDeDBzK1dSVVNHcVBRa0ZVCjk2dGRWajFTc1MzeDRRSURBUUFCbzJRd1lqQU9CZ05WSFE4QkFmOEVCQU1DQmFBd0hRWURWUjBsQkJZd0ZBWUkKS3dZQkJRVUhBd0VHQ0NzR0FRVUZCd01DTUF3R0ExVWRFd0VCL3dRQ01BQXdJd1lEVlIwUkJCd3dHb0lZZEdGdwpMV2x1YW1WamRHOXlMbVJsWm1GMWJIUXVjM1pqTUEwR0NTcUdTSWIzRFFFQkN3VUFBNElCQVFDUVlXSXVtSnNLCnRlZGpNL2RiTUxld1JaTm91RDlIQS9pSUdyYUwvSzBnUzZSVndOOHoyWFZZcnd3ajZpRHAyYnBRT3cxSHFEWEsKK2tqTlZzWFpCeW1YbEgwTzg4TGRxRE5LMmFRa1ZtUk96eFRNS08vUm5zQ1lzT0dzc0RjckpNNmVSTHZNOEFwUApsSVEzU1h5dUpHUU0zd3hZSTVWdzJkNFJtWVRrZFNaekFuU0hUak8rcFEzQXI4dHl5VmlLWXhYd091dGlNYzNZCjl1eW45YkRXQzdkM0Y2LzQrWXpjVG9wRlRDaTlQNEZZOWsyQk9lenBQUE55c21ha2N5OVQ1NEhHMjhqbnUvcDUKY3IxOE9qdXF2MnNmTnhwc0tuQWNHR2sxZFZrSjJnaTZDQzlaazBYZXJnQjc5L2gyOWhESXF1K0NmNmMzd2ZwMQptMUpTMUtDRWpOOVIKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQ==
+  failurePolicy: Ignore
+  admissionReviewVersions: ["v1", "v1beta1"]
+  reinvocationPolicy: IfNeeded
+  rules:
+  - operations: [ "CREATE" ]
+    apiGroups: [""]
+    apiVersions: ["v1"]
+    resources: ["pods"]
+  sideEffects: None
+
+---
+# Source: linkerd-viz/templates/metrics-api-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  namespace: default
+  name: metrics-api
+  labels:
+    linkerd.io/extension: viz
+    component: metrics-api
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: metrics-api
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: MeshTLSAuthentication
+    name: metrics-api-web
+
+---
+# Source: linkerd-viz/templates/prometheus-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  namespace: default
+  name: prometheus-admin
+  labels:
+    linkerd.io/extension: viz
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: prometheus-admin
+  requiredAuthenticationRefs:
+    - kind: ServiceAccount
+      name: metrics-api
+      namespace: default
+
+---
+# Source: linkerd-viz/templates/tap-injector-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  namespace: default
+  name: tap-injector
+  labels:
+    linkerd.io/extension: viz
+    component: tap-injector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: tap-injector-webhook
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: NetworkAuthentication
+    name: kube-api-server
+
+---
+# Source: linkerd-viz/templates/tap-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  namespace: default
+  name: tap
+  labels:
+    linkerd.io/extension: viz
+    component: tap
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: tap-api
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: NetworkAuthentication
+    name: kube-api-server
+
+---
+# Source: linkerd-viz/templates/metrics-api-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata:
+  namespace: default
+  name: metrics-api-web
+  labels:
+    linkerd.io/extension: viz
+    component: metrics-api
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  identityRefs:
+  - kind: ServiceAccount
+    name: web
+
+---
+# Source: linkerd-viz/templates/admin-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: NetworkAuthentication
+metadata:
+  namespace: default
+  name: kubelet
+  labels:
+    linkerd.io/extension: viz
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  # Ideally, this should be restricted to the actual set of IPs kubelet uses in
+  # a cluster. This can't easily be discovered.
+  networks:
+  - cidr: "0.0.0.0/0"
+  - cidr: "::/0"
+
+---
+# Source: linkerd-viz/templates/tap-injector-policy.yaml
+apiVersion: policy.linkerd.io/v1alpha1
+kind: NetworkAuthentication
+metadata:
+  namespace: default
+  name: kube-api-server
+  labels:
+    linkerd.io/extension: viz
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  # Ideally, this should be restricted to the actual set of IPs the kubelet API
+  # server uses for webhooks in a cluster. This can't easily be discovered.
+  networks:
+  - cidr: "0.0.0.0/0"
+  - cidr: "::/0"
+
+---
+# Source: linkerd-viz/templates/metrics-api-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: metrics-api
+  labels:
+    linkerd.io/extension: viz
+    component: metrics-api
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      linkerd.io/extension: viz
+      component: metrics-api
+  port: http
+  proxyProtocol: HTTP/1
+
+---
+# Source: linkerd-viz/templates/prometheus-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: prometheus-admin
+  labels:
+    linkerd.io/extension: viz
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      linkerd.io/extension: viz
+      component: prometheus
+      namespace: default
+  port: admin-http
+  proxyProtocol: HTTP/1
+
+---
+# Source: linkerd-viz/templates/tap-injector-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: tap-injector-webhook
+  labels:
+    linkerd.io/extension: viz
+    component: tap-injector
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      linkerd.io/extension: viz
+      component: tap-injector
+  port: tap-injector
+  proxyProtocol: TLS
+
+---
+# Source: linkerd-viz/templates/tap-policy.yaml
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  namespace: default
+  name: tap-api
+  labels:
+    linkerd.io/extension: viz
+    component: tap
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+spec:
+  podSelector:
+    matchLabels:
+      linkerd.io/extension: viz
+      component: tap
+  port: apiserver
+  proxyProtocol: TLS
+
+---
+# Source: linkerd-viz/templates/service-profiles.yaml
+apiVersion: linkerd.io/v1alpha2
+kind: ServiceProfile
+metadata:
+  name: metrics-api.default.svc.cluster.local
+  namespace: default
+  labels:
+    linkerd.io/extension: viz
+spec:
+  routes:
+  - name: POST /api/v1/StatSummary
+    condition:
+      method: POST
+      pathRegex: /api/v1/StatSummary
+  - name: POST /api/v1/TopRoutes
+    condition:
+      method: POST
+      pathRegex: /api/v1/TopRoutes
+  - name: POST /api/v1/ListPods
+    condition:
+      method: POST
+      pathRegex: /api/v1/ListPods
+  - name: POST /api/v1/ListServices
+    condition:
+      method: POST
+      pathRegex: /api/v1/ListServices
+  - name: POST /api/v1/SelfCheck
+    condition:
+      method: POST
+      pathRegex: /api/v1/SelfCheck
+  - name: POST /api/v1/Gateways
+    condition:
+      method: POST
+      pathRegex: /api/v1/Gateways
+  - name: POST /api/v1/Edges
+    condition:
+      method: POST
+      pathRegex: /api/v1/Edges
+
+---
+# Source: linkerd-viz/templates/service-profiles.yaml
+apiVersion: linkerd.io/v1alpha2
+kind: ServiceProfile
+metadata:
+  name: prometheus.default.svc.cluster.local
+  namespace: default
+  labels:
+    linkerd.io/extension: viz
+spec:
+  routes:
+  - name: POST /api/v1/query
+    condition:
+      method: POST
+      pathRegex: /api/v1/query
+  - name: GET /api/v1/query_range
+    condition:
+      method: GET
+      pathRegex: /api/v1/query_range
+  - name: GET /api/v1/series
+    condition:
+      method: GET
+      pathRegex: /api/v1/series
+---
+# Source: linkerd-viz/templates/namespace-metadata-rbac.yaml
+kind: ServiceAccount
+apiVersion: v1
+metadata:
+  labels:
+    linkerd.io/extension: viz
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    "helm.sh/hook": post-install
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  name: namespace-metadata
+  namespace: default
+
+---
+# Source: linkerd-viz/templates/namespace-metadata-rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  labels:
+    linkerd.io/extension: viz
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    "helm.sh/hook": post-install
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  name: namespace-metadata
+  namespace: default
+rules:
+- apiGroups: [""]
+  resources: ["namespaces"]
+  verbs: ["get", "patch"]
+  resourceNames: ["default"]
+
+---
+# Source: linkerd-viz/templates/namespace-metadata-rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    linkerd.io/extension: viz
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    "helm.sh/hook": post-install
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  name: namespace-metadata
+  namespace: default
+roleRef:
+  kind: Role
+  name: namespace-metadata
+  apiGroup: rbac.authorization.k8s.io
+subjects:
+- kind: ServiceAccount
+  name: namespace-metadata
+  namespace: default
+
+---
+# Source: linkerd-viz/templates/namespace-metadata-rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  namespace: linkerd
+  labels:
+    linkerd.io/extension: viz
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    "helm.sh/hook": post-install
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  name: viz-namespace-metadata-linkerd-config
+roleRef:
+  kind: Role
+  name: ext-namespace-metadata-linkerd-config
+  apiGroup: rbac.authorization.k8s.io
+subjects:
+- kind: ServiceAccount
+  name: namespace-metadata
+  namespace: default
+
+---
+# Source: linkerd-viz/templates/namespace-metadata.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  annotations:
+    linkerd.io/created-by: linkerd/helm stable-2.14.10
+    "helm.sh/hook": post-install
+    "helm.sh/hook-weight": "1"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  labels:
+    linkerd.io/extension: viz
+    app.kubernetes.io/name: namespace-metadata
+    app.kubernetes.io/part-of: Linkerd
+    app.kubernetes.io/version: stable-2.14.10
+  name: namespace-metadata
+  namespace: default
+spec:
+  template:
+    metadata:
+      annotations:
+        linkerd.io/created-by: linkerd/helm stable-2.14.10
+        linkerd.io/inject: disabled
+      labels:
+        linkerd.io/extension: viz
+        app.kubernetes.io/name: namespace-metadata
+        app.kubernetes.io/part-of: Linkerd
+        app.kubernetes.io/version: stable-2.14.10
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      restartPolicy: Never
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: namespace-metadata
+      containers:
+      - name: namespace-metadata
+        image: cr.l5d.io/linkerd/extension-init:v0.1.0
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          runAsUser: 2103
+          seccompProfile:
+            type: RuntimeDefault
+        args:
+        - --log-format
+        - plain
+        - --log-level
+        - info
+        - --extension
+        - viz
+        - --namespace
+        - default
+        - --linkerd-namespace
+        - linkerd
+

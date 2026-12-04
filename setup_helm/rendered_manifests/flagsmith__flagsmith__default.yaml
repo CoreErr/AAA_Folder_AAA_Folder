@@ -1,0 +1,715 @@
+---
+# Source: flagsmith/charts/devPostgresql/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: flagsmith-dev-postgresql
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: dev-postgresql
+    helm.sh/chart: devPostgresql-12.5.8
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+automountServiceAccountToken: true
+
+---
+# Source: flagsmith/charts/devPostgresql/templates/secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: flagsmith-dev-postgresql
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: dev-postgresql
+    helm.sh/chart: devPostgresql-12.5.8
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/managed-by: Helm
+type: Opaque
+data:
+  postgres-password: "ZmxhZ3NtaXRo"
+  # We don't auto-generate LDAP password when it's not provided as we do for other passwords
+
+---
+# Source: flagsmith/templates/secrets-api.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  namespace: default
+  name: flagsmith
+  labels:
+    helm.sh/chart: flagsmith-0.85.0
+    app.kubernetes.io/name: flagsmith
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/version: "2.286.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: api
+type: Opaque
+data:
+  DATABASE_URL: "cG9zdGdyZXM6Ly9wb3N0Z3JlczpmbGFnc21pdGhAZmxhZ3NtaXRoLWRldi1wb3N0Z3Jlc3FsLmRlZmF1bHQuc3ZjLmNsdXN0ZXIubG9jYWw6NTQzMi9mbGFnc21pdGg="
+
+---
+# Source: flagsmith/charts/devPostgresql/templates/primary/svc-headless.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: flagsmith-dev-postgresql-hl
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: dev-postgresql
+    helm.sh/chart: devPostgresql-12.5.8
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: primary
+    # Use this annotation in addition to the actual publishNotReadyAddresses
+    # field below because the annotation will stop being respected soon but the
+    # field is broken in some versions of Kubernetes:
+    # https://github.com/kubernetes/kubernetes/issues/58662
+    service.alpha.kubernetes.io/tolerate-unready-endpoints: "true"
+spec:
+  type: ClusterIP
+  clusterIP: None
+  # We want all pods in the StatefulSet to have their addresses published for
+  # the sake of the other Postgresql pods even before they're ready, since they
+  # have to be able to talk to each other in order to become ready.
+  publishNotReadyAddresses: true
+  ports:
+    - name: tcp-postgresql
+      port: 5432
+      targetPort: tcp-postgresql
+  selector:
+    app.kubernetes.io/name: dev-postgresql
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/component: primary
+
+---
+# Source: flagsmith/charts/devPostgresql/templates/primary/svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: flagsmith-dev-postgresql
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: dev-postgresql
+    helm.sh/chart: devPostgresql-12.5.8
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: primary
+spec:
+  type: ClusterIP
+  sessionAffinity: None
+  ports:
+    - name: tcp-postgresql
+      port: 5432
+      targetPort: tcp-postgresql
+      nodePort: null
+  selector:
+    app.kubernetes.io/name: dev-postgresql
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/component: primary
+
+---
+# Source: flagsmith/templates/service-api.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: default
+  name: flagsmith-api
+  labels:
+    helm.sh/chart: flagsmith-0.85.0
+    app.kubernetes.io/name: flagsmith
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/version: "2.286.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: api
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
+      name: http
+    - port: 9100
+      targetPort: 9100
+      protocol: TCP
+      name: prom
+  selector:
+    app.kubernetes.io/name: flagsmith
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/component: api
+
+---
+# Source: flagsmith/templates/service-frontend.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: default
+  name: flagsmith-frontend
+  labels:
+    helm.sh/chart: flagsmith-0.85.0
+    app.kubernetes.io/name: flagsmith
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/version: "2.286.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: frontend
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: 8080
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: flagsmith
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/component: frontend
+
+---
+# Source: flagsmith/templates/service-task-processor.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: default
+  name: flagsmith-task-processor
+  labels:
+    helm.sh/chart: flagsmith-0.85.0
+    app.kubernetes.io/name: flagsmith
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/version: "2.286.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: task-processor
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
+      name: http
+    - port: 9100
+      targetPort: 9100
+      protocol: TCP
+      name: prom
+  selector:
+    app.kubernetes.io/name: flagsmith
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/component: task-processor
+
+---
+# Source: flagsmith/templates/deployment-api.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: default
+  name: flagsmith-api
+  labels:
+    helm.sh/chart: flagsmith-0.85.0
+    app.kubernetes.io/name: flagsmith
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/version: "2.286.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: api
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: flagsmith
+      app.kubernetes.io/instance: flagsmith
+      app.kubernetes.io/component: api
+  replicas: 1
+  template:
+    metadata:
+      annotations:
+        checksum/secrets-api: 35a39c9b5ed72c538094345b76cc2e8dcfd01f90f4c01176b4b34d39a539df3e
+      labels:
+        app.kubernetes.io/name: flagsmith
+        app.kubernetes.io/instance: flagsmith
+        app.kubernetes.io/component: api
+    spec:
+      securityContext:
+        {}
+      terminationGracePeriodSeconds: 75
+      initContainers:
+      - name: migrate-db
+        image: docker.flagsmith.com/flagsmith/flagsmith-api:2.286.0
+        imagePullPolicy: IfNotPresent
+        args: ["migrate"]
+        env: 
+        - name: PROMETHEUS_ENABLED
+          value: 'true'
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: flagsmith
+              key: DATABASE_URL
+        - name: DJANGO_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              
+              name: flagsmith-django-secret-key
+              key: django-secret-key
+        - name: DISABLE_ANALYTICS_FEATURES
+          value: 'true'
+        - name: DJANGO_ALLOWED_HOSTS
+          value: '*'
+        - name: ENABLE_ADMIN_ACCESS_USER_PASS
+          value: "true"
+        - name: USE_X_FORWARDED_HOST
+          value: 'true'
+        - name: LOG_FORMAT
+          value: generic
+        
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts: 
+          []
+      containers:
+      - name: flagsmith-api
+        image: docker.flagsmith.com/flagsmith/flagsmith-api:2.286.0
+        imagePullPolicy: IfNotPresent
+        args: ["serve"]
+        ports:
+        - name: http
+          containerPort: 8000
+        - name: prom
+          containerPort: 9100
+        env: 
+        - name: PROMETHEUS_ENABLED
+          value: 'true'
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: flagsmith
+              key: DATABASE_URL
+        - name: DJANGO_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              
+              name: flagsmith-django-secret-key
+              key: django-secret-key
+        - name: DISABLE_ANALYTICS_FEATURES
+          value: 'true'
+        - name: DJANGO_ALLOWED_HOSTS
+          value: '*'
+        - name: ENABLE_ADMIN_ACCESS_USER_PASS
+          value: "true"
+        - name: USE_X_FORWARDED_HOST
+          value: 'true'
+        - name: LOG_FORMAT
+          value: generic
+        
+        livenessProbe:
+          failureThreshold: 5
+          httpGet:
+            path: /health/liveness/
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 2
+        readinessProbe:
+          failureThreshold: 10
+          httpGet:
+            path: /health/readiness/
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 1
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 2
+        startupProbe:
+          failureThreshold: 20
+          httpGet:
+            path: /health/readiness/
+            port: http
+            scheme: HTTP
+          periodSeconds: 10
+          timeoutSeconds: 2
+        lifecycle:
+          preStop:
+            exec:
+              command:
+              - sleep
+              - "20"
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          {}
+        volumeMounts: 
+          []
+
+---
+# Source: flagsmith/templates/deployment-frontend.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: default
+  name: flagsmith
+  labels:
+    helm.sh/chart: flagsmith-0.85.0
+    app.kubernetes.io/name: flagsmith
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/version: "2.286.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: frontend
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: flagsmith
+      app.kubernetes.io/instance: flagsmith
+      app.kubernetes.io/component: frontend
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: flagsmith
+        app.kubernetes.io/instance: flagsmith
+        app.kubernetes.io/component: frontend
+    spec:
+      securityContext:
+        {}
+      containers:
+      - name: flagsmith-frontend
+        image: docker.flagsmith.com/flagsmith/flagsmith-frontend:2.286.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        env:
+        - name: ASSET_URL
+          value: '/'
+        - name: PROXY_API_URL
+          value: http://flagsmith-api.default:8000
+        - name: FLAGSMITH_PROXY_API_URL
+          value: http://flagsmith-api.default:8000
+        - name: FLAGSMITH_API_URL
+          value: "https://flagsmith.local/api/v1"
+        livenessProbe:
+          failureThreshold: 20
+          httpGet:
+            path: /health
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 20
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 10
+        readinessProbe:
+          failureThreshold: 20
+          httpGet:
+            path: /health
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 20
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 10
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          {}
+        volumeMounts:
+          []
+
+---
+# Source: flagsmith/templates/hpa-sse.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: flagsmith-sse-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: flagsmith-sse
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+
+---
+# Source: flagsmith/charts/devPostgresql/templates/primary/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: flagsmith-dev-postgresql
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: dev-postgresql
+    helm.sh/chart: devPostgresql-12.5.8
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: primary
+spec:
+  replicas: 1
+  serviceName: flagsmith-dev-postgresql-hl
+  updateStrategy:
+    rollingUpdate: {}
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dev-postgresql
+      app.kubernetes.io/instance: flagsmith
+      app.kubernetes.io/component: primary
+  template:
+    metadata:
+      name: flagsmith-dev-postgresql
+      labels:
+        app.kubernetes.io/name: dev-postgresql
+        helm.sh/chart: devPostgresql-12.5.8
+        app.kubernetes.io/instance: flagsmith
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: primary
+    spec:
+      serviceAccountName: flagsmith-dev-postgresql
+      
+      affinity:
+        podAffinity:
+          
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: dev-postgresql
+                    app.kubernetes.io/instance: flagsmith
+                    app.kubernetes.io/component: primary
+                topologyKey: kubernetes.io/hostname
+              weight: 1
+        nodeAffinity:
+          
+      securityContext:
+        fsGroup: 1001
+      hostNetwork: false
+      hostIPC: false
+      containers:
+        - name: postgresql
+          image: docker.io/bitnamilegacy/postgresql:15.3.0-debian-11-r7
+          imagePullPolicy: "IfNotPresent"
+          securityContext:
+            runAsUser: 1001
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: POSTGRESQL_PORT_NUMBER
+              value: "5432"
+            - name: POSTGRESQL_VOLUME_DIR
+              value: "/bitnami/postgresql"
+            - name: PGDATA
+              value: "/bitnami/postgresql/data"
+            # Authentication
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: flagsmith-dev-postgresql
+                  key: postgres-password
+            - name: POSTGRES_DB
+              value: "flagsmith"
+            # Replication
+            # Initdb
+            # Standby
+            # LDAP
+            - name: POSTGRESQL_ENABLE_LDAP
+              value: "no"
+            # TLS
+            - name: POSTGRESQL_ENABLE_TLS
+              value: "no"
+            # Audit
+            - name: POSTGRESQL_LOG_HOSTNAME
+              value: "false"
+            - name: POSTGRESQL_LOG_CONNECTIONS
+              value: "false"
+            - name: POSTGRESQL_LOG_DISCONNECTIONS
+              value: "false"
+            - name: POSTGRESQL_PGAUDIT_LOG_CATALOG
+              value: "off"
+            # Others
+            - name: POSTGRESQL_CLIENT_MIN_MESSAGES
+              value: "error"
+            - name: POSTGRESQL_SHARED_PRELOAD_LIBRARIES
+              value: "pgaudit"
+          ports:
+            - name: tcp-postgresql
+              containerPort: 5432
+          livenessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - exec pg_isready -U "postgres" -d "dbname=flagsmith" -h 127.0.0.1 -p 5432
+          readinessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - -e
+                
+                - |
+                  exec pg_isready -U "postgres" -d "dbname=flagsmith" -h 127.0.0.1 -p 5432
+          resources:
+            limits: {}
+            requests:
+              cpu: 250m
+              memory: 256Mi
+          volumeMounts:
+            - name: dshm
+              mountPath: /dev/shm
+            - name: data
+              mountPath: /bitnami/postgresql
+      volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: "8Gi"
+---
+# Source: flagsmith/templates/django-secret-init/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: flagsmith-django-secret-key
+  namespace: "default"
+  labels:
+    helm.sh/chart: flagsmith-0.85.0
+    app.kubernetes.io/name: flagsmith
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/version: "2.286.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation
+
+---
+# Source: flagsmith/templates/django-secret-init/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: flagsmith-django-secret-key
+  namespace: "default"
+  labels:
+    helm.sh/chart: flagsmith-0.85.0
+    app.kubernetes.io/name: flagsmith
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/version: "2.286.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation
+rules:
+- apiGroups: [""]
+  resources: ["secrets"]
+  verbs: ["get", "create"]
+
+---
+# Source: flagsmith/templates/django-secret-init/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: flagsmith-django-secret-key
+  namespace: "default"
+  labels:
+    helm.sh/chart: flagsmith-0.85.0
+    app.kubernetes.io/name: flagsmith
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/version: "2.286.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: flagsmith-django-secret-key
+subjects:
+- kind: ServiceAccount
+  name: flagsmith-django-secret-key
+  namespace: "default"
+
+---
+# Source: flagsmith/templates/django-secret-init/job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: flagsmith-django-secret-key
+  namespace: "default"
+  labels:
+    helm.sh/chart: flagsmith-0.85.0
+    app.kubernetes.io/name: flagsmith
+    app.kubernetes.io/instance: flagsmith
+    app.kubernetes.io/version: "2.286.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: django-secret-init
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  ttlSecondsAfterFinished: 60
+  template:
+    metadata:
+      name: flagsmith-django-secret-key
+      labels:
+        helm.sh/chart: flagsmith-0.85.0
+        app.kubernetes.io/name: flagsmith
+        app.kubernetes.io/instance: flagsmith
+        app.kubernetes.io/version: "2.286.0"
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: django-secret-init
+    spec:
+      restartPolicy: OnFailure
+      serviceAccountName: flagsmith-django-secret-key
+      containers:
+        - name: secret-creator
+          image: bitnamisecure/kubectl:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+            - |
+              # Fail the Job, and so the install or upgrade, if a secret cannot be created.
+              set -eu
+              NAMESPACE=default
+              # Creates the secret with a random 64-character hex value, unless it already exists.
+              ensure_secret() {
+                echo "Checking for secret $1 in namespace $NAMESPACE"
+                if kubectl get secret "$1" -n "$NAMESPACE" -o name; then
+                  echo "Secret $1 already exists. No action taken."
+                  return
+                fi
+                echo "Secret $1 not found. Creating..."
+                value=$(openssl rand -hex 32)
+                kubectl create secret generic "$1" -n "$NAMESPACE" --from-literal="$2=$value"
+                echo "Secret $1 created."
+              }
+              ensure_secret flagsmith-django-secret-key django-secret-key
+

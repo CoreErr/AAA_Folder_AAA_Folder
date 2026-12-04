@@ -1,0 +1,367 @@
+---
+# Source: n8n/templates/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: n8n
+  annotations:
+    ignore-check.kube-linter.io/pdb-unhealthy-pod-eviction-policy: "unhealthyPodEvictionPolicy is conditionally rendered for Kubernetes >= 1.26 only"
+  labels:
+    helm.sh/chart: n8n-1.24.44
+    app.kubernetes.io/name: n8n
+    app.kubernetes.io/instance: n8n
+    app.kubernetes.io/version: "2.49.8"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: main
+    app.kubernetes.io/part-of: n8n
+spec:
+  unhealthyPodEvictionPolicy: AlwaysAllow
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: n8n
+      app.kubernetes.io/instance: n8n
+
+---
+# Source: n8n/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: n8n
+  labels:
+    helm.sh/chart: n8n-1.24.44
+    app.kubernetes.io/name: n8n
+    app.kubernetes.io/instance: n8n
+    app.kubernetes.io/version: "2.49.8"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: main
+    app.kubernetes.io/part-of: n8n
+automountServiceAccountToken: true
+
+---
+# Source: n8n/templates/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: n8n-encryption-key-secret-v2
+  namespace: default
+  labels:
+    app: n8n
+    chart: n8n-1.24.44
+    release: n8n
+    heritage: Helm
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    meta.helm.sh/release-name: n8n
+    meta.helm.sh/release-namespace: default
+type: Opaque
+data:
+  N8N_ENCRYPTION_KEY: "ZmNjYTJhYzBmNzZhZTI0ZjUwMmU4YTdjODY0YmNiN2Q="
+
+---
+# Source: n8n/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n8n-database-configmap
+  labels:
+    app: n8n
+    chart: n8n-1.24.44
+    release: n8n
+    heritage: Helm
+data:
+  DB_TYPE: sqlite
+  DB_SQLITE_VACUUM_ON_STARTUP: "false"
+
+---
+# Source: n8n/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n8n-logging-configmap
+  labels:
+    app: n8n
+    chart: n8n-1.24.44
+    release: n8n
+    heritage: Helm
+data:
+  N8N_LOG_LEVEL: "info"
+  N8N_LOG_FORMAT: "text"
+  N8N_LOG_OUTPUT: "console"
+
+---
+# Source: n8n/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n8n-diagnostics-configmap
+  labels:
+    app: n8n
+    chart: n8n-1.24.44
+    release: n8n
+    heritage: Helm
+data:
+  N8N_DIAGNOSTICS_ENABLED: "false"
+  N8N_DIAGNOSTICS_CONFIG_FRONTEND: ""
+  N8N_DIAGNOSTICS_CONFIG_BACKEND: ""
+  N8N_DIAGNOSTICS_POSTHOG_API_KEY: ""
+  N8N_DIAGNOSTICS_POSTHOG_API_HOST: ""
+  N8N_SENTRY_DSN: ""
+  N8N_FRONTEND_SENTRY_DSN: ""
+
+---
+# Source: n8n/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n8n-version-notifications-configmap
+  labels:
+    app: n8n
+    chart: n8n-1.24.44
+    release: n8n
+    heritage: Helm
+data:
+  N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+
+---
+# Source: n8n/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n8n-public-api-configmap
+  labels:
+    app: n8n
+    chart: n8n-1.24.44
+    release: n8n
+    heritage: Helm
+data:
+  N8N_PUBLIC_API_DISABLED: "false"
+  N8N_PUBLIC_API_ENDPOINT: "api"
+  N8N_PUBLIC_API_SWAGGERUI_DISABLED: "false"
+
+---
+# Source: n8n/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n8n-workflow-history-configmap
+  labels:
+    app: n8n
+    chart: n8n-1.24.44
+    release: n8n
+    heritage: Helm
+data:
+  N8N_WORKFLOW_HISTORY_ENABLED: "true"
+  N8N_WORKFLOW_HISTORY_PRUNE_TIME: "336"
+
+---
+# Source: n8n/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n8n-task-broker-configmap
+  labels:
+    app: n8n
+    chart: n8n-1.24.44
+    release: n8n
+    heritage: Helm
+data:
+  N8N_RUNNERS_MODE: "internal"
+  N8N_RUNNERS_TASK_TIMEOUT: "60"
+  N8N_RUNNERS_HEARTBEAT_INTERVAL: "30"
+  N8N_RUNNERS_MAX_CONCURRENCY: "5"
+
+---
+# Source: n8n/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n8n-metrics-configmap
+  labels:
+    app: n8n
+    chart: n8n-1.24.44
+    release: n8n
+    heritage: Helm
+data:
+  N8N_METRICS: "false"
+  N8N_METRICS_PREFIX: "n8n_"
+  N8N_METRICS_INCLUDE_DEFAULT_METRICS: "true"
+  N8N_METRICS_INCLUDE_CACHE_METRICS: "false"
+  N8N_METRICS_INCLUDE_MESSAGE_EVENT_BUS_METRICS: "false"
+  N8N_METRICS_INCLUDE_WORKFLOW_ID_LABEL: "false"
+  N8N_METRICS_INCLUDE_NODE_TYPE_LABEL: "false"
+  N8N_METRICS_INCLUDE_CREDENTIAL_TYPE_LABEL: "false"
+  N8N_METRICS_INCLUDE_API_ENDPOINTS: "false"
+  N8N_METRICS_INCLUDE_API_PATH_LABEL: "false"
+  N8N_METRICS_INCLUDE_API_METHOD_LABEL: "false"
+  N8N_METRICS_INCLUDE_API_STATUS_CODE_LABEL: "false"
+  N8N_METRICS_INCLUDE_QUEUE_METRICS: "false"
+
+---
+# Source: n8n/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: n8n-binary-data-configmap
+  labels:
+    app: n8n
+    chart: n8n-1.24.44
+    release: n8n
+    heritage: Helm
+data:
+  N8N_DEFAULT_BINARY_DATA_MODE: "default"
+
+---
+# Source: n8n/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: n8n
+  labels:
+    helm.sh/chart: n8n-1.24.44
+    app.kubernetes.io/name: n8n
+    app.kubernetes.io/instance: n8n
+    app.kubernetes.io/version: "2.49.8"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: main
+    app.kubernetes.io/part-of: n8n
+spec:
+  type: ClusterIP
+  ports:
+    - port: 5678
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: n8n
+    app.kubernetes.io/instance: n8n
+
+---
+# Source: n8n/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: n8n
+  labels:
+    helm.sh/chart: n8n-1.24.44
+    app.kubernetes.io/name: n8n
+    app.kubernetes.io/instance: n8n
+    app.kubernetes.io/version: "2.49.8"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: main
+    app.kubernetes.io/part-of: n8n
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: n8n
+      app.kubernetes.io/instance: n8n
+  template:
+    metadata:
+      annotations:
+        checksum/config: 6816edb3d8355a70f7441215daedf155ffb8914c630bded994593a315c60abfb
+      labels:
+        helm.sh/chart: n8n-1.24.44
+        app.kubernetes.io/name: n8n
+        app.kubernetes.io/instance: n8n
+        app.kubernetes.io/version: "2.49.8"
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: main
+        app.kubernetes.io/part-of: n8n
+    spec:
+      serviceAccountName: n8n
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: n8n-main
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+          image: "n8nio/n8n:2.49.8"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5678
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /healthz/readiness
+              port: http
+          resources:
+            {}
+          env:
+            - name: N8N_HIRING_BANNER_ENABLED
+              value: "false"
+            - name: NODE_ENV
+              value: production
+            - name: N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS
+              value: "true"
+            - name: N8N_PORT
+              value: "5678"
+            - name: N8N_DEFAULT_LOCALE
+              value: "en"
+            - name: GENERIC_TIMEZONE
+              value: "Europe/Berlin"
+            - name: N8N_GRACEFUL_SHUTDOWN_TIMEOUT
+              value: "30"
+            - name: NPM_CONFIG_CACHE
+              value: /home/node/.cache/npm
+          envFrom:
+            - configMapRef:
+                name: n8n-database-configmap
+            - configMapRef:
+                name: n8n-logging-configmap
+            - configMapRef:
+                name: n8n-diagnostics-configmap
+            - configMapRef:
+                name: n8n-version-notifications-configmap
+            - configMapRef:
+                name: n8n-public-api-configmap
+            - configMapRef:
+                name: n8n-workflow-history-configmap
+            - configMapRef:
+                name: n8n-task-broker-configmap
+            - configMapRef:
+                name: n8n-metrics-configmap
+            - configMapRef:
+                name: n8n-binary-data-configmap
+            - secretRef:
+                name: n8n-encryption-key-secret-v2
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: cache
+              mountPath: /home/node/.cache
+            - name: npm-home
+              mountPath: /home/node/.npm
+            - name: node-modules
+              mountPath: /home/node/.n8n
+              readOnly: false
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: cache
+          emptyDir: {}
+        - name: npm-home
+          emptyDir: {}
+        - name: node-modules
+          emptyDir: {}

@@ -1,0 +1,318 @@
+---
+# Source: ansible-semaphore/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+
+metadata:
+  name: ansible-semaphore
+  namespace: default
+  labels:
+    helm.sh/chart: "ansible-semaphore-15.6.1"
+    app.kubernetes.io/name: "ansible-semaphore"
+    app.kubernetes.io/instance: "ansible-semaphore"
+    app.kubernetes.io/version: "2.20.24"
+    app.kubernetes.io/managed-by: "Helm"
+---
+# Source: ansible-semaphore/templates/secret-general.yaml
+apiVersion: v1
+kind: Secret
+
+metadata:
+  name: ansible-semaphore-general
+  namespace: default
+  labels:
+    helm.sh/chart: "ansible-semaphore-15.6.1"
+    app.kubernetes.io/name: "ansible-semaphore"
+    app.kubernetes.io/instance: "ansible-semaphore"
+    app.kubernetes.io/version: "2.20.24"
+    app.kubernetes.io/managed-by: "Helm"
+
+type: Opaque
+data:
+  cookieHash: UlZOalJIWkRlVXBYWW5FNGNtNTVWVGRGVFVsS1luVlNNR1JFVlRCNGQxRT0=
+  cookieEncryption: TjBvMVNXdHdhbGhXY1hObGN6bHNjM3BSTjB0bWFETTNiRkV3Y2pCb1QxUT0=
+  accesskeyEncryption: YTB4WVluTXdOM1J6VVVORFJESklPVTE2Um01amNHeExNSEpWY3pCNWMwYz0=
+
+---
+# Source: ansible-semaphore/templates/secret-runner.yaml
+apiVersion: v1
+kind: Secret
+
+metadata:
+  name: ansible-semaphore-runner
+  namespace: default
+  labels:
+    helm.sh/chart: "ansible-semaphore-15.6.1"
+    app.kubernetes.io/name: "ansible-semaphore"
+    app.kubernetes.io/instance: "ansible-semaphore"
+    app.kubernetes.io/version: "2.20.24"
+    app.kubernetes.io/managed-by: "Helm"
+
+type: Opaque
+data:
+  token: ZDR6VFIwZHAwTzQxRHh0ZW9CUjRCY21VZG1HRlZKZ3k=
+
+---
+# Source: ansible-semaphore/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: ansible-semaphore-config
+  namespace: default
+  labels:
+    helm.sh/chart: "ansible-semaphore-15.6.1"
+    app.kubernetes.io/name: "ansible-semaphore"
+    app.kubernetes.io/instance: "ansible-semaphore"
+    app.kubernetes.io/version: "2.20.24"
+    app.kubernetes.io/managed-by: "Helm"
+
+data:
+  config.json: |
+    {
+      "ssh_config_path": "~/.ssh/config",
+      "billing_enabled": false
+    }
+
+---
+# Source: ansible-semaphore/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: ansible-semaphore-sqlite
+  namespace: default
+  labels:
+    helm.sh/chart: "ansible-semaphore-15.6.1"
+    app.kubernetes.io/name: "ansible-semaphore"
+    app.kubernetes.io/instance: "ansible-semaphore"
+    app.kubernetes.io/version: "2.20.24"
+    app.kubernetes.io/managed-by: "Helm"
+
+spec:
+  accessModes:
+    - "ReadWriteOnce"
+
+  resources:
+    requests:
+      storage: "5G"
+
+---
+# Source: ansible-semaphore/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: ansible-semaphore-workdir
+  namespace: default
+  labels:
+    helm.sh/chart: "ansible-semaphore-15.6.1"
+    app.kubernetes.io/name: "ansible-semaphore"
+    app.kubernetes.io/instance: "ansible-semaphore"
+    app.kubernetes.io/version: "2.20.24"
+    app.kubernetes.io/managed-by: "Helm"
+
+spec:
+  accessModes:
+    - "ReadWriteOnce"
+
+  resources:
+    requests:
+      storage: "10G"
+
+---
+# Source: ansible-semaphore/templates/service.yaml
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: ansible-semaphore
+  namespace: default
+  labels:
+    helm.sh/chart: "ansible-semaphore-15.6.1"
+    app.kubernetes.io/name: "ansible-semaphore"
+    app.kubernetes.io/instance: "ansible-semaphore"
+    app.kubernetes.io/version: "2.20.24"
+    app.kubernetes.io/managed-by: "Helm"
+
+spec:
+  type: ClusterIP
+
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+      protocol: TCP
+
+  selector:
+    app.kubernetes.io/name: ansible-semaphore
+    app.kubernetes.io/instance: ansible-semaphore
+
+---
+# Source: ansible-semaphore/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: ansible-semaphore
+  namespace: default
+  labels:
+    helm.sh/chart: "ansible-semaphore-15.6.1"
+    app.kubernetes.io/name: "ansible-semaphore"
+    app.kubernetes.io/instance: "ansible-semaphore"
+    app.kubernetes.io/version: "2.20.24"
+    app.kubernetes.io/managed-by: "Helm"
+
+spec:
+  replicas: 1
+
+  strategy:
+    
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ansible-semaphore
+      app.kubernetes.io/instance: ansible-semaphore
+
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: "ansible-semaphore-15.6.1"
+        app.kubernetes.io/name: "ansible-semaphore"
+        app.kubernetes.io/instance: "ansible-semaphore"
+        app.kubernetes.io/version: "2.20.24"
+        app.kubernetes.io/managed-by: "Helm"
+      annotations:
+        checksum/config: c606728573a9dd1aaf107e5a80dc4a2fbb09bff3137c4d0be5a733156825f707
+        checksum/secret-general: 3a53ba85d171f21a05d8fbcf1b60cb01a74403487c60302a167456b159f9f924
+        checksum/secret-runner: 516026dec0930a4a6fc946005478d7669ac55b900cfce930dcb5abaeb0af7da3
+
+    spec:
+      automountServiceAccountToken: false
+      serviceAccountName: ansible-semaphore
+
+      securityContext:
+        fsGroup: 1001
+
+      containers:
+        - name: ansible-semaphore
+          image: semaphoreui/semaphore:v2.20.24
+          imagePullPolicy: IfNotPresent
+
+          env:
+            - name: SEMAPHORE_PORT
+              value: "3000"
+            - name: SEMAPHORE_GIT_CLIENT
+              value: "cmd_git"
+            - name: SEMAPHORE_TMP_PATH
+              value: "/tmp/semaphore"
+            - name: SEMAPHORE_MAX_PARALLEL_TASKS
+              value: "0"
+            - name: SEMAPHORE_PASSWORD_LOGIN_DISABLED
+              value: "false"
+            - name: SEMAPHORE_NON_ADMIN_CAN_CREATE_PROJECT
+              value: "false"
+            - name: SEMAPHORE_USE_REMOTE_RUNNER
+              value: "false"
+            - name: SEMAPHORE_DB_DIALECT
+              value: "sqlite"
+            - name: SEMAPHORE_DB_HOST
+              value: "/var/lib/semaphore/database.sqlite"
+            - name: SEMAPHORE_LDAP_ENABLE
+              value: "false"
+            - name: SEMAPHORE_EMAIL_ALERT
+              value: "false"
+            - name: SEMAPHORE_TELEGRAM_ALERT
+              value: "false"
+            - name: SEMAPHORE_SLACK_ALERT
+              value: "false"
+            - name: SEMAPHORE_RUNNER_REGISTRATION_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: ansible-semaphore-runner
+                  key: token
+            - name: SEMAPHORE_COOKIE_HASH
+              valueFrom:
+                secretKeyRef:
+                  name: ansible-semaphore-general
+                  key: cookieHash
+            - name: SEMAPHORE_COOKIE_ENCRYPTION
+              valueFrom:
+                secretKeyRef:
+                  name: ansible-semaphore-general
+                  key: cookieEncryption
+            - name: SEMAPHORE_ACCESS_KEY_ENCRYPTION
+              valueFrom:
+                secretKeyRef:
+                  name: ansible-semaphore-general
+                  key: accesskeyEncryption
+
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+
+          resources:
+            limits: {}
+            requests:
+              cpu: 100m
+              memory: 64Mi
+
+          volumeMounts:
+            - name: config
+              mountPath: /etc/semaphore/config.json
+              subPath: config.json
+            - name: workdir
+              mountPath: /tmp/semaphore
+            - name: sqlite
+              mountPath: /var/lib/semaphore
+
+      volumes:
+        - name: config
+          configMap:
+            name: ansible-semaphore-config
+        - name: workdir
+          persistentVolumeClaim:
+            claimName: ansible-semaphore-workdir
+        - name: sqlite
+          persistentVolumeClaim:
+            claimName: ansible-semaphore-sqlite
+---
+# Source: ansible-semaphore/templates/tests/test-connection.yaml
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: "ansible-semaphore-test-connection"
+  labels:
+    helm.sh/chart: "ansible-semaphore-15.6.1"
+    app.kubernetes.io/name: "ansible-semaphore"
+    app.kubernetes.io/instance: "ansible-semaphore"
+    app.kubernetes.io/version: "2.20.24"
+    app.kubernetes.io/managed-by: "Helm"
+  annotations:
+    helm.sh/hook: "test-success"
+
+spec:
+  restartPolicy: Never
+
+  containers:
+    - name: wget
+      image: busybox
+      command:
+        - wget
+      args:
+        - --spider
+        - http://ansible-semaphore:3000
+

@@ -1,0 +1,158 @@
+---
+# Source: vaultwarden/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: vaultwarden
+  labels:
+    helm.sh/chart: vaultwarden-1.4.2
+    app.kubernetes.io/name: vaultwarden
+    app.kubernetes.io/instance: vaultwarden
+    app.kubernetes.io/version: "1.37.2"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: vaultwarden
+    app.kubernetes.io/instance: vaultwarden
+
+---
+# Source: vaultwarden/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vaultwarden
+  labels:
+    helm.sh/chart: vaultwarden-1.4.2
+    app.kubernetes.io/name: vaultwarden
+    app.kubernetes.io/instance: vaultwarden
+    app.kubernetes.io/version: "1.37.2"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vaultwarden
+      app.kubernetes.io/instance: vaultwarden
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: vaultwarden
+        app.kubernetes.io/instance: vaultwarden
+    spec:
+      serviceAccountName: default
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 65534
+      containers:
+        - name: vaultwarden
+          securityContext:
+            runAsGroup: 65534
+            runAsUser: 65534
+          image: "vaultwarden/server:1.37.2"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: ROCKET_PORT
+              value: "8080"
+            - name: SIGNUPS_ALLOWED
+              value: "true"
+            - name: SIGNUPS_VERIFY
+              value: "false"
+            - name: REQUIRE_DEVICE_EMAIL
+              value: "false"
+            - name: EMAIL_ATTEMPTS_LIMIT
+              value: "3"
+            - name: EMAIL_EXPIRATION_TIME
+              value: "600"
+            - name: INVITATIONS_ALLOWED
+              value: "true"
+            - name: INVITATION_EXPIRATION_HOURS
+              value: "120"
+            - name: PASSWORD_HINTS_ALLOWED
+              value: "true"
+            - name: SHOW_PASSWORD_HINT
+              value: "false"
+            - name: CLIENT_SUPPRESS_ONBOARDING
+              value: "false"
+            - name: WEB_VAULT_ENABLED
+              value: "true"
+            - name: SENDS_ALLOWED
+              value: "true"
+            - name: ORG_CREATION_USERS
+              value: "all"
+            - name: ORG_EVENTS_ENABLED
+              value: "false"
+            - name: EMAIL_CHANGE_ALLOWED
+              value: "true"
+            - name: DB_CONNECTION_RETRIES
+              value: "15"
+            - name: DATABASE_MAX_CONNS
+              value: "10"
+            - name: DATABASE_MIN_CONNS
+              value: "2"
+            - name: DATABASE_IDLE_TIMEOUT
+              value: "600"
+            - name: ENABLE_DB_WAL
+              value: "true"
+            - name: EMERGENCY_ACCESS_ALLOWED
+              value: "true"
+            - name: EMERGENCY_NOTIFICATION_REMINDER_SCHEDULE
+              value: "0 3 * * * *"
+            - name: EMERGENCY_REQUEST_TIMEOUT_SCHEDULE
+              value: "0 7 * * * *"
+            - name: ICON_SERVICE
+              value: "internal"
+            - name: ICON_CACHE_TTL
+              value: "2592000"
+            - name: ICON_CACHE_NEGTTL
+              value: "259200"
+            - name: ICON_REDIRECT_CODE
+              value: "302"
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          volumeMounts:
+          - name: vaultwarden
+            mountPath: /data
+          resources:
+            {}
+      volumes:
+      - name: vaultwarden
+        emptyDir: {}
+---
+# Source: vaultwarden/templates/tests/test-connection.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "vaultwarden-test-connection"
+  labels:
+    helm.sh/chart: vaultwarden-1.4.2
+    app.kubernetes.io/name: vaultwarden
+    app.kubernetes.io/instance: vaultwarden
+    app.kubernetes.io/version: "1.37.2"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    "helm.sh/hook": test-success
+spec:
+  containers:
+    - name: wget
+      image: busybox
+      command: ['wget']
+      args: ['vaultwarden:80']
+  restartPolicy: Never
+

@@ -1,0 +1,491 @@
+---
+# Source: open-webui/charts/ollama/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: open-webui-ollama
+  namespace: default
+  labels:
+    helm.sh/chart: ollama-1.79.0
+    app.kubernetes.io/version: "0.33.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: ollama
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: open-webui-ollama
+automountServiceAccountToken: true
+
+---
+# Source: open-webui/charts/pipelines/templates/service-account.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: open-webui-pipelines
+  namespace: default
+  labels:
+    helm.sh/chart: pipelines-0.12.2
+    app.kubernetes.io/version: "alpha"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: pipelines
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: pipelines
+---
+# Source: open-webui/templates/service-account.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: open-webui-sa
+  namespace: default
+  labels:
+    helm.sh/chart: open-webui-18.5.1-dev.1017.1
+    app.kubernetes.io/version: "dev"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: open-webui
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: open-webui
+automountServiceAccountToken: false
+
+---
+# Source: open-webui/charts/pipelines/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: open-webui-pipelines
+  namespace: default
+  labels:
+    helm.sh/chart: pipelines-0.12.2
+    app.kubernetes.io/version: "alpha"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: pipelines
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: pipelines
+spec:
+  accessModes:
+    - "ReadWriteOnce"
+  resources:
+    requests:
+      storage: 2Gi
+
+---
+# Source: open-webui/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: open-webui
+  namespace: default
+  labels:
+    helm.sh/chart: open-webui-18.5.1-dev.1017.1
+    app.kubernetes.io/version: "dev"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: open-webui
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: open-webui
+spec:
+  accessModes:
+    - "ReadWriteOnce"
+  resources:
+    requests:
+      storage: 2Gi
+
+---
+# Source: open-webui/charts/ollama/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: open-webui-ollama
+  namespace: default
+  labels:
+    helm.sh/chart: ollama-1.79.0
+    app.kubernetes.io/version: "0.33.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: ollama
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: open-webui-ollama
+spec:
+  type: ClusterIP
+  ports:
+    - port: 11434
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: open-webui-ollama
+
+
+---
+# Source: open-webui/charts/pipelines/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: open-webui-pipelines
+  namespace: default
+  labels:
+    helm.sh/chart: pipelines-0.12.2
+    app.kubernetes.io/version: "alpha"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: pipelines
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: pipelines
+spec:
+  selector:
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: pipelines
+  type: ClusterIP
+  ports:
+  - protocol: TCP
+    name: http
+    port: 9099
+    targetPort: http
+  
+---
+# Source: open-webui/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: open-webui
+  namespace: default
+  labels:
+    helm.sh/chart: open-webui-18.5.1-dev.1017.1
+    app.kubernetes.io/version: "dev"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: open-webui
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: open-webui
+spec:
+  selector:
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: open-webui
+  type: ClusterIP
+  ports:
+  - protocol: TCP
+    name: http
+    port: 80
+    targetPort: http
+
+---
+# Source: open-webui/templates/websocket-redis.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: open-webui-redis
+  namespace: default
+  labels:
+    helm.sh/chart: open-webui-18.5.1-dev.1017.1
+    app.kubernetes.io/version: "dev"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: open-webui
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: open-webui-redis
+  annotations:
+spec:
+  selector:
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: open-webui-redis
+  type: ClusterIP
+  ports:
+  - protocol: TCP
+    name: http
+    port: 6379
+    targetPort: http
+
+---
+# Source: open-webui/charts/ollama/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open-webui-ollama
+  namespace: default
+  labels:
+    helm.sh/chart: ollama-1.79.0
+    app.kubernetes.io/version: "0.33.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: ollama
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: open-webui-ollama
+spec:
+  replicas: 1
+  strategy: 
+    type: Recreate
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: open-webui
+      app.kubernetes.io/component: open-webui-ollama
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: ollama-1.79.0
+        app.kubernetes.io/version: "0.33.2"
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: ollama
+        app.kubernetes.io/instance: open-webui
+        app.kubernetes.io/component: open-webui-ollama
+    spec:
+      serviceAccountName: open-webui-ollama
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        {}
+      containers:
+        - name: ollama
+          securityContext:
+            {}
+          image: "ollama/ollama:0.33.2"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 11434
+              protocol: TCP
+          env:
+            - name: OLLAMA_HOST
+              value: "0.0.0.0:11434"
+          envFrom:
+          args:
+          resources:
+            limits: {}
+            requests: {}
+          volumeMounts:
+            - name: ollama-data
+              mountPath: /root/.ollama
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+            successThreshold: 1
+            failureThreshold: 6
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 5
+            timeoutSeconds: 3
+            successThreshold: 1
+            failureThreshold: 6
+      volumes:
+        - name: ollama-data
+          emptyDir: { }
+
+---
+# Source: open-webui/charts/pipelines/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open-webui-pipelines
+  namespace: default
+  labels:
+    helm.sh/chart: pipelines-0.12.2
+    app.kubernetes.io/version: "alpha"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: pipelines
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: pipelines
+    
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: open-webui
+      app.kubernetes.io/component: pipelines
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: pipelines-0.12.2
+        app.kubernetes.io/version: "alpha"
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: pipelines
+        app.kubernetes.io/instance: open-webui
+        app.kubernetes.io/component: pipelines
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      serviceAccountName: open-webui-pipelines
+      containers:
+      - name: pipelines
+        image: ghcr.io/open-webui/pipelines:main
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 9099
+        volumeMounts:
+        - name: data
+          mountPath: /app/pipelines
+        env:
+        tty: true
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: open-webui-pipelines
+---
+# Source: open-webui/templates/websocket-redis.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open-webui-redis
+  namespace: default
+  labels:
+    helm.sh/chart: open-webui-18.5.1-dev.1017.1
+    app.kubernetes.io/version: "dev"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: open-webui
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: open-webui-redis
+  annotations:
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: open-webui
+      app.kubernetes.io/component: open-webui-redis
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: open-webui-18.5.1-dev.1017.1
+        app.kubernetes.io/version: "dev"
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: open-webui
+        app.kubernetes.io/instance: open-webui
+        app.kubernetes.io/component: open-webui-redis
+      annotations:
+    spec:
+      containers:
+      - name: open-webui-redis
+        image: "redis:7.4.2-alpine3.21"
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 6379
+
+---
+# Source: open-webui/templates/workload-manager.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: open-webui
+  namespace: default
+  labels:
+    helm.sh/chart: open-webui-18.5.1-dev.1017.1
+    app.kubernetes.io/version: "dev"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: open-webui
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: open-webui
+    
+spec:
+  replicas: 1
+  serviceName: open-webui
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: open-webui
+      app.kubernetes.io/component: open-webui
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: open-webui-18.5.1-dev.1017.1
+        app.kubernetes.io/version: "dev"
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: open-webui
+        app.kubernetes.io/instance: open-webui
+        app.kubernetes.io/component: open-webui
+    spec:
+      initContainers:
+      - name: copy-app-data
+        image: ghcr.io/open-webui/open-webui:dev
+        imagePullPolicy: IfNotPresent
+        command:
+          - sh
+          - -c
+          - cp -R -n /app/backend/data/* /tmp/app-data/
+        volumeMounts:
+        - name: data
+          mountPath: /tmp/app-data
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      serviceAccountName: open-webui-sa
+      containers:
+      - name: open-webui
+        image: ghcr.io/open-webui/open-webui:dev
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8080
+        volumeMounts:
+        - name: data
+          mountPath: /app/backend/data
+        env:
+        - name: WEBUI_URL
+          value: "http://chat.example.com"
+        - name: "OLLAMA_BASE_URLS"
+          value: "http://open-webui-ollama.default.svc.cluster.local:11434"
+        # If Pipelines is enabled and OpenAI API value is set, use OPENAI_API_BASE_URLS with combined values
+        - name: "OPENAI_API_BASE_URLS"
+          value: "http://open-webui-pipelines.default.svc.cluster.local:9099;https://api.openai.com/v1"
+        - name: "ENABLE_WEBSOCKET_SUPPORT"
+          value: "True"
+        - name: "WEBSOCKET_MANAGER"
+          value: "redis"
+        - name: "REDIS_URL"
+          value: "redis://open-webui-redis.default.svc.cluster.local:6379/0"
+        - name: "WEBSOCKET_REDIS_URL"
+          value: "redis://open-webui-redis.default.svc.cluster.local:6379/0"
+        tty: true
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: open-webui
+
+---
+# Source: open-webui/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: open-webui
+  namespace: default
+  labels:
+    helm.sh/chart: open-webui-18.5.1-dev.1017.1
+    app.kubernetes.io/version: "dev"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: open-webui
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: open-webui
+spec:
+  rules:
+  -
+    host: chat.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: open-webui
+            port:
+              name: http
+---
+# Source: open-webui/charts/ollama/templates/tests/test-connection.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "open-webui-ollama-test-connection"
+  namespace: default
+  labels:
+    helm.sh/chart: ollama-1.79.0
+    app.kubernetes.io/version: "0.33.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: ollama
+    app.kubernetes.io/instance: open-webui
+    app.kubernetes.io/component: open-webui-ollama
+  annotations:
+    "helm.sh/hook": test
+spec:
+  containers:
+    - name: wget
+      image: busybox
+      command: ['sh', '-ec']
+      args:
+        - >
+          wget -qO- "http://open-webui-ollama:11434" >/dev/null
+  restartPolicy: Never
+
+

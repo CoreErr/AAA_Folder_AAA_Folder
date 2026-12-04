@@ -1,0 +1,1216 @@
+---
+# Source: datahub/templates/serviceaccount-app.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: datahub-app-sa
+  namespace: default
+  labels:
+    helm.sh/chart: datahub-1.1.13
+    app.kubernetes.io/name: datahub
+    app.kubernetes.io/instance: datahub
+    app.kubernetes.io/version: "v1.9.0"
+    app.kubernetes.io/managed-by: Helm
+
+---
+# Source: datahub/charts/datahub-frontend/templates/secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: datahub-gms-secret
+  labels:
+    helm.sh/chart: datahub-frontend-0.3.15
+    app.kubernetes.io/name: datahub-frontend
+    app.kubernetes.io/instance: datahub
+    app.kubernetes.io/version: "v1.9.0"
+    app.kubernetes.io/managed-by: Helm
+type: Opaque
+data:
+  datahub.gms.secret: "YnJ+W2J6aXdXRWxJT05Kb21BU2gzKCEyV0A1Znp+YVg="
+---
+# Source: datahub/charts/acryl-datahub-actions/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: datahub-acryl-datahub-actions
+  labels:
+    helm.sh/chart: acryl-datahub-actions-0.3.14
+    app.kubernetes.io/name: acryl-datahub-actions
+    app.kubernetes.io/instance: datahub
+    app.kubernetes.io/version: "v1.9.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 9093
+      targetPort: http
+      protocol: TCP
+      name: http
+    - name: jmx
+      port: 8000
+      targetPort: jmx
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: acryl-datahub-actions
+    app.kubernetes.io/instance: datahub
+
+---
+# Source: datahub/charts/datahub-frontend/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: datahub-datahub-frontend
+  labels:
+    helm.sh/chart: datahub-frontend-0.3.15
+    app.kubernetes.io/name: datahub-frontend
+    app.kubernetes.io/instance: datahub
+    app.kubernetes.io/version: "v1.9.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 9002
+      targetPort: http
+      protocol: TCP
+      name: http
+    - name: jmx
+      port: 4318
+      targetPort: jmx
+      protocol: TCP
+    - name: prometheus
+      port: 4319
+      targetPort: prometheus
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: datahub-frontend
+    app.kubernetes.io/instance: datahub
+
+---
+# Source: datahub/charts/datahub-gms/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: datahub-datahub-gms
+  labels:
+    helm.sh/chart: datahub-gms-0.3.23
+    app.kubernetes.io/name: datahub-gms
+    app.kubernetes.io/instance: datahub
+    app.kubernetes.io/version: "v1.9.0"
+    datahub.acryl.io/datahub-version: "v1.9.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 8080
+      targetPort: http
+      protocol: TCP
+      name: http
+    - name: jmx
+      port: 4318
+      targetPort: jmx
+      protocol: TCP
+    - name: prometheus
+      port: 4319
+      targetPort: prometheus
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: datahub-gms
+    app.kubernetes.io/instance: datahub
+
+---
+# Source: datahub/charts/acryl-datahub-actions/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: datahub-acryl-datahub-actions
+  labels:
+    helm.sh/chart: acryl-datahub-actions-0.3.14
+    app.kubernetes.io/name: acryl-datahub-actions
+    app.kubernetes.io/instance: datahub
+    app.kubernetes.io/version: "v1.9.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: acryl-datahub-actions
+      app.kubernetes.io/instance: datahub
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: acryl-datahub-actions
+        app.kubernetes.io/instance: datahub
+    spec:
+      terminationGracePeriodSeconds: 150
+      serviceAccountName: datahub-app-sa
+      securityContext:
+        fsGroup: 1000
+      volumes:
+      initContainers:
+      containers:
+        - name: acryl-datahub-actions
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+          image: docker.io/acryldata/datahub-actions:v1.9.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 9093
+              protocol: TCP
+            - name: jmx
+              containerPort: 8000
+              protocol: TCP
+          env:
+            - name: DATAHUB_GMS_PROTOCOL
+              value: http
+            - name: DATAHUB_GMS_HOST
+              value: datahub-datahub-gms
+            - name: DATAHUB_GMS_PORT
+              value: "8080"
+            # Deprecated in favour of DATAHUB_* variables
+            - name: GMS_HOST
+              value: datahub-datahub-gms
+            - name: GMS_PORT
+              value: "8080"
+            - name: UV_LINK_MODE
+              value: "hardlink"
+            - name: KAFKA_BOOTSTRAP_SERVER
+              value: "prerequisites-kafka:9092"
+            
+            - name: SCHEMA_REGISTRY_URL
+              value: "http://datahub-datahub-gms:8080/schema-registry/api/"
+            - name: KAFKA_AUTO_OFFSET_POLICY
+              value: "latest"
+            - name: KAFKA_PROPERTIES_PARTITION_ASSIGNMENT_STRATEGY
+              value: "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
+            - name: METADATA_CHANGE_EVENT_NAME
+              value: MetadataChangeEvent_v4
+            - name: FAILED_METADATA_CHANGE_EVENT_NAME
+              value: FailedMetadataChangeEvent_v4
+            - name: METADATA_AUDIT_EVENT_NAME
+              value: MetadataAuditEvent_v4
+            - name: DATAHUB_USAGE_EVENT_NAME
+              value: DataHubUsageEvent_v1
+            - name: METADATA_CHANGE_PROPOSAL_TOPIC_NAME
+              value: MetadataChangeProposal_v1
+            - name: FAILED_METADATA_CHANGE_PROPOSAL_TOPIC_NAME
+              value: FailedMetadataChangeProposal_v1
+            - name: METADATA_CHANGE_LOG_VERSIONED_TOPIC_NAME
+              value: MetadataChangeLog_Versioned_v1
+            - name: METADATA_CHANGE_LOG_TIMESERIES_TOPIC_NAME
+              value: MetadataChangeLog_Timeseries_v1
+            - name: PLATFORM_EVENT_TOPIC_NAME
+              value: PlatformEvent_v1
+            - name: DATAHUB_ACTIONS_DOC_PROPAGATION_CONSUMER_GROUP_ID
+              value: datahub_doc_propagation_action
+            - name: DATAHUB_ACTIONS_INGESTION_EXECUTOR_CONSUMER_GROUP_ID
+              value: ingestion_executor
+            - name: DATAHUB_ACTIONS_SLACK_CONSUMER_GROUP_ID
+              value: datahub_slack_action
+            - name: DATAHUB_ACTIONS_TEAMS_CONSUMER_GROUP_ID
+              value: datahub_teams_action
+            - name: DATAHUB_SYSTEM_CLIENT_ID
+              value: __datahub_system
+            - name: DATAHUB_SYSTEM_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: datahub-auth-secrets
+                  key: system_client_secret
+            - name: DATAHUB_ACTIONS_MONITORING_ENABLED
+              value: "true"
+            - name: DATAHUB_ACTIONS_MONITORING_PORT
+              value: "8000"
+            
+          volumeMounts:
+          resources:
+            limits:
+              memory: 512Mi
+            requests:
+              cpu: 300m
+              memory: 256Mi
+
+---
+# Source: datahub/charts/datahub-frontend/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: datahub-datahub-frontend
+  labels:
+    helm.sh/chart: datahub-frontend-0.3.15
+    app.kubernetes.io/name: datahub-frontend
+    app.kubernetes.io/instance: datahub
+    app.kubernetes.io/version: "v1.9.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: datahub-frontend
+      app.kubernetes.io/instance: datahub
+  template:
+    metadata:
+      annotations:
+      labels:
+        app.kubernetes.io/name: datahub-frontend
+        app.kubernetes.io/instance: datahub
+    spec:
+      terminationGracePeriodSeconds: 120
+      serviceAccountName: datahub-app-sa
+      securityContext:
+        fsGroup: 1000
+      volumes:
+      initContainers:
+      containers:
+        - name: datahub-frontend
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+          image: docker.io/acryldata/datahub-frontend-react:v1.9.0
+          imagePullPolicy: IfNotPresent
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                - /bin/sh
+                - -c
+                - sleep 20
+          ports:
+            - name: http
+              containerPort: 9002
+              protocol: TCP
+            - name: jmx
+              containerPort: 4318
+              protocol: TCP
+            - name: prometheus
+              containerPort: 4319
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /admin
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            failureThreshold: 4
+            timeoutSeconds: 1
+          readinessProbe:
+            httpGet:
+              path: /admin
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            failureThreshold: 4
+            timeoutSeconds: 1
+          env:
+            - name: DATAHUB_GMS_BASE_PATH_ENABLED
+              value: "false"
+            - name: ENTITY_VERSIONING_ENABLED
+              value: "false"
+            - name: ENABLE_PROMETHEUS
+              value: "true"
+            - name: DATAHUB_GMS_HOST
+              value: datahub-datahub-gms
+            - name: DATAHUB_GMS_PORT
+              value: "8080"
+            - name: DATAHUB_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: datahub-gms-secret
+                  key: datahub.gms.secret
+            - name: DATAHUB_APP_VERSION
+              value: "1.7.0"
+            - name: DATAHUB_PLAY_MEM_BUFFER_SIZE
+              value: "10MB"
+            - name: DATAHUB_ANALYTICS_ENABLED
+              value: "true"
+            - name: KAFKA_BOOTSTRAP_SERVER
+              value: "prerequisites-kafka:9092"
+            
+            - name: ENFORCE_VALID_EMAIL
+              value: "true"
+            - name: KAFKA_PRODUCER_COMPRESSION_TYPE
+              value: "none"
+            - name: KAFKA_PRODUCER_MAX_REQUEST_SIZE
+              value: "5242880"
+            - name: KAFKA_CONSUMER_MAX_PARTITION_FETCH_BYTES
+              value: "5242880"
+            - name: KAFKA_PROPERTIES_PARTITION_ASSIGNMENT_STRATEGY
+              value: "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
+            - name: ELASTIC_CLIENT_HOST
+              value: "opensearch-cluster-master"
+            - name: ELASTIC_CLIENT_PORT
+              value: "9200"
+            - name: ELASTIC_CLIENT_USE_SSL
+              value: "false"
+            - name: DATAHUB_TRACKING_TOPIC
+              value: DataHubUsageEvent_v1
+            - name: METADATA_SERVICE_AUTH_ENABLED
+              value: "true"
+            - name: DATAHUB_SYSTEM_CLIENT_ID
+              value: __datahub_system
+            - name: DATAHUB_SYSTEM_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: datahub-auth-secrets
+                  key: system_client_secret
+            - name: AUTH_SESSION_TTL_HOURS
+              value: "24"
+            - name: AUTH_COOKIE_SAME_SITE
+              value: "LAX"
+            - name: AUTH_COOKIE_SECURE
+              value: "false"
+            - name: FRONTEND_GRACEFUL_SHUTDOWN_ENABLED
+              value: "false"
+            - name: FRONTEND_BEFORE_SERVICE_UNBIND_TIMEOUT
+              value: "5s"
+            - name: FRONTEND_SERVICE_REQUESTS_DONE_TIMEOUT
+              value: "55s"
+            - name: FRONTEND_SERVICE_STOP_TIMEOUT
+              value: "10s"
+          volumeMounts:
+          resources:
+            limits:
+              memory: 1400Mi
+            requests:
+              cpu: 100m
+              memory: 512Mi
+
+---
+# Source: datahub/charts/datahub-gms/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: datahub-datahub-gms
+  labels:
+    helm.sh/chart: datahub-gms-0.3.23
+    app.kubernetes.io/name: datahub-gms
+    app.kubernetes.io/instance: datahub
+    app.kubernetes.io/version: "v1.9.0"
+    datahub.acryl.io/datahub-version: "v1.9.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas:  1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: datahub-gms
+      app.kubernetes.io/instance: datahub
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: datahub-gms
+        app.kubernetes.io/instance: datahub
+        app.kubernetes.io/version: "v1.9.0"
+        datahub.acryl.io/datahub-version: "v1.9.0"
+    spec:
+      terminationGracePeriodSeconds: 120
+      hostAliases:
+        - hostnames:
+          - broker
+          - mysql
+          - elasticsearch
+          - neo4j
+          ip: 192.168.0.104
+      serviceAccountName: datahub-app-sa
+      securityContext:
+        fsGroup: 1000
+      volumes:
+      initContainers:
+      containers:
+        - name: datahub-gms
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+          image: docker.io/acryldata/datahub-gms:v1.9.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: jmx
+              containerPort: 4318
+              protocol: TCP
+            - name: prometheus
+              containerPort: 4319
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            failureThreshold: 8
+            timeoutSeconds: 1
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            failureThreshold: 8
+            timeoutSeconds: 1
+          env:
+            - name: ELASTICSEARCH_SHIM_ENGINE_TYPE
+              value: "AUTO_DETECT"
+            - name: ELASTICSEARCH_SHIM_AUTO_DETECT
+              value: "true"
+            - name: ELASTICSEARCH_BUILD_INDICES_REINDEX_OPTIMIZATION_ENABLED
+              value: "true"
+            - name: THEME_V2_ENABLED
+              value: "true"
+            - name: THEME_V2_DEFAULT
+              value: "true"
+            - name: THEME_V2_TOGGLEABLE
+              value: "false"
+            - name: I18N_ENABLED
+              value: "true"
+            - name: SECRET_SERVICE_CALLER_GUARD_MODE
+              value: "ENFORCE"
+            - name: ENTITY_VERSIONING_ENABLED
+              value: "false"
+            - name: SHOW_SEARCH_FILTERS_V2
+              value: "true"
+            - name: SHOW_BROWSE_V2
+              value: "true"
+            - name: BACKFILL_BROWSE_PATHS_V2
+              value: "true"
+            - name: DATAHUB_REVISION
+              value: "1"
+            - name: ENABLE_PROMETHEUS
+              value: "true"
+            - name: MCE_CONSUMER_ENABLED
+              value: "true"
+            - name: MAE_CONSUMER_ENABLED
+              value: "true"
+            - name: PE_CONSUMER_ENABLED
+              value: "true"
+            - name: PRE_PROCESS_HOOKS_UI_ENABLED
+              value: "true"
+            - name: PRE_PROCESS_HOOKS_REPROCESS_ENABLED
+              value: "false"
+            - name: ENTITY_REGISTRY_CONFIG_PATH
+              value: /datahub/datahub-gms/resources/entity-registry.yml
+            - name: DATAHUB_ANALYTICS_ENABLED
+              value: "true"
+            - name: EBEAN_DATASOURCE_USERNAME
+              value: "root"
+            - name: EBEAN_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: "mysql-secrets"
+                  key: "mysql-root-password"
+            - name: EBEAN_DATASOURCE_HOST
+              value: "prerequisites-mysql:3306"
+            - name: EBEAN_DATASOURCE_URL
+              value: "jdbc:mysql://prerequisites-mysql:3306/datahub?verifyServerCertificate=false&useSSL=true&useUnicode=yes&characterEncoding=UTF-8&enabledTLSProtocols=TLSv1.2"
+            - name: EBEAN_DATASOURCE_DRIVER
+              value: "com.mysql.cj.jdbc.Driver"
+            
+            - name: KAFKA_BOOTSTRAP_SERVER
+              value: "prerequisites-kafka:9092"
+            
+            - name: KAFKA_PRODUCER_COMPRESSION_TYPE
+              value: "none"
+            - name: KAFKA_CONSUMER_STOP_ON_DESERIALIZATION_ERROR
+              value: "true"
+            - name: KAFKA_PRODUCER_MAX_REQUEST_SIZE
+              value: "5242880"
+            - name: KAFKA_CONSUMER_MAX_PARTITION_FETCH_BYTES
+              value: "5242880"
+            - name: KAFKA_SCHEMAREGISTRY_URL
+              value: http://localhost:8080/schema-registry/api/
+            - name: SCHEMA_REGISTRY_TYPE
+              value: "INTERNAL"
+            - name: ELASTICSEARCH_HOST
+              value: "opensearch-cluster-master"
+            - name: ELASTICSEARCH_PORT
+              value: "9200"
+            - name: SKIP_ELASTICSEARCH_CHECK
+              value: "false"
+            - name: ELASTICSEARCH_USE_SSL
+              value: "false"
+            
+            
+            - name: GRAPH_SERVICE_IMPL
+              value: elasticsearch
+            - name: SPRING_KAFKA_PROPERTIES_PARTITION_ASSIGNMENT_STRATEGY
+              value: "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
+            - name: METADATA_CHANGE_EVENT_NAME
+              value: MetadataChangeEvent_v4
+            - name: FAILED_METADATA_CHANGE_EVENT_NAME
+              value: FailedMetadataChangeEvent_v4
+            - name: METADATA_AUDIT_EVENT_NAME
+              value: MetadataAuditEvent_v4
+            - name: DATAHUB_USAGE_EVENT_NAME
+              value: DataHubUsageEvent_v1
+            - name: METADATA_CHANGE_PROPOSAL_TOPIC_NAME
+              value: MetadataChangeProposal_v1
+            - name: FAILED_METADATA_CHANGE_PROPOSAL_TOPIC_NAME
+              value: FailedMetadataChangeProposal_v1
+            - name: METADATA_CHANGE_LOG_VERSIONED_TOPIC_NAME
+              value: MetadataChangeLog_Versioned_v1
+            - name: METADATA_CHANGE_LOG_TIMESERIES_TOPIC_NAME
+              value: MetadataChangeLog_Timeseries_v1
+            - name: PLATFORM_EVENT_TOPIC_NAME
+              value: PlatformEvent_v1
+            - name: DATAHUB_UPGRADE_HISTORY_TOPIC_NAME
+              value: DataHubUpgradeHistory_v1
+            - name: DATAHUB_UPGRADE_HISTORY_KAFKA_CONSUMER_GROUP_ID
+              value: datahub-duhe-consumer-job-client-gms
+            - name: METADATA_CHANGE_LOG_KAFKA_CONSUMER_GROUP_ID
+              value: generic-mae-consumer-job-client
+            - name: DATAHUB_USAGE_EVENT_KAFKA_CONSUMER_GROUP_ID
+              value: datahub-usage-event-consumer-job-client
+            - name: PLATFORM_EVENT_KAFKA_CONSUMER_GROUP_ID
+              value: generic-platform-event-job-client
+            - name: METADATA_CHANGE_EVENT_KAFKA_CONSUMER_GROUP_ID
+              value: mce-consumer-job-client
+            - name: METADATA_CHANGE_PROPOSAL_KAFKA_CONSUMER_GROUP_ID
+              value: generic-mce-consumer-job-client
+            - name: DATAHUB_TOKEN_SERVICE_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: datahub-auth-secrets
+                  key: token_service_signing_key
+            - name: DATAHUB_TOKEN_SERVICE_SALT
+              valueFrom:
+                secretKeyRef:
+                  name: datahub-auth-secrets
+                  key: token_service_salt
+            - name: METADATA_SERVICE_AUTH_ENABLED
+              value: "true"
+            - name: DATAHUB_SYSTEM_CLIENT_ID
+              value: __datahub_system
+            - name: DATAHUB_SYSTEM_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: datahub-auth-secrets
+                  key: system_client_secret
+            - name: REST_API_AUTHORIZATION_ENABLED
+              value: "true"
+            - name: UI_INGESTION_ENABLED
+              value: "true"
+            - name: SECRET_SERVICE_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: "datahub-encryption-secrets"
+                  key: "encryption_key_secret"
+            - name: UI_INGESTION_DEFAULT_CLI_VERSION
+              value: "1.7.0.19"
+            - name: ENTITY_SERVICE_ENABLE_RETENTION
+              value: "false"
+            - name: ELASTICSEARCH_QUERY_MAX_TERM_BUCKET_SIZE
+              value: "20"
+            - name: ELASTICSEARCH_QUERY_EXACT_MATCH_EXCLUSIVE
+              value: "false"
+            - name: ELASTICSEARCH_QUERY_EXACT_MATCH_WITH_PREFIX
+              value: "true"
+            - name: ELASTICSEARCH_QUERY_EXACT_MATCH_FACTOR
+              value: "2"
+            - name: ELASTICSEARCH_QUERY_EXACT_MATCH_PREFIX_FACTOR
+              value: "1.6"
+            - name: ELASTICSEARCH_QUERY_EXACT_MATCH_CASE_FACTOR
+              value: "0.7"
+            - name: ELASTICSEARCH_QUERY_EXACT_MATCH_ENABLE_STRUCTURED
+              value: "true"
+            - name: ELASTICSEARCH_SEARCH_GRAPH_TIMEOUT_SECONDS
+              value: "50"
+            - name: ELASTICSEARCH_SEARCH_GRAPH_BATCH_SIZE
+              value: "1000"
+            - name: ELASTICSEARCH_SEARCH_GRAPH_MAX_RESULT
+              value: "10000"
+            - name: SEARCH_SERVICE_ENABLE_CACHE
+              value: "false"
+            - name: ELASTICSEARCH_ENTITY_INDEX_V2_ENABLED
+              value: "true"
+            - name: ELASTICSEARCH_ENTITY_INDEX_V3_ENABLED
+              value: "false"
+            - name: ELASTICSEARCH_ENTITY_INDEX_V3_KEYWORD_READ_ENABLED
+              value: "false"
+            - name: ELASTICSEARCH_ENTITY_INDEX_V3_CUTOVER_ACKNOWLEDGED
+              value: "false"
+            - name: SEARCH_V3_TEMPLATES_ENABLED
+              value: "false"
+            
+            
+            - name: ENTITY_GRAPH_CACHE_ENABLED
+              value: "false"
+            - name: LINEAGE_SEARCH_CACHE_ENABLED
+              value: "false"
+            - name: ELASTICSEARCH_INDEX_BUILDER_MAPPINGS_REINDEX
+              value: "true"
+            - name: ELASTICSEARCH_INDEX_BUILDER_SETTINGS_REINDEX
+              value: "true"
+            - name: ALWAYS_EMIT_CHANGE_LOG
+              value: "false"
+            - name: GRAPH_SERVICE_DIFF_MODE_ENABLED
+              value: "true"
+            - name: GRAPHQL_QUERY_INTROSPECTION_ENABLED
+              value: "true"
+            - name: MCP_VERSIONED_THROTTLE_ENABLED
+              value: "true"
+            - name: ENABLE_SIBLING_HOOK
+              value: "true"
+            - name: SIBLINGS_HOOK_CONSUMER_GROUP_SUFFIX
+              value: ""
+            - name: ENABLE_UPDATE_INDICES_HOOK
+              value: "true"
+            - name: UPDATE_INDICES_CONSUMER_GROUP_SUFFIX
+              value: ""
+            - name: ENABLE_INGESTION_SCHEDULER_HOOK
+              value: "true"
+            - name: INGESTION_SCHEDULER_HOOK_CONSUMER_GROUP_SUFFIX
+              value: ""
+            - name: ENABLE_INCIDENTS_HOOK
+              value: "true"
+            - name: INCIDENTS_HOOK_CONSUMER_GROUP_SUFFIX
+              value: ""
+            - name: ENABLE_ENTITY_CHANGE_EVENTS_HOOK
+              value: "true"
+            - name: ECE_CONSUMER_GROUP_SUFFIX
+              value: ""
+            - name: FORMS_HOOK_ENABLED
+              value: "true"
+            - name: FORMS_HOOK_CONSUMER_GROUP_SUFFIX
+              value: ""
+            - name: ZDU_STAGE_20
+              value: "true"
+            - name: MCP_CONSUMER_BATCH_ENABLED
+              value: "false"
+            
+            - name: SERVER_SHUTDOWN_MODE
+              value: "immediate"
+            - name: GMS_LIFECYCLE_TIMEOUT
+              value: "65s"
+          volumeMounts:
+          resources:
+            limits:
+              memory: 2Gi
+            requests:
+              cpu: 100m
+              memory: 1Gi
+---
+# Source: datahub/templates/datahub-upgrade/serviceaccount-template.yml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: datahub-operator-sa
+  namespace: default
+  annotations:
+    # This is what defines this resource as a hook. Without this line, the
+    # job is considered part of the release.
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-11"
+    "helm.sh/hook-delete-policy": before-hook-creation
+
+
+---
+# Source: datahub/templates/datahub-auth-secrets.yml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: datahub-auth-secrets
+  annotations:
+    # Create this secret in pre-install so it exists before the system-update Job (weight -4) runs.
+    # Avoids "secret datahub-auth-secrets not found" ordering issues (e.g. issue #295).
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-5"
+type: Opaque
+data:
+  system_client_secret: "NDU1Z2thaWNxb1VSMUt1OXdEcHBFYnJrbFh6T3h0aUk="
+  token_service_signing_key: "dkFTQnNQYnZKQ3JJZEw0RWxqMFFibmdScVZOVENOOUw="
+  token_service_salt: "VWxRdEhXMEIzdGRZM2xlQnZjM2VMTWtHNnFPRGJHdkI="
+---
+# Source: datahub/templates/datahub-encryption-secrets.yml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: datahub-encryption-secrets
+  annotations:
+    # Create in pre-install so it exists before system-update Job and GMS (which mount this secret).
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-5"
+type: Opaque
+data:
+  encryption_key_secret: "dHdHdmRtYjNNM3FyUWpxTUIwNkE="
+---
+# Source: datahub/templates/datahub-upgrade/serviceaccount-template.yml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: datahub-operator-role
+  namespace: default
+  annotations:
+    # This is what defines this resource as a hook. Without this line, the
+    # job is considered part of the release.
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-11"
+    "helm.sh/hook-delete-policy": before-hook-creation
+rules:
+# Allow datahub-operator service account to modify deployments
+- apiGroups: ["extensions", "apps", "batch"]
+  resources: ["deployments", "deployments/scale", "deployments/status", "jobs"]
+  verbs: ["get", "list", "update", "patch", "watch"]
+- apiGroups: ["batch"]
+  resources: ["jobs"]
+  verbs: ["delete"]
+# Allow datahub-operator to manage scale-down state ConfigMap (datahub-upgrade KubernetesScaleDownStep)
+- apiGroups: [""]
+  resources: ["configmaps"]
+  verbs: ["get", "list", "watch", "patch", "update", "create", "delete"]
+# Allow datahub-operator to delete KEDA ScaledObjects during system-update
+- apiGroups: ["keda.sh"]
+  resources: ["scaledobjects"]
+  verbs: ["delete"]
+
+
+---
+# Source: datahub/templates/datahub-upgrade/serviceaccount-template.yml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: datahub-operator-role-binding
+  namespace: default
+  annotations:
+    # This is what defines this resource as a hook. Without this line, the
+    # job is considered part of the release.
+    # This resource depends on the Role and ServiceAccount in this file having been created first, hence the smaller hook-weight.
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-10"
+    "helm.sh/hook-delete-policy": before-hook-creation
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: datahub-operator-role
+subjects:
+- kind: ServiceAccount
+  name: datahub-operator-sa
+  namespace: default
+
+---
+# Source: datahub/templates/datahub-upgrade/datahub-system-update-job.yml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: datahub-system-update
+  labels:
+    helm.sh/chart: datahub-1.1.13
+    app.kubernetes.io/name: datahub
+    app.kubernetes.io/instance: datahub
+    app.kubernetes.io/version: "v1.9.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+    helm.sh/hook-weight: "-4"
+spec:
+  template:
+    spec:
+      serviceAccountName: datahub-operator-sa
+      volumes:
+      restartPolicy: Never
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: datahub-system-update-job
+          image: docker.io/acryldata/datahub-upgrade:v1.9.0
+          imagePullPolicy: IfNotPresent
+          args:
+            - "-u"
+            - "SystemUpdateBlocking"
+          env:
+            
+            - name: METADATA_SERVICE_AUTH_ENABLED
+              value: "true"
+            - name: DATAHUB_TOKEN_SERVICE_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: datahub-auth-secrets
+                  key: token_service_signing_key
+            - name: DATAHUB_TOKEN_SERVICE_SALT
+              valueFrom:
+                secretKeyRef:
+                  name: datahub-auth-secrets
+                  key: token_service_salt
+            - name: DATAHUB_SYSTEM_CLIENT_ID
+              value: __datahub_system
+            - name: DATAHUB_SYSTEM_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: datahub-auth-secrets
+                  key: system_client_secret
+            - name: ENTITY_VERSIONING_ENABLED
+              value: "false"
+            - name: DATAHUB_REVISION
+              value: "1"
+            
+            - name: ENTITY_REGISTRY_CONFIG_PATH
+              value: /datahub/datahub-gms/resources/entity-registry.yml
+            - name: DATAHUB_GMS_HOST
+              value: datahub-datahub-gms
+            - name: DATAHUB_GMS_PORT
+              value: "8080"
+            - name: DATAHUB_MAE_CONSUMER_HOST
+              value: datahub-datahub-mae-consumer
+            - name: DATAHUB_MAE_CONSUMER_PORT
+              value: "9091"
+            
+            - name: EBEAN_DATASOURCE_HOST
+              value: "prerequisites-mysql:3306"
+            - name: EBEAN_DATASOURCE_URL
+              value: "jdbc:mysql://prerequisites-mysql:3306/datahub?verifyServerCertificate=false&useSSL=true&useUnicode=yes&characterEncoding=UTF-8&enabledTLSProtocols=TLSv1.2"
+            - name: EBEAN_DATASOURCE_DRIVER
+              value: "com.mysql.cj.jdbc.Driver"
+            - name: EBEAN_DATASOURCE_USERNAME
+              value: "root"
+            - name: EBEAN_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: "mysql-secrets"
+                  key: "mysql-root-password"
+            
+            
+            - name: KAFKA_BOOTSTRAP_SERVER
+              value: "prerequisites-kafka:9092"
+            - name: MAX_MESSAGE_BYTES
+              value: "5242880"
+            - name: DATAHUB_PRECREATE_TOPICS
+              value: "true"
+            - name: USE_CONFLUENT_SCHEMA_REGISTRY
+              value: "false"
+            
+            - name: KAFKA_PRODUCER_COMPRESSION_TYPE
+              value: "none"
+            - name: KAFKA_PRODUCER_MAX_REQUEST_SIZE
+              value: "5242880"
+            - name: KAFKA_CONSUMER_MAX_PARTITION_FETCH_BYTES
+              value: "5242880"
+            - name: KAFKA_SCHEMAREGISTRY_URL
+              value: http://datahub-datahub-gms:8080/schema-registry/api/
+            - name: ELASTICSEARCH_HOST
+              value: "opensearch-cluster-master"
+            - name: ELASTICSEARCH_PORT
+              value: "9200"
+            - name: SKIP_ELASTICSEARCH_CHECK
+              value: "false"
+            - name: ELASTICSEARCH_INSECURE
+              value: "false"
+            - name: ELASTICSEARCH_USE_SSL
+              value: "false"
+            - name: ELASTICSEARCH_SHIM_ENGINE_TYPE
+              value: "AUTO_DETECT"
+            - name: ELASTICSEARCH_SHIM_AUTO_DETECT
+              value: "true"
+            
+            - name: ELASTICSEARCH_ENTITY_INDEX_V2_ENABLED
+              value: "true"
+            - name: ELASTICSEARCH_ENTITY_INDEX_V3_ENABLED
+              value: "false"
+            - name: ELASTICSEARCH_ENTITY_INDEX_V3_KEYWORD_READ_ENABLED
+              value: "false"
+            - name: ELASTICSEARCH_ENTITY_INDEX_V3_CUTOVER_ACKNOWLEDGED
+              value: "false"
+            
+            - name: GRAPH_SERVICE_IMPL
+              value: elasticsearch
+            - name: SPRING_KAFKA_PROPERTIES_PARTITION_ASSIGNMENT_STRATEGY
+              value: "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
+            - name: METADATA_CHANGE_EVENT_NAME
+              value: MetadataChangeEvent_v4
+            - name: FAILED_METADATA_CHANGE_EVENT_NAME
+              value: FailedMetadataChangeEvent_v4
+            - name: METADATA_AUDIT_EVENT_NAME
+              value: MetadataAuditEvent_v4
+            - name: METADATA_CHANGE_PROPOSAL_TOPIC_NAME
+              value: MetadataChangeProposal_v1
+            - name: FAILED_METADATA_CHANGE_PROPOSAL_TOPIC_NAME
+              value: FailedMetadataChangeProposal_v1
+            - name: METADATA_CHANGE_LOG_VERSIONED_TOPIC_NAME
+              value: MetadataChangeLog_Versioned_v1
+            - name: METADATA_CHANGE_LOG_TIMESERIES_TOPIC_NAME
+              value: MetadataChangeLog_Timeseries_v1
+            - name: DATAHUB_UPGRADE_HISTORY_TOPIC_NAME
+              value: DataHubUpgradeHistory_v1
+            - name: PLATFORM_EVENT_TOPIC_NAME
+              value: PlatformEvent_v1
+            - name: DATAHUB_USAGE_EVENT_NAME
+              value: DataHubUsageEvent_v1
+            - name: CDC_TOPIC_NAME
+              value: datahub.metadata_aspect_v2
+            - name: ENTITY_GRAPH_CACHE_ENABLED
+              value: "false"
+            - name: DATAHUB_UPGRADE_K8_SCALE_DOWN_ENABLED
+              value: "false"
+            - name: DATAHUB_UPGRADE_K8_SCALE_DOWN_JAVA_ENABLED
+              value: "false"
+            - name: ZDU_STAGE_10
+              value: "true"
+            - name: ZDU_STAGE_20
+              value: "true"
+            # Enable SQL setup within system-update job
+            # This replaces the legacy mysqlSetupJob/postgresqlSetupJob
+            - name: DATAHUB_SQL_SETUP_ENABLED
+              value: "true"
+            - name: CREATE_TABLES
+              value: "true"
+            - name: CREATE_DB
+              value: "true"
+            # Enable Elasticsearch setup within system-update job
+            # This replaces the legacy elasticsearchSetupJob
+            
+            - name: DATAHUB_ANALYTICS_ENABLED
+              value: "true"
+            - name: SCHEMA_REGISTRY_SYSTEM_UPDATE
+              value: "true"
+            - name: SPRING_KAFKA_PROPERTIES_AUTO_REGISTER_SCHEMAS
+              value: "true"
+            - name: SPRING_KAFKA_PROPERTIES_USE_LATEST_VERSION
+              value: "true"
+            - name: SCHEMA_REGISTRY_TYPE
+              value: "INTERNAL"
+            - name: ELASTICSEARCH_BUILD_INDICES_CLONE_INDICES
+              value: "true"
+            - name: ELASTICSEARCH_INDEX_BUILDER_MAPPINGS_REINDEX
+              value: "true"
+            - name: ELASTICSEARCH_INDEX_BUILDER_SETTINGS_REINDEX
+              value: "true"
+            - name: ELASTICSEARCH_BUILD_INDICES_CATCH_UP_SQL_PAGE_SIZE
+              value: "50"
+            - name: ELASTICSEARCH_BUILD_INDICES_CATCH_UP_FLUSH_INTERVAL
+              value: "500"
+            - name: ELASTICSEARCH_BUILD_INDICES_CATCH_UP_FLUSH_BYTES_THRESHOLD
+              value: "134217728"
+            - name: DATAHUB_DOCUMENTS_BOOTSTRAP_VALUES
+              value: "{\"enabled\":true,\"ingestion\":{\"name\":\"datahub-documents\",\"version\":\"bundled\"},\"schedule\":{\"timezone\":\"UTC\"}}"
+            - name: DATAHUB_DOCUMENTS_REVISION
+              value: '{"version":"v1.9.0-58ae703"}'
+            - name: DATAHUB_GC_BOOTSTRAP_VALUES
+              value: "{\"cleanup_expired_tokens\":\"false\",\"dataprocess_cleanup\":{\"delete_empty_data_flows\":\"true\",\"delete_empty_data_jobs\":\"true\",\"hard_delete_entities\":\"false\",\"keep_last_n\":10,\"retention_days\":30},\"ingestion\":{\"name\":\"datahub-gc\",\"version\":\"bundled\"},\"schedule\":{\"interval\":\"6 21 * * *\",\"timezone\":\"UTC\"},\"soft_deleted_entities_cleanup\":{\"retention_days\":30},\"truncate_indices\":\"true\",\"truncate_indices_retention_days\":30}"
+            - name: DATAHUB_GC_BOOTSTRAP_REVISION
+              value: '{"version":"v1.9.0-c23fae5"}'
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+          volumeMounts:
+          resources:
+            limits:
+              cpu: 500m
+              memory: 2Gi
+            requests:
+              cpu: 300m
+              memory: 2Gi
+
+---
+# Source: datahub/templates/datahub-upgrade/datahub-system-update-job.yml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: datahub-system-update-nonblk
+  labels:
+    helm.sh/chart: datahub-1.1.13
+    app.kubernetes.io/name: datahub
+    app.kubernetes.io/instance: datahub
+    app.kubernetes.io/version: "v1.9.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  template:
+    spec:
+      serviceAccountName: datahub-operator-sa
+      volumes:
+      restartPolicy: Never
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: datahub-system-update-job
+          image: docker.io/acryldata/datahub-upgrade:v1.9.0
+          imagePullPolicy: IfNotPresent
+          args:
+            - "-u"
+            - "SystemUpdateNonBlocking"
+          env:
+            
+            - name: METADATA_SERVICE_AUTH_ENABLED
+              value: "true"
+            - name: DATAHUB_TOKEN_SERVICE_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: datahub-auth-secrets
+                  key: token_service_signing_key
+            - name: DATAHUB_TOKEN_SERVICE_SALT
+              valueFrom:
+                secretKeyRef:
+                  name: datahub-auth-secrets
+                  key: token_service_salt
+            - name: DATAHUB_SYSTEM_CLIENT_ID
+              value: __datahub_system
+            - name: DATAHUB_SYSTEM_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: datahub-auth-secrets
+                  key: system_client_secret
+            - name: DATAHUB_REVISION
+              value: "1"
+            
+            - name: ENTITY_REGISTRY_CONFIG_PATH
+              value: /datahub/datahub-gms/resources/entity-registry.yml
+            - name: DATAHUB_GMS_HOST
+              value: datahub-datahub-gms
+            - name: DATAHUB_GMS_PORT
+              value: "8080"
+            - name: DATAHUB_MAE_CONSUMER_HOST
+              value: datahub-datahub-mae-consumer
+            - name: DATAHUB_MAE_CONSUMER_PORT
+              value: "9091"
+            
+            - name: EBEAN_DATASOURCE_HOST
+              value: "prerequisites-mysql:3306"
+            - name: EBEAN_DATASOURCE_URL
+              value: "jdbc:mysql://prerequisites-mysql:3306/datahub?verifyServerCertificate=false&useSSL=true&useUnicode=yes&characterEncoding=UTF-8&enabledTLSProtocols=TLSv1.2"
+            - name: EBEAN_DATASOURCE_DRIVER
+              value: "com.mysql.cj.jdbc.Driver"
+            - name: EBEAN_DATASOURCE_USERNAME
+              value: "root"
+            - name: EBEAN_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: "mysql-secrets"
+                  key: "mysql-root-password"
+            
+            
+            - name: KAFKA_BOOTSTRAP_SERVER
+              value: "prerequisites-kafka:9092"
+            - name: MAX_MESSAGE_BYTES
+              value: "5242880"
+            - name: DATAHUB_PRECREATE_TOPICS
+              value: "true"
+            - name: USE_CONFLUENT_SCHEMA_REGISTRY
+              value: "false"
+            
+            - name: KAFKA_PRODUCER_COMPRESSION_TYPE
+              value: "none"
+            - name: KAFKA_PRODUCER_MAX_REQUEST_SIZE
+              value: "5242880"
+            - name: KAFKA_CONSUMER_MAX_PARTITION_FETCH_BYTES
+              value: "5242880"
+            - name: KAFKA_SCHEMAREGISTRY_URL
+              value: http://datahub-datahub-gms:8080/schema-registry/api/
+            - name: ELASTICSEARCH_HOST
+              value: "opensearch-cluster-master"
+            - name: ELASTICSEARCH_PORT
+              value: "9200"
+            - name: SKIP_ELASTICSEARCH_CHECK
+              value: "false"
+            - name: ELASTICSEARCH_INSECURE
+              value: "false"
+            - name: ELASTICSEARCH_USE_SSL
+              value: "false"
+            - name: ELASTICSEARCH_SHIM_ENGINE_TYPE
+              value: "AUTO_DETECT"
+            - name: ELASTICSEARCH_SHIM_AUTO_DETECT
+              value: "true"
+            
+            - name: ELASTICSEARCH_ENTITY_INDEX_V2_ENABLED
+              value: "true"
+            - name: ELASTICSEARCH_ENTITY_INDEX_V3_ENABLED
+              value: "false"
+            - name: ELASTICSEARCH_ENTITY_INDEX_V3_KEYWORD_READ_ENABLED
+              value: "false"
+            - name: ELASTICSEARCH_ENTITY_INDEX_V3_CUTOVER_ACKNOWLEDGED
+              value: "false"
+            
+            - name: GRAPH_SERVICE_IMPL
+              value: elasticsearch
+            - name: SPRING_KAFKA_PROPERTIES_PARTITION_ASSIGNMENT_STRATEGY
+              value: "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
+            - name: METADATA_CHANGE_EVENT_NAME
+              value: MetadataChangeEvent_v4
+            - name: FAILED_METADATA_CHANGE_EVENT_NAME
+              value: FailedMetadataChangeEvent_v4
+            - name: METADATA_AUDIT_EVENT_NAME
+              value: MetadataAuditEvent_v4
+            - name: METADATA_CHANGE_PROPOSAL_TOPIC_NAME
+              value: MetadataChangeProposal_v1
+            - name: FAILED_METADATA_CHANGE_PROPOSAL_TOPIC_NAME
+              value: FailedMetadataChangeProposal_v1
+            - name: METADATA_CHANGE_LOG_VERSIONED_TOPIC_NAME
+              value: MetadataChangeLog_Versioned_v1
+            - name: METADATA_CHANGE_LOG_TIMESERIES_TOPIC_NAME
+              value: MetadataChangeLog_Timeseries_v1
+            - name: DATAHUB_UPGRADE_HISTORY_TOPIC_NAME
+              value: DataHubUpgradeHistory_v1
+            - name: PLATFORM_EVENT_TOPIC_NAME
+              value: PlatformEvent_v1
+            - name: DATAHUB_USAGE_EVENT_NAME
+              value: DataHubUsageEvent_v1
+            - name: CDC_TOPIC_NAME
+              value: datahub.metadata_aspect_v2
+            - name: ENTITY_GRAPH_CACHE_ENABLED
+              value: "false"
+            - name: DATAHUB_UPGRADE_K8_SCALE_DOWN_ENABLED
+              value: "false"
+            - name: DATAHUB_UPGRADE_K8_SCALE_DOWN_JAVA_ENABLED
+              value: "false"
+            - name: ZDU_STAGE_10
+              value: "true"
+            - name: ZDU_STAGE_20
+              value: "true"
+            
+            - name: DATAHUB_ANALYTICS_ENABLED
+              value: "true"
+            - name: ENTITY_VERSIONING_ENABLED
+              value: "false"
+            - name: SCHEMA_REGISTRY_SYSTEM_UPDATE
+              value: "true"
+            - name: SPRING_KAFKA_PROPERTIES_AUTO_REGISTER_SCHEMAS
+              value: "true"
+            - name: SPRING_KAFKA_PROPERTIES_USE_LATEST_VERSION
+              value: "true"
+            - name: SCHEMA_REGISTRY_TYPE
+              value: "INTERNAL"
+            - name: ELASTICSEARCH_BUILD_INDICES_REINDEX_OPTIMIZATION_ENABLED
+              value: "true"
+            - name: ELASTICSEARCH_BUILD_INDICES_CLONE_INDICES
+              value: "true"
+            - name: ELASTICSEARCH_INDEX_BUILDER_MAPPINGS_REINDEX
+              value: "true"
+            - name: ELASTICSEARCH_INDEX_BUILDER_SETTINGS_REINDEX
+              value: "true"
+            - name: ELASTICSEARCH_BUILD_INDICES_CATCH_UP_SQL_PAGE_SIZE
+              value: "50"
+            - name: ELASTICSEARCH_BUILD_INDICES_CATCH_UP_FLUSH_INTERVAL
+              value: "500"
+            - name: ELASTICSEARCH_BUILD_INDICES_CATCH_UP_FLUSH_BYTES_THRESHOLD
+              value: "134217728"
+            - name: DATAHUB_DOCUMENTS_BOOTSTRAP_VALUES
+              value: "{\"enabled\":true,\"ingestion\":{\"name\":\"datahub-documents\",\"version\":\"bundled\"},\"schedule\":{\"timezone\":\"UTC\"}}"
+            - name: DATAHUB_DOCUMENTS_REVISION
+              value: '{"version":"v1.9.0-58ae703"}'
+            - name: DATAHUB_GC_BOOTSTRAP_VALUES
+              value: "{\"cleanup_expired_tokens\":\"false\",\"dataprocess_cleanup\":{\"delete_empty_data_flows\":\"true\",\"delete_empty_data_jobs\":\"true\",\"hard_delete_entities\":\"false\",\"keep_last_n\":10,\"retention_days\":30},\"ingestion\":{\"name\":\"datahub-gc\",\"version\":\"bundled\"},\"schedule\":{\"interval\":\"52 20 * * *\",\"timezone\":\"UTC\"},\"soft_deleted_entities_cleanup\":{\"retention_days\":30},\"truncate_indices\":\"true\",\"truncate_indices_retention_days\":30}"
+            - name: DATAHUB_GC_BOOTSTRAP_REVISION
+              value: '{"version":"v1.9.0-758bf3d"}'
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+          volumeMounts:
+          resources:
+            limits:
+              cpu: 500m
+              memory: 2Gi
+            requests:
+              cpu: 300m
+              memory: 2Gi

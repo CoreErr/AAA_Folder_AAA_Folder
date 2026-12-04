@@ -1,0 +1,3157 @@
+---
+# Source: dify/charts/redis/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+automountServiceAccountToken: true
+metadata:
+  name: dify-redis
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: redis
+    helm.sh/chart: redis-16.13.2
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+
+---
+# Source: dify/charts/postgresql/templates/secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dify-postgresql
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: postgresql
+    helm.sh/chart: postgresql-12.5.6
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+type: Opaque
+data:
+  postgres-password: "ZGlmeWFpMTIzNDU2"
+  replication-password: "UTBMTTFoWGZPUA=="
+  # We don't auto-generate LDAP password when it's not provided as we do for other passwords
+
+---
+# Source: dify/charts/redis/templates/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dify-redis
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: redis
+    helm.sh/chart: redis-16.13.2
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+type: Opaque
+data:
+  redis-password: "ZGlmeWFpMTIzNDU2"
+---
+# Source: dify/charts/weaviate/templates/weaviateSecretClusterAPI.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: weaviate-cluster-api-basic-auth
+type: kubernetes.io/basic-auth
+data:  
+  username: "SHJJNzVPQlM1VE1KT0E5RkdSYUpLbnZpVGgxVG55M1U="
+  password: "dTVheGFOaGlURUdYdTlwOFFaRTlhRm1uWll6TjJSbEI="
+---
+# Source: dify/templates/agent-backend-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dify-agent-backend
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: agent-backend
+type: Opaque
+data:
+  # Use redis db 2 for agent backend (avoids collision with app REDIS_DB=0 and Celery /1).
+  DIFY_AGENT_REDIS_URL: "cmVkaXM6Ly86ZGlmeWFpMTIzNDU2QGRpZnktcmVkaXMtbWFzdGVyOjYzNzkvMg=="
+  DIFY_AGENT_PLUGIN_DAEMON_API_KEY: "bFlraVlZVDZvd0crNzFvTGVyR3pBN0dYQ2dPVCsrNm92YWV6V0FqcENqZitTamMzWnRVK3FVRWk="
+  DIFY_AGENT_INNER_API_KEY: "UWFIYlRlNzdDdHVYbXNmeWhSNyt2UmpJLytYYlYxQWFGeTY5MWl5K2tHRHYySnZ5MC9lQWg4WTE="
+  DIFY_AGENT_LOCAL_SANDBOX_AUTH_TOKEN: "WU9VUi1JTlRFUk5BTC1BUEktS0VZ"
+  DIFY_AGENT_SERVER_SECRET_KEY: "TURFeU16UTFOamM0T1dGaVkyUmxaakF4TWpNME5UWTNPRGxoWW1Oa1pXWQ=="
+  DIFY_AGENT_API_TOKEN: "WU9VUi1JTlRFUk5BTC1BUEktS0VZ"
+
+---
+# Source: dify/templates/api-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dify-api
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: api
+type: Opaque
+data:
+  # A secret key that is used for securely signing the session cookie and encrypting sensitive information on the database. You can generate a strong key using `openssl rand -base64 42`.
+  SECRET_KEY: "c2stOWY3M3MzbGpUWFZjTVQzQmxiM2xqVHF0c0tpR0hYVmNNVDNCbGJrRkpMSzdV"
+  CODE_EXECUTION_API_KEY: "ZGlmeS1zYW5kYm94"
+    
+  DB_USERNAME: "cG9zdGdyZXM="
+  DB_PASSWORD: "ZGlmeWFpMTIzNDU2"
+  # The configurations of redis connection.
+  # It is consistent with the configuration in the 'redis' service below.
+  REDIS_USERNAME: ""
+  REDIS_PASSWORD: "ZGlmeWFpMTIzNDU2"
+  # The configurations of celery broker.# Use redis as the broker, and redis db 1 for celery broker.
+  # Use standalone redis as the broker, and redis db 1 for celery broker. (redis_username is usually set by defualt as empty)
+  # Format as follows: `redis://<redis_username>:<redis_password>@<redis_host>:<redis_port>/<redis_database>`.
+  # Example: redis://:difyai123456@redis:6379/1
+  CELERY_BROKER_URL: "cmVkaXM6Ly86ZGlmeWFpMTIzNDU2QGRpZnktcmVkaXMtbWFzdGVyOjYzNzkvMQ=="
+  
+  
+  # The Weaviate API key.
+  WEAVIATE_API_KEY: "V1ZGNVlUaGFIbGtZd2hHVVNtQ1Jnc1gzdEQ1bmdkTjhwa2lo"
+  
+  RESEND_API_KEY: "eHh4eA=="
+  PLUGIN_DAEMON_KEY: "bFlraVlZVDZvd0crNzFvTGVyR3pBN0dYQ2dPVCsrNm92YWV6V0FqcENqZitTamMzWnRVK3FVRWk="
+  INNER_API_KEY_FOR_PLUGIN: "UWFIYlRlNzdDdHVYbXNmeWhSNyt2UmpJLytYYlYxQWFGeTY5MWl5K2tHRHYySnZ5MC9lQWg4WTE="
+  AGENT_BACKEND_API_TOKEN: "WU9VUi1JTlRFUk5BTC1BUEktS0VZ"
+
+---
+# Source: dify/templates/local-sandbox-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dify-local-sandbox
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: local-sandbox
+type: Opaque
+data:
+  SHELLCTL_AUTH_TOKEN: "WU9VUi1JTlRFUk5BTC1BUEktS0VZ"
+
+---
+# Source: dify/templates/plugin-daemon-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dify-plugin-daemon
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: plugin-daemon
+type: Opaque
+data:
+  
+    
+  DB_USERNAME: "cG9zdGdyZXM="
+  DB_PASSWORD: "ZGlmeWFpMTIzNDU2"
+  
+  REDIS_USERNAME: ""
+  REDIS_PASSWORD: "ZGlmeWFpMTIzNDU2"
+  
+  SERVER_KEY: "bFlraVlZVDZvd0crNzFvTGVyR3pBN0dYQ2dPVCsrNm92YWV6V0FqcENqZitTamMzWnRVK3FVRWk="
+  DIFY_INNER_API_KEY: "UWFIYlRlNzdDdHVYbXNmeWhSNyt2UmpJLytYYlYxQWFGeTY5MWl5K2tHRHYySnZ5MC9lQWg4WTE="
+
+---
+# Source: dify/templates/sandbox-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dify-sandbox
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: sandbox
+type: Opaque
+data:
+  API_KEY: "ZGlmeS1zYW5kYm94"
+
+---
+# Source: dify/templates/worker-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dify-worker
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: worker
+type: Opaque
+data:
+  SECRET_KEY: "c2stOWY3M3MzbGpUWFZjTVQzQmxiM2xqVHF0c0tpR0hYVmNNVDNCbGJrRkpMSzdV"
+  CODE_EXECUTION_API_KEY: "ZGlmeS1zYW5kYm94"
+  # The configurations of postgres database connection.
+  # It is consistent with the configuration in the 'db' service below.
+  
+    
+  DB_USERNAME: "cG9zdGdyZXM="
+  DB_PASSWORD: "ZGlmeWFpMTIzNDU2"
+  
+  # The configurations of redis cache connection.
+  
+  REDIS_USERNAME: ""
+  REDIS_PASSWORD: "ZGlmeWFpMTIzNDU2"
+  # The configurations of celery broker.
+  # Use redis as the broker, and redis db 1 for celery broker.
+  # Use standalone redis as the broker, and redis db 1 for celery broker. (redis_username is usually set by defualt as empty)
+  # Format as follows: `redis://<redis_username>:<redis_password>@<redis_host>:<redis_port>/<redis_database>`.
+  # Example: redis://:difyai123456@redis:6379/1
+  CELERY_BROKER_URL: "cmVkaXM6Ly86ZGlmeWFpMTIzNDU2QGRpZnktcmVkaXMtbWFzdGVyOjYzNzkvMQ=="
+  
+  
+  # The Vector store configurations.
+  
+  # The Weaviate API key.
+  WEAVIATE_API_KEY: "V1ZGNVlUaGFIbGtZd2hHVVNtQ1Jnc1gzdEQ1bmdkTjhwa2lo"
+  
+  RESEND_API_KEY: "eHh4eA=="
+  PLUGIN_DAEMON_KEY: "bFlraVlZVDZvd0crNzFvTGVyR3pBN0dYQ2dPVCsrNm92YWV6V0FqcENqZitTamMzWnRVK3FVRWk="
+  INNER_API_KEY_FOR_PLUGIN: "UWFIYlRlNzdDdHVYbXNmeWhSNyt2UmpJLytYYlYxQWFGeTY5MWl5K2tHRHYySnZ5MC9lQWg4WTE="
+  AGENT_BACKEND_API_TOKEN: "WU9VUi1JTlRFUk5BTC1BUEktS0VZ"
+
+---
+# Source: dify/charts/redis/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dify-redis-configuration
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: redis
+    helm.sh/chart: redis-16.13.2
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+data:
+  redis.conf: |-
+    # User-supplied common configuration:
+    # Enable AOF https://redis.io/topics/persistence#append-only-file
+    appendonly yes
+    # Disable RDB persistence, AOF persistence already enabled.
+    save ""
+    # End of common configuration
+  master.conf: |-
+    dir /data
+    # User-supplied master configuration:
+    rename-command FLUSHDB ""
+    rename-command FLUSHALL ""
+    # End of master configuration
+  replica.conf: |-
+    dir /data
+    # User-supplied replica configuration:
+    rename-command FLUSHDB ""
+    rename-command FLUSHALL ""
+    # End of replica configuration
+
+---
+# Source: dify/charts/redis/templates/health-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dify-redis-health
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: redis
+    helm.sh/chart: redis-16.13.2
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+data:
+  ping_readiness_local.sh: |-
+    #!/bin/bash
+
+    [[ -f $REDIS_PASSWORD_FILE ]] && export REDIS_PASSWORD="$(< "${REDIS_PASSWORD_FILE}")"
+    [[ -n "$REDIS_PASSWORD" ]] && export REDISCLI_AUTH="$REDIS_PASSWORD"
+    response=$(
+      timeout -s 3 $1 \
+      redis-cli \
+        -h localhost \
+        -p $REDIS_PORT \
+        ping
+    )
+    if [ "$?" -eq "124" ]; then
+      echo "Timed out"
+      exit 1
+    fi
+    if [ "$response" != "PONG" ]; then
+      echo "$response"
+      exit 1
+    fi
+  ping_liveness_local.sh: |-
+    #!/bin/bash
+
+    [[ -f $REDIS_PASSWORD_FILE ]] && export REDIS_PASSWORD="$(< "${REDIS_PASSWORD_FILE}")"
+    [[ -n "$REDIS_PASSWORD" ]] && export REDISCLI_AUTH="$REDIS_PASSWORD"
+    response=$(
+      timeout -s 3 $1 \
+      redis-cli \
+        -h localhost \
+        -p $REDIS_PORT \
+        ping
+    )
+    if [ "$?" -eq "124" ]; then
+      echo "Timed out"
+      exit 1
+    fi
+    responseFirstWord=$(echo $response | head -n1 | awk '{print $1;}')
+    if [ "$response" != "PONG" ] && [ "$responseFirstWord" != "LOADING" ] && [ "$responseFirstWord" != "MASTERDOWN" ]; then
+      echo "$response"
+      exit 1
+    fi
+  ping_readiness_master.sh: |-
+    #!/bin/bash
+
+    [[ -f $REDIS_MASTER_PASSWORD_FILE ]] && export REDIS_MASTER_PASSWORD="$(< "${REDIS_MASTER_PASSWORD_FILE}")"
+    [[ -n "$REDIS_MASTER_PASSWORD" ]] && export REDISCLI_AUTH="$REDIS_MASTER_PASSWORD"
+    response=$(
+      timeout -s 3 $1 \
+      redis-cli \
+        -h $REDIS_MASTER_HOST \
+        -p $REDIS_MASTER_PORT_NUMBER \
+        ping
+    )
+    if [ "$?" -eq "124" ]; then
+      echo "Timed out"
+      exit 1
+    fi
+    if [ "$response" != "PONG" ]; then
+      echo "$response"
+      exit 1
+    fi
+  ping_liveness_master.sh: |-
+    #!/bin/bash
+
+    [[ -f $REDIS_MASTER_PASSWORD_FILE ]] && export REDIS_MASTER_PASSWORD="$(< "${REDIS_MASTER_PASSWORD_FILE}")"
+    [[ -n "$REDIS_MASTER_PASSWORD" ]] && export REDISCLI_AUTH="$REDIS_MASTER_PASSWORD"
+    response=$(
+      timeout -s 3 $1 \
+      redis-cli \
+        -h $REDIS_MASTER_HOST \
+        -p $REDIS_MASTER_PORT_NUMBER \
+        ping
+    )
+    if [ "$?" -eq "124" ]; then
+      echo "Timed out"
+      exit 1
+    fi
+    responseFirstWord=$(echo $response | head -n1 | awk '{print $1;}')
+    if [ "$response" != "PONG" ] && [ "$responseFirstWord" != "LOADING" ]; then
+      echo "$response"
+      exit 1
+    fi
+  ping_readiness_local_and_master.sh: |-
+    script_dir="$(dirname "$0")"
+    exit_status=0
+    "$script_dir/ping_readiness_local.sh" $1 || exit_status=$?
+    "$script_dir/ping_readiness_master.sh" $1 || exit_status=$?
+    exit $exit_status
+  ping_liveness_local_and_master.sh: |-
+    script_dir="$(dirname "$0")"
+    exit_status=0
+    "$script_dir/ping_liveness_local.sh" $1 || exit_status=$?
+    "$script_dir/ping_liveness_master.sh" $1 || exit_status=$?
+    exit $exit_status
+
+---
+# Source: dify/charts/redis/templates/scripts-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dify-redis-scripts
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: redis
+    helm.sh/chart: redis-16.13.2
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+data:
+  start-master.sh: |
+    #!/bin/bash
+
+    [[ -f $REDIS_PASSWORD_FILE ]] && export REDIS_PASSWORD="$(< "${REDIS_PASSWORD_FILE}")"
+    if [[ ! -f /opt/bitnami/redis/etc/master.conf ]];then
+        cp /opt/bitnami/redis/mounted-etc/master.conf /opt/bitnami/redis/etc/master.conf
+    fi
+    if [[ ! -f /opt/bitnami/redis/etc/redis.conf ]];then
+        cp /opt/bitnami/redis/mounted-etc/redis.conf /opt/bitnami/redis/etc/redis.conf
+    fi
+    ARGS=("--port" "${REDIS_PORT}")
+    ARGS+=("--requirepass" "${REDIS_PASSWORD}")
+    ARGS+=("--masterauth" "${REDIS_PASSWORD}")
+    ARGS+=("--include" "/opt/bitnami/redis/etc/redis.conf")
+    ARGS+=("--include" "/opt/bitnami/redis/etc/master.conf")
+    exec redis-server "${ARGS[@]}"
+  start-replica.sh: |
+    #!/bin/bash
+
+    get_port() {
+        hostname="$1"
+        type="$2"
+
+        port_var=$(echo "${hostname^^}_SERVICE_PORT_$type" | sed "s/-/_/g")
+        port=${!port_var}
+
+        if [ -z "$port" ]; then
+            case $type in
+                "SENTINEL")
+                    echo 26379
+                    ;;
+                "REDIS")
+                    echo 6379
+                    ;;
+            esac
+        else
+            echo $port
+        fi
+    }
+
+    get_full_hostname() {
+        hostname="$1"
+        echo "${hostname}.${HEADLESS_SERVICE}"
+    }
+
+    REDISPORT=$(get_port "$HOSTNAME" "REDIS")
+
+    [[ -f $REDIS_PASSWORD_FILE ]] && export REDIS_PASSWORD="$(< "${REDIS_PASSWORD_FILE}")"
+    [[ -f $REDIS_MASTER_PASSWORD_FILE ]] && export REDIS_MASTER_PASSWORD="$(< "${REDIS_MASTER_PASSWORD_FILE}")"
+    if [[ ! -f /opt/bitnami/redis/etc/replica.conf ]];then
+        cp /opt/bitnami/redis/mounted-etc/replica.conf /opt/bitnami/redis/etc/replica.conf
+    fi
+    if [[ ! -f /opt/bitnami/redis/etc/redis.conf ]];then
+        cp /opt/bitnami/redis/mounted-etc/redis.conf /opt/bitnami/redis/etc/redis.conf
+    fi
+
+    echo "" >> /opt/bitnami/redis/etc/replica.conf
+    echo "replica-announce-port $REDISPORT" >> /opt/bitnami/redis/etc/replica.conf
+    echo "replica-announce-ip $(get_full_hostname "$HOSTNAME")" >> /opt/bitnami/redis/etc/replica.conf
+    ARGS=("--port" "${REDIS_PORT}")
+    ARGS+=("--replicaof" "${REDIS_MASTER_HOST}" "${REDIS_MASTER_PORT_NUMBER}")
+    ARGS+=("--requirepass" "${REDIS_PASSWORD}")
+    ARGS+=("--masterauth" "${REDIS_MASTER_PASSWORD}")
+    ARGS+=("--include" "/opt/bitnami/redis/etc/redis.conf")
+    ARGS+=("--include" "/opt/bitnami/redis/etc/replica.conf")
+    exec redis-server "${ARGS[@]}"
+
+---
+# Source: dify/charts/weaviate/templates/weaviateConfigMap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: weaviate-config
+  labels:
+    app.kubernetes.io/name: weaviate
+    app.kubernetes.io/managed-by: Helm
+data:
+  conf.yaml: |-
+    ---
+    authentication:
+      anonymous_access:
+        enabled: false
+      apikey:
+        allowed_keys:
+        - WVF5YThaHlkYwhGUSmCRgsX3tD5ngdN8pkih
+        enabled: true
+        users:
+        - hello@dify.ai
+      oidc:
+        enabled: false
+    authorization:
+      admin_list:
+        enabled: true
+        users:
+        - hello@dify.ai
+      rbac:
+        enabled: false
+    
+    query_defaults:
+      limit: 100
+    debug: false
+
+
+---
+# Source: dify/templates/agent-backend-config.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dify-agent-backend
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: agent-backend
+data:
+  
+  DIFY_AGENT_PLUGIN_DAEMON_URL: http://dify-plugin-daemon:5002
+  DIFY_AGENT_INNER_API_URL: http://dify-api:5001
+  DIFY_AGENT_RUNTIME_BACKEND: "local"
+  DIFY_AGENT_LOCAL_SANDBOX_ENDPOINT: http://dify-local-sandbox:5004
+  DIFY_AGENT_LOCAL_SANDBOX_MATERIALIZED_HOME_ROOT: "/home/dify"
+  DIFY_AGENT_LOCAL_SANDBOX_HOME_SNAPSHOT_ROOT: "/home/dify/.snapshots"
+  DIFY_AGENT_LOCAL_SANDBOX_WORKSPACE_ROOT: "/workspace"
+  DIFY_AGENT_STUB_API_BASE_URL: http://dify-agent-backend:5050/agent-stub
+  DIFY_AGENT_SANDBOX_FILES_BASE_URL: http://dify-api:5001
+
+---
+# Source: dify/templates/api-config.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dify-api
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: api
+data:
+  # Startup mode, 'api' starts the API server.
+  MODE: api
+  # The base URL of console application web frontend, refers to the Console base URL of WEB service if console domain is
+  # different from api or web app domain.
+  # example: http://cloud.dify.ai
+  CONSOLE_WEB_URL: ""
+  # The base URL of console application api server, refers to the Console base URL of WEB service if console domain is
+  # different from api or web app domain.
+  # example: http://cloud.dify.ai
+  CONSOLE_API_URL: ""
+  # The URL prefix for Service API endpoints, refers to the base URL of the current API service if api domain is
+  # different from console domain.
+  # example: http://api.dify.ai
+  SERVICE_API_URL: ""
+  # The URL prefix for Web APP frontend, refers to the Web App base URL of WEB service if web app domain is different from
+  # console or api domain.
+  # example: http://udify.app
+  APP_WEB_URL: ""
+  # File preview or download Url prefix.
+  # used to display File preview or download Url to the front-end or as Multi-model inputs;
+  # Url is signed and has expiration time.
+  FILES_URL: ""
+  # Trigger external URL
+  # used to display trigger endpoint API Base URL to the front-end.
+  # Example: https://api.dify.ai
+  TRIGGER_URL: ""
+  DEPLOYMENT_EDITION: "COMMUNITY"
+  # A secret key that is used for securely signing the session cookie and encrypting sensitive information on the database. You can generate a strong key using `openssl rand -base64 42`.
+  # SECRET_KEY: sk-9f73s3ljTXVcMT3Blb3ljTqtsKiGHXVcMT3BlbkFJLK7U
+  MARKETPLACE_ENABLED: "true"
+  MARKETPLACE_API_URL: "https://marketplace.dify.ai"
+  # When enabled, migrations will be executed prior to application startup and the application will start after the migrations have completed.
+  MIGRATION_ENABLED: "true"
+  
+  # The configurations of postgres database connection.
+  # It is consistent with the configuration in the 'db' service below.
+  DB_TYPE: postgresql
+    
+  # DB_USERNAME: postgres
+  # DB_PASSWORD: "difyai123456"
+  DB_HOST: dify-postgresql-primary
+  DB_PORT: "5432"
+  DB_DATABASE: dify
+  
+  # The configurations of redis connection.
+  # It is consistent with the configuration in the 'redis' service below.
+  # Standalone Redis configuration
+  REDIS_HOST: "dify-redis-master"
+  REDIS_PORT: "6379"
+  # REDIS_USERNAME: ""
+  # REDIS_PASSWORD: "difyai123456"
+  REDIS_USE_SSL: "false"
+  # use redis db 0 for redis cache
+  REDIS_DB: "0"
+  
+  # The configurations of celery broker.# Use redis as the broker, and redis db 1 for celery broker.
+  # Use standalone redis as the broker, and redis db 1 for celery broker. (redis_username is usually set by defualt as empty)
+  # Format as follows: `redis://<redis_username>:<redis_password>@<redis_host>:<redis_port>/<redis_database>`.
+  # Example: redis://:difyai123456@redis:6379/1
+  # CELERY_BROKER_URL: "redis://:difyai123456@dify-redis-master:6379/1"
+  # Specifies the allowed origins for cross-origin requests to the Web API, e.g. https://dify.app or * for all origins.
+  WEB_API_CORS_ALLOW_ORIGINS: '*'
+  # Specifies the allowed origins for cross-origin requests to the console API, e.g. https://cloud.dify.ai or * for all origins.
+  CONSOLE_CORS_ALLOW_ORIGINS: '*'
+  # CSRF Cookie settings
+  # Controls whether a cookie is sent with cross-site requests,
+  # providing some protection against cross-site request forgery attacks
+  #
+  # Default: `SameSite=Lax, Secure=false, HttpOnly=true`
+  # This default configuration supports same-origin requests using either HTTP or HTTPS,
+  # but does not support cross-origin requests. It is suitable for local debugging purposes.
+  #
+  # If you want to enable cross-origin support,
+  # you must use the HTTPS protocol and set the configuration to `SameSite=None, Secure=true, HttpOnly=true`.
+  #
+  
+  
+  # The type of storage to use for storing user files. Supported values are `local` and `s3` and `azure-blob`, Default: `local`
+  STORAGE_TYPE: local
+  # The path to the local storage directory, the directory relative the root path of API service codes or absolute path. Default: `storage` or `/home/john/storage`.
+  # only available when STORAGE_TYPE is `local`.
+  STORAGE_LOCAL_PATH: "/app/api/storage"
+  
+  # The type of vector store to use. Supported values are `weaviate`, `qdrant`, `milvus`.
+  VECTOR_STORE: weaviate
+  # The Weaviate endpoint URL. Only available when VECTOR_STORE is `weaviate`.
+  
+  WEAVIATE_ENDPOINT: "http://weaviate"
+  # The Weaviate API key.
+  # WEAVIATE_API_KEY: WVF5YThaHlkYwhGUSmCRgsX3tD5ngdN8pkih
+  WEAVIATE_GRPC_ENDPOINT: "weaviate-grpc:50051"
+  
+  # Mail configuration for resend
+  MAIL_TYPE: "resend"
+  MAIL_DEFAULT_SEND_FROM: "YOUR EMAIL FROM (e.g.: no-reply <no-reply@dify.ai>)"
+  # RESEND_API_KEY: "xxxx"
+  RESEND_API_URL: "https://api.resend.com"
+  # The DSN for Sentry error reporting. If not set, Sentry error reporting will be disabled.
+  SENTRY_DSN: ''
+  # The sample rate for Sentry events. Default: `1.0`
+  SENTRY_TRACES_SAMPLE_RATE: "1.0"
+  # The sample rate for Sentry profiles. Default: `1.0`
+  SENTRY_PROFILES_SAMPLE_RATE: "1.0"
+  CODE_EXECUTION_ENDPOINT: http://dify-sandbox:8194
+  PLUGIN_DAEMON_URL: http://dify-plugin-daemon:5002
+  AGENT_BACKEND_BASE_URL: http://dify-agent-backend:5050
+  ENABLE_COLLABORATION_MODE: "false"
+
+---
+# Source: dify/templates/local-sandbox-config.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dify-local-sandbox
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: local-sandbox
+data: {}
+
+---
+# Source: dify/templates/plugin-daemon-config.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dify-plugin-daemon
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: plugin-daemon
+data:
+  
+  # Standalone Redis configuration
+  REDIS_HOST: "dify-redis-master"
+  REDIS_PORT: "6379"
+  # REDIS_USERNAME: ""
+  # REDIS_PASSWORD: "difyai123456"
+  REDIS_USE_SSL: "false"
+  # use redis db 0 for redis cache
+  REDIS_DB: "0"
+  # N.B.: `pluginDaemon` will the very same `PostgresSQL` database as `api`, `worker`,
+  # which is NOT recommended for production and subject to possible confliction in the future releases of `dify`
+  DB_TYPE: postgresql
+    
+  # DB_USERNAME: postgres
+  # DB_PASSWORD: "difyai123456"
+  DB_HOST: dify-postgresql-primary
+  DB_PORT: "5432"
+  DB_DATABASE: dify
+  PLUGIN_STORAGE_TYPE: local
+  PLUGIN_STORAGE_LOCAL_ROOT: "/app/storage"
+  SERVER_PORT: "5002"
+  PLUGIN_REMOTE_INSTALLING_HOST: "0.0.0.0"
+  PLUGIN_REMOTE_INSTALLING_PORT: "5003"
+  MAX_PLUGIN_PACKAGE_SIZE: "52428800"
+  PLUGIN_WORKING_PATH: "/app/cwd"
+  DIFY_INNER_API_URL: "http://dify-api:5001"
+  MARKETPLACE_ENABLED: "true"
+  MARKETPLACE_API_URL: "https://marketplace.dify.ai"
+
+---
+# Source: dify/templates/proxy-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dify-proxy
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: proxy
+data:
+  proxy.conf: |-    
+    proxy_set_header Host $dify_request_host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Port $dify_request_port;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_buffering off;
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+  nginx.conf: |-    
+    worker_processes  auto;
+    pid        /var/run/nginx/nginx.pid;
+    
+    
+    events {
+        worker_connections  1024;
+    }
+    
+    
+    http {
+        include       /etc/nginx/mime.types;
+        default_type  application/octet-stream;
+    
+        # Keep Host and X-Forwarded-Port consistent so ProxyFix preserves the external port.
+        map $http_host $dify_request_host {
+            default $http_host;
+            ""      $host;
+        }
+    
+        map $http_host $dify_request_port {
+            default "";
+            ""      $server_port;
+            ~^(?:\[[^]]+\]|[^:]+):(?<dify_host_port>[0-9]+)$ $dify_host_port;
+        }
+    
+        log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
+                          '$status $body_bytes_sent "$http_referer" '
+                          '"$http_user_agent" "$http_x_forwarded_for"';
+    
+        sendfile        on;
+        #tcp_nopush     on;
+    
+        keepalive_timeout  65;
+    
+        #gzip  on;
+        client_max_body_size 15m;
+    
+        include /etc/nginx/conf.d/*.conf;
+    }
+  default.conf: |-    
+    server {
+        listen 8080;
+        server_name _;
+    
+        location /console/api {
+          proxy_pass http://dify-api:5001;
+          include proxy.conf;
+        }
+    
+        location /api {
+          proxy_pass http://dify-api:5001;
+          include proxy.conf;
+        }
+    
+        location /v1 {
+          proxy_pass http://dify-api:5001;
+          include proxy.conf;
+        }
+    
+        location /files {
+          proxy_pass http://dify-api:5001;
+          include proxy.conf;
+        }
+    
+        location /openapi {
+          proxy_pass http://dify-api:5001;
+          include proxy.conf;
+        }
+    
+        location /explore {
+          proxy_pass http://dify-web:3000;
+          proxy_set_header Dify-Hook-Url $scheme://$host$request_uri;
+          include proxy.conf;
+        }
+    
+        location /e/ {
+          proxy_pass http://dify-plugin-daemon:5002;
+          include proxy.conf;
+        }
+    
+        location /mcp {
+          proxy_pass http://dify-api:5001;
+          include proxy.conf;
+        }
+    
+        location /triggers {
+          proxy_pass http://dify-api:5001;
+          include proxy.conf;
+        }
+    
+        location /callbacks/human-input/v2/im/ {
+          proxy_pass http://dify-api:5001;
+          include proxy.conf;
+        }
+    
+        location / {
+          proxy_pass http://dify-web:3000;
+          include proxy.conf;
+        }
+    }
+
+---
+# Source: dify/templates/sandbox-config.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dify-sandbox
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: sandbox
+data:
+  GIN_MODE: release
+  SANDBOX_PORT: '8194'
+
+---
+# Source: dify/templates/web-config.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dify-web
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: web
+data:
+  # The base URL of console application api server, refers to the Console base URL of WEB service if console domain is
+  # different from api or web app domain.
+  # example: http://cloud.dify.ai
+  CONSOLE_API_URL: ""
+  # internal URL used by the web service for server-side console API requests, change it only if your web service must reach the API through a different internal address.
+  SERVER_CONSOLE_API_URL: http://dify-api:5001
+  # The URL for Web APP api server, refers to the Web App base URL of WEB service if web app domain is different from
+  # console or api domain.
+  # example: http://udify.app
+  APP_API_URL: ""
+  # The DSN for Sentry
+  MARKETPLACE_ENABLED: "true"
+  MARKETPLACE_API_URL: "https://marketplace.dify.ai"
+  MARKETPLACE_URL: "https://marketplace.dify.ai"
+  NEXT_PUBLIC_ENABLE_AGENT_V2: "true"
+
+---
+# Source: dify/templates/worker-config.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dify-worker
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: worker
+data:
+  # worker service
+  MODE: worker
+  
+  # The Celery worker for processing the queue.
+  
+  # --- All the configurations below are the same as those in the 'api' service. ---
+  # The base URL of console application web frontend, refers to the Console base URL of WEB service if console domain is
+  # different from api or web app domain.
+  # example: http://cloud.dify.ai
+  CONSOLE_WEB_URL: ""
+  # The base URL of console application api server, refers to the Console base URL of WEB service if console domain is
+  # different from api or web app domain.
+  # example: http://cloud.dify.ai
+  CONSOLE_API_URL: ""
+  # The URL prefix for Service API endpoints, refers to the base URL of the current API service if api domain is
+  # different from console domain.
+  # example: http://api.dify.ai
+  SERVICE_API_URL: ""
+  # The URL prefix for Web APP frontend, refers to the Web App base URL of WEB service if web app domain is different from
+  # console or api domain.
+  # example: http://udify.app
+  APP_WEB_URL: ""
+  # File preview or download Url prefix.
+  # used to display File preview or download Url to the front-end or as Multi-model inputs;
+  # Url is signed and has expiration time.
+  FILES_URL: ""
+  # Trigger external URL
+  # used to display trigger endpoint API Base URL to the front-end.
+  # Example: https://api.dify.ai
+  TRIGGER_URL: ""
+  DEPLOYMENT_EDITION: "COMMUNITY"
+  # A secret key that is used for securely signing the session cookie and encrypting sensitive information on the database. You can generate a strong key using `openssl rand -base64 42`.
+  # same as the API service
+  # SECRET_KEY: sk-9f73s3ljTXVcMT3Blb3ljTqtsKiGHXVcMT3BlbkFJLK7U
+  # The configurations of postgres database connection.
+  # It is consistent with the configuration in the 'db' service below.
+  
+  DB_TYPE: postgresql
+    
+  # DB_USERNAME: postgres
+  # DB_PASSWORD: "difyai123456"
+  DB_HOST: dify-postgresql-primary
+  DB_PORT: "5432"
+  DB_DATABASE: dify
+  
+  # The configurations of redis cache connection.
+  
+  # Standalone Redis configuration
+  REDIS_HOST: "dify-redis-master"
+  REDIS_PORT: "6379"
+  # REDIS_USERNAME: ""
+  # REDIS_PASSWORD: "difyai123456"
+  REDIS_USE_SSL: "false"
+  # use redis db 0 for redis cache
+  REDIS_DB: "0"
+  # The configurations of celery broker.
+  # Use redis as the broker, and redis db 1 for celery broker.
+  # Use standalone redis as the broker, and redis db 1 for celery broker. (redis_username is usually set by defualt as empty)
+  # Format as follows: `redis://<redis_username>:<redis_password>@<redis_host>:<redis_port>/<redis_database>`.
+  # Example: redis://:difyai123456@redis:6379/1
+  # CELERY_BROKER_URL: "redis://:difyai123456@dify-redis-master:6379/1"
+  # The configurations of celery backend
+  CELERY_BACKEND: redis
+  
+  # The type of storage to use for storing user files. Supported values are `local` and `s3` and `azure-blob`, Default: `local`
+  STORAGE_TYPE: local
+  # The path to the local storage directory, the directory relative the root path of API service codes or absolute path. Default: `storage` or `/home/john/storage`.
+  # only available when STORAGE_TYPE is `local`.
+  STORAGE_LOCAL_PATH: "/app/api/storage"
+  # The Vector store configurations.
+  
+  # The type of vector store to use. Supported values are `weaviate`, `qdrant`, `milvus`.
+  VECTOR_STORE: weaviate
+  # The Weaviate endpoint URL. Only available when VECTOR_STORE is `weaviate`.
+  
+  WEAVIATE_ENDPOINT: "http://weaviate"
+  # The Weaviate API key.
+  # WEAVIATE_API_KEY: WVF5YThaHlkYwhGUSmCRgsX3tD5ngdN8pkih
+  WEAVIATE_GRPC_ENDPOINT: "weaviate-grpc:50051"
+  
+  # Mail configuration for resend
+  MAIL_TYPE: "resend"
+  MAIL_DEFAULT_SEND_FROM: "YOUR EMAIL FROM (e.g.: no-reply <no-reply@dify.ai>)"
+  # RESEND_API_KEY: "xxxx"
+  RESEND_API_URL: "https://api.resend.com"
+  PLUGIN_DAEMON_URL: http://dify-plugin-daemon:5002
+  AGENT_BACKEND_BASE_URL: http://dify-agent-backend:5050
+  MARKETPLACE_ENABLED: "true"
+  MARKETPLACE_API_URL: "https://marketplace.dify.ai"
+  CODE_EXECUTION_ENDPOINT: http://dify-sandbox:8194
+
+---
+# Source: dify/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dify
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  accessModes:
+  - "ReadWriteMany"
+  resources:
+    requests:
+      storage: 5Gi
+
+---
+# Source: dify/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dify-plugin-daemon
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  accessModes:
+  - "ReadWriteMany"
+  resources:
+    requests:
+      storage: 5Gi
+
+---
+# Source: dify/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dify-local-sandbox-home
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  accessModes:
+  - "ReadWriteOnce"
+  resources:
+    requests:
+      storage: 5Gi
+
+---
+# Source: dify/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dify-local-sandbox-workspace
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  accessModes:
+  - "ReadWriteOnce"
+  resources:
+    requests:
+      storage: 5Gi
+
+---
+# Source: dify/charts/postgresql/templates/primary/svc-headless.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-postgresql-primary-hl
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: postgresql
+    helm.sh/chart: postgresql-12.5.6
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: primary
+    # Use this annotation in addition to the actual publishNotReadyAddresses
+    # field below because the annotation will stop being respected soon but the
+    # field is broken in some versions of Kubernetes:
+    # https://github.com/kubernetes/kubernetes/issues/58662
+    service.alpha.kubernetes.io/tolerate-unready-endpoints: "true"
+spec:
+  type: ClusterIP
+  clusterIP: None
+  # We want all pods in the StatefulSet to have their addresses published for
+  # the sake of the other Postgresql pods even before they're ready, since they
+  # have to be able to talk to each other in order to become ready.
+  publishNotReadyAddresses: true
+  ports:
+    - name: tcp-postgresql
+      port: 5432
+      targetPort: tcp-postgresql
+  selector:
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/component: primary
+
+---
+# Source: dify/charts/postgresql/templates/primary/svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-postgresql-primary
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: postgresql
+    helm.sh/chart: postgresql-12.5.6
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: primary
+spec:
+  type: ClusterIP
+  sessionAffinity: None
+  ports:
+    - name: tcp-postgresql
+      port: 5432
+      targetPort: tcp-postgresql
+      nodePort: null
+  selector:
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/component: primary
+
+---
+# Source: dify/charts/postgresql/templates/read/svc-headless.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-postgresql-read-hl
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: postgresql
+    helm.sh/chart: postgresql-12.5.6
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: read
+    # Use this annotation in addition to the actual publishNotReadyAddresses
+    # field below because the annotation will stop being respected soon but the
+    # field is broken in some versions of Kubernetes:
+    # https://github.com/kubernetes/kubernetes/issues/58662
+    service.alpha.kubernetes.io/tolerate-unready-endpoints: "true"
+spec:
+  type: ClusterIP
+  clusterIP: None
+  # We want all pods in the StatefulSet to have their addresses published for
+  # the sake of the other Postgresql pods even before they're ready, since they
+  # have to be able to talk to each other in order to become ready.
+  publishNotReadyAddresses: true
+  ports:
+    - name: tcp-postgresql
+      port: 5432
+      targetPort: tcp-postgresql
+  selector:
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/component: read
+
+---
+# Source: dify/charts/postgresql/templates/read/svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-postgresql-read
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: postgresql
+    helm.sh/chart: postgresql-12.5.6
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: read
+spec:
+  type: ClusterIP
+  sessionAffinity: None
+  ports:
+    - name: tcp-postgresql
+      port: 5432
+      targetPort: tcp-postgresql
+      nodePort: null
+  selector:
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/component: read
+
+---
+# Source: dify/charts/redis/templates/headless-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-redis-headless
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: redis
+    helm.sh/chart: redis-16.13.2
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    
+spec:
+  type: ClusterIP
+  clusterIP: None
+  ports:
+    - name: tcp-redis
+      port: 6379
+      targetPort: redis
+  selector:
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/instance: dify
+
+---
+# Source: dify/charts/redis/templates/master/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-redis-master
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: redis
+    helm.sh/chart: redis-16.13.2
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: master
+spec:
+  type: ClusterIP
+  internalTrafficPolicy: Cluster
+  sessionAffinity: None
+  ports:
+    - name: tcp-redis
+      port: 6379
+      targetPort: redis
+      nodePort: null
+  selector:
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/component: master
+
+---
+# Source: dify/charts/redis/templates/replicas/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-redis-replicas
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: redis
+    helm.sh/chart: redis-16.13.2
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: replica
+spec:
+  type: ClusterIP
+  internalTrafficPolicy: Cluster
+  sessionAffinity: None
+  ports:
+    - name: tcp-redis
+      port: 6379
+      targetPort: redis
+      nodePort: null
+  selector:
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/component: replica
+
+---
+# Source: dify/charts/weaviate/templates/weaviateHeadlessService.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: weaviate-headless
+  labels:
+    app.kubernetes.io/name: weaviate
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    app: weaviate
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 7000
+  publishNotReadyAddresses: true
+
+---
+# Source: dify/charts/weaviate/templates/weaviateService.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: weaviate
+  labels:
+    app.kubernetes.io/name: weaviate
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  selector:
+    app: weaviate
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 8080
+
+
+
+
+---
+# Source: dify/charts/weaviate/templates/weaviateServiceGRPC.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: weaviate-grpc
+  labels:
+    app.kubernetes.io/name: weaviate
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  selector:
+    app: weaviate
+  ports:
+    - name: grpc
+      port: 50051
+      protocol: TCP
+      targetPort: 50051
+
+
+
+
+
+---
+# Source: dify/templates/agent-backend-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-agent-backend
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: "agent-backend"
+spec:
+  type: ClusterIP
+  ports:
+    - name: http-agent-backend
+      port: 5050
+      protocol: TCP
+      targetPort: agent-backend
+  selector:
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    component: "agent-backend"
+
+---
+# Source: dify/templates/api-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-api
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: "api"
+spec:
+  type: ClusterIP
+  ports:
+    - name: http-api
+      port: 5001
+      protocol: TCP
+      targetPort: api
+  selector:
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    component: "api"
+---
+# Source: dify/templates/local-sandbox-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-local-sandbox
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: "local-sandbox"
+spec:
+  type: ClusterIP
+  ports:
+    - name: http-local-sandbox
+      port: 5004
+      protocol: TCP
+      targetPort: local-sandbox
+  selector:
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    component: "local-sandbox"
+
+---
+# Source: dify/templates/plugin-daemon-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-plugin-daemon
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: "plugin-daemon"
+spec:
+  type: ClusterIP
+  ports:
+    - name: http-daemon
+      port: 5002
+      protocol: TCP
+      targetPort: daemon
+  selector:
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    component: "plugin-daemon"
+---
+# Source: dify/templates/sandbox-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-sandbox
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: "sandbox"
+spec:
+  type: ClusterIP
+  ports:
+    - name: http-sandbox
+      port: 8194
+      protocol: TCP
+      targetPort: sandbox
+  selector:
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    component: "sandbox"
+---
+# Source: dify/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: "proxy"
+spec:
+  type: ClusterIP
+  ports:
+    - name: http-dify
+      port: 80
+      protocol: TCP
+      targetPort: dify
+  selector:
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    component: "proxy"
+---
+# Source: dify/templates/web-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-web
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: "web"
+spec:
+  type: ClusterIP
+  ports:
+    - name: http-web
+      port: 3000
+      protocol: TCP
+      targetPort: web
+  selector:
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    component: "web"
+---
+# Source: dify/templates/agent-backend-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    
+    descriptions: agent-backend
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: agent-backend
+    # app: dify-agent-backend
+    
+  name: dify-agent-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dify
+      app.kubernetes.io/instance: dify
+      component: agent-backend
+      
+  template:
+    metadata:
+      annotations:
+        checksum/agent-backend-config: 7a86ce15da04b6a8d38d8676c4c773929baa07a57e2070e8821278293af65b84
+        checksum/agent-backend-secret: 9faa59d657347b21a8caa0842cb2150e78b433c5d43ccfecd09478f3f7a71c36
+        
+      labels:
+        app.kubernetes.io/name: dify
+        app.kubernetes.io/instance: dify
+        component: agent-backend
+        
+        
+    spec:
+      serviceAccountName: default
+      containers:
+        - image: "langgenius/dify-agent-backend:1.20.0"
+          imagePullPolicy: "IfNotPresent"
+          name: agent-backend
+          livenessProbe:
+            failureThreshold: 5
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            tcpSocket:
+              port: agent-backend
+          readinessProbe:
+            failureThreshold: 5
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            tcpSocket:
+              port: agent-backend
+          env:
+          envFrom:
+            - configMapRef:
+                name: dify-agent-backend
+            - secretRef:
+                name: dify-agent-backend
+          ports:
+            - name: agent-backend
+              containerPort: 5050
+              protocol: TCP
+          resources:
+              {}
+
+---
+# Source: dify/templates/api-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    
+    descriptions: api
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: api
+    # app: dify-api
+    
+  name: dify-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dify
+      app.kubernetes.io/instance: dify
+      component: api
+      
+  template:
+    metadata:
+      annotations:
+        checksum/api-config: 2c0acdbd6a6051f69bb3a00575fd417b93dbd74e459c326f75e6182bb1ddea19
+        checksum/api-secret: f8aa185bbb83d68e1f044950d175f082a7c6241c96aac2822c4f1cc8ee087162
+        
+      labels:
+        app.kubernetes.io/name: dify
+        app.kubernetes.io/instance: dify
+        component: api
+        
+        
+    spec:
+      serviceAccountName: default
+      
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 1001
+      containers:
+        - image: "langgenius/dify-api:1.20.0"
+          imagePullPolicy: "IfNotPresent"
+          name: api
+          livenessProbe:
+            failureThreshold: 5
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            successThreshold: 1
+            timeoutSeconds: 5
+            httpGet:
+              path: /health
+              port: api
+          readinessProbe:
+            failureThreshold: 5
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            httpGet:
+              path: /health
+              port: api
+          # We don't require a privileged container in this case
+          securityContext:
+            runAsUser: 1001
+          env:
+            # The log level for the application. Supported values are `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`
+            - name: LOG_LEVEL
+              value: "INFO"
+            - name: CHECK_UPDATE_URL
+              value: ""
+          envFrom:
+            - configMapRef:
+                name: dify-api
+            - secretRef:
+                name: dify-api
+          ports:
+            - name: api
+              containerPort: 5001
+              protocol: TCP
+          resources:
+              {}
+          volumeMounts:
+            - name: app-data
+              mountPath: "/app/api/storage"
+              subPath: 
+      volumes:
+        - name: app-data
+          persistentVolumeClaim:
+            claimName: dify
+
+---
+# Source: dify/templates/beat-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    
+    descriptions: beat
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: beat
+    # app: dify-beat
+    
+  name: dify-beat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dify
+      app.kubernetes.io/instance: dify
+      component: beat
+      
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        
+      labels:
+        app.kubernetes.io/name: dify
+        app.kubernetes.io/instance: dify
+        component: beat
+        
+        
+    spec:
+      serviceAccountName: default
+      securityContext:
+        fsGroup: 1001
+      containers:
+        - image: "langgenius/dify-api:1.20.0"
+          imagePullPolicy: "IfNotPresent"
+          name: beat
+          # We don't require a privileged container in this case
+          securityContext:
+            runAsUser: 1001
+          env:
+            - name: MODE
+              value: "beat"
+              # The log level for the application. Supported values are `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`
+            - name: LOG_LEVEL
+              value: "INFO"
+          envFrom:
+            - configMapRef:
+                name: dify-worker
+            - secretRef:
+                name: dify-worker
+          resources:
+              {}
+
+---
+# Source: dify/templates/local-sandbox-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    
+    descriptions: local-sandbox
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: local-sandbox
+    # app: dify-local-sandbox
+    
+  name: dify-local-sandbox
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dify
+      app.kubernetes.io/instance: dify
+      component: local-sandbox
+      
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        checksum/local-sandbox-config: 50d789ad258527dea7628182f46a4958994c7b49d2c294969d956ad0f6d1f0d9
+        checksum/local-sandbox-secret: 034a0394a653d1f9b04160460477db7351ca32702757261b99b8ed5f6288389b
+        
+      labels:
+        app.kubernetes.io/name: dify
+        app.kubernetes.io/instance: dify
+        component: local-sandbox
+        
+        
+    spec:
+      serviceAccountName: default
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - image: "langgenius/dify-agent-local-sandbox:1.20.0"
+          imagePullPolicy: "IfNotPresent"
+          name: local-sandbox
+          command:
+            - shellctl
+            - serve
+            - --listen
+            - 0.0.0.0:5004
+            - --require-auth-token
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            successThreshold: 1
+            timeoutSeconds: 5
+            httpGet:
+              path: /healthz
+              port: local-sandbox
+          readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            successThreshold: 1
+            timeoutSeconds: 5
+            httpGet:
+              path: /healthz
+              port: local-sandbox
+          securityContext:
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+          env:
+          envFrom:
+            - configMapRef:
+                name: dify-local-sandbox
+            - secretRef:
+                name: dify-local-sandbox
+          ports:
+            - name: local-sandbox
+              containerPort: 5004
+              protocol: TCP
+          resources:
+              {}
+          volumeMounts:
+            - name: home-data
+              mountPath: "/home/dify"
+              subPath: 
+            - name: workspace-data
+              mountPath: "/workspace"
+              subPath: 
+      volumes:
+        - name: home-data
+          persistentVolumeClaim:
+            claimName: dify-local-sandbox-home
+        - name: workspace-data
+          persistentVolumeClaim:
+            claimName: dify-local-sandbox-workspace
+
+---
+# Source: dify/templates/plugin-daemon-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    
+    descriptions: plugin-daemon
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: plugin-daemon
+    # app: dify-plugin-daemon
+    
+  name: dify-plugin-daemon
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dify
+      app.kubernetes.io/instance: dify
+      component: plugin-daemon
+      
+  template:
+    metadata:
+      annotations:
+        checksum/plugin-daemon-config: d08ad8dd4d6613b79d217b160f7580ef26f8388c59c280f4e33eafca45d7dfd9
+        checksum/plugin-daemon-secret: 2c83e6a785ddba54735e31d9c9022e7801dd21757601e24800463b86517d77da
+        
+      labels:
+        app.kubernetes.io/name: dify
+        app.kubernetes.io/instance: dify
+        component: plugin-daemon
+        
+        
+    spec:
+      serviceAccountName: default
+      containers:
+        - image: "langgenius/dify-plugin-daemon:0.6.15-local"
+          imagePullPolicy: "IfNotPresent"
+          name: plugin-daemon
+          env:
+          envFrom:
+            - configMapRef:
+                name: dify-plugin-daemon
+            - secretRef:
+                name: dify-plugin-daemon
+          ports:
+            - name: daemon
+              containerPort: 5002
+              protocol: TCP
+            - name: plugin-install
+              containerPort: 5003
+              protocol: TCP
+          resources:
+              {}
+          volumeMounts:
+            - name: app-data
+              mountPath: "/app/storage"
+              subPath: 
+      volumes:
+        - name: app-data
+          persistentVolumeClaim:
+            claimName: dify-plugin-daemon
+
+---
+# Source: dify/templates/proxy-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    
+    descriptions: nginx proxy
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: proxy
+    # app: dify-proxy
+    
+  name: dify-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dify
+      app.kubernetes.io/instance: dify
+      component: proxy
+      
+  template:
+    metadata:
+      annotations:
+        checksum/proxy-config: 036900fab179a98c3678094864a3ecfa1276c387e3e37237909e91f1a554ef88
+        
+      labels:
+        app.kubernetes.io/name: dify
+        app.kubernetes.io/instance: dify
+        component: proxy
+        
+        
+    spec:
+      serviceAccountName: default
+      securityContext:
+        fsGroup: 101
+        fsGroupChangePolicy: Always
+      containers:
+        - image: "nginx:latest"
+          imagePullPolicy: "IfNotPresent"
+          name: nginx
+          securityContext:
+            runAsUser: 101
+          env:
+          ports:
+            - name: dify
+              containerPort: 8080
+              protocol: TCP
+          resources:
+              {}
+          volumeMounts:
+            - name: nginx
+              mountPath: /etc/nginx/nginx.conf
+              readOnly: true
+              subPath: nginx.conf
+            - name: nginx
+              mountPath: /etc/nginx/proxy.conf
+              readOnly: true
+              subPath: proxy.conf
+            - name: nginx
+              mountPath: /etc/nginx/conf.d/default.conf
+              readOnly: true
+              subPath: default.conf
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
+            - name: nginx-run
+              mountPath: /var/run/nginx
+      volumes:
+        - name: nginx
+          configMap:
+            defaultMode: 420
+            name: dify-proxy
+        - name: nginx-cache
+          emptyDir: {}
+        - name: nginx-run
+          emptyDir: {}
+
+---
+# Source: dify/templates/sandbox-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    
+    descriptions: sandbox
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: sandbox
+    # app: dify-sandbox
+    
+  name: dify-sandbox
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dify
+      app.kubernetes.io/instance: dify
+      component: sandbox
+      
+  template:
+    metadata:
+      annotations:
+        checksum/sandbox-config: 4adbea7bfa7142b09d4ad10428bc3fbbaeb6c85f0a5dbac3e83d1886ed6e84d5
+        checksum/sandbox-secret: 37e419d383a388fdf2e71582b5879472d7d5fe277dadd831f7adda8ff9eaace2
+        
+      labels:
+        app.kubernetes.io/name: dify
+        app.kubernetes.io/instance: dify
+        component: sandbox
+        
+        
+    spec:
+      serviceAccountName: default
+      containers:
+        - image: "langgenius/dify-sandbox:0.2.15"
+          imagePullPolicy: "IfNotPresent"
+          name: sandbox
+          livenessProbe:
+            failureThreshold: 2
+            initialDelaySeconds: 1
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 5
+            httpGet:
+              path: /health
+              port: sandbox
+          readinessProbe:
+            failureThreshold: 2
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            httpGet:
+              path: /health
+              port: sandbox
+          env:
+            - name: WORKER_TIMEOUT
+              value: "15"
+          envFrom:
+            - configMapRef:
+                name: dify-sandbox
+            - secretRef:
+                name: dify-sandbox
+          ports:
+            - name: sandbox
+              containerPort: 8194
+              protocol: TCP
+          resources:
+              {}
+
+---
+# Source: dify/templates/web-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    
+    descriptions: web server
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: web
+    # app: dify-web
+    
+  name: dify-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dify
+      app.kubernetes.io/instance: dify
+      component: web
+      
+  template:
+    metadata:
+      annotations:
+        checksum/web-config: b7a59b42a47fcc9efa23e35abfe819ac62362ca45cf94d26620247a8a29559f2
+        
+      labels:
+        app.kubernetes.io/name: dify
+        app.kubernetes.io/instance: dify
+        component: web
+        
+        
+    spec:
+      serviceAccountName: default
+      enableServiceLinks: false
+      containers:
+        - image: "langgenius/dify-web:1.20.0"
+          imagePullPolicy: "IfNotPresent"
+          name: web
+          livenessProbe:
+            failureThreshold: 5
+            initialDelaySeconds: 5
+            periodSeconds: 30
+            successThreshold: 1
+            timeoutSeconds: 5
+            httpGet:
+              path: /apps
+              port: web
+              httpHeaders:
+                - name: accept-language
+                  value: en
+          readinessProbe:
+            failureThreshold: 5
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            httpGet:
+              path: /apps
+              port: web
+              httpHeaders:
+                - name: accept-language
+                  value: en
+          env:
+          envFrom:
+            - configMapRef:
+                name: dify-web
+          ports:
+            - name: web
+              containerPort: 3000
+              protocol: TCP
+          resources:
+              {}
+
+---
+# Source: dify/templates/worker-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    
+    descriptions: worker
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: worker
+    # app: dify-worker
+    
+  name: dify-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dify
+      app.kubernetes.io/instance: dify
+      component: worker
+      
+  template:
+    metadata:
+      annotations:
+        checksum/worker-config: 927981c114729f0225aee216e8cbb5dc577fb3e103121169f4ba86ffc8e908a7
+        checksum/worker-secret: 5f8d116a2cf49c7cada08c17d4c8757fc70898be37b940028c9e887efe956352
+        
+      labels:
+        app.kubernetes.io/name: dify
+        app.kubernetes.io/instance: dify
+        component: worker
+        
+        
+    spec:
+      serviceAccountName: default
+      securityContext:
+        fsGroup: 1001
+      initContainers:
+        - name: check-api
+          image: "langgenius/dify-api:1.20.0"
+          command:
+            - sh
+            - -c
+            - |
+              until curl http://dify-api:5001/health; do
+                echo "Waiting for API service to be available..."
+                sleep 1
+              done
+          # We don't require a privileged container in this case
+          securityContext:
+            runAsUser: 1001
+          envFrom:
+            - configMapRef:
+                name: dify-worker
+            - secretRef:
+                name: dify-worker
+          resources:
+              {}
+      containers:
+        - image: "langgenius/dify-api:1.20.0"
+          imagePullPolicy: "IfNotPresent"
+          name: worker
+          # We don't require a privileged container in this case
+          securityContext:
+            runAsUser: 1001
+          env:
+            - name: MODE
+              value: "worker"
+            # The log level for the application. Supported values are `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`
+            - name: LOG_LEVEL
+              value: "INFO"
+          envFrom:
+            - configMapRef:
+                name: dify-worker
+            - secretRef:
+                name: dify-worker
+          resources:
+              {}
+          volumeMounts:
+            - name: app-data
+              mountPath: "/app/api/storage"
+              subPath: 
+      volumes:
+        - name: app-data
+          persistentVolumeClaim:
+            claimName: dify
+
+---
+# Source: dify/charts/postgresql/templates/primary/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: dify-postgresql-primary
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: postgresql
+    helm.sh/chart: postgresql-12.5.6
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: primary
+spec:
+  replicas: 1
+  serviceName: dify-postgresql-primary-hl
+  updateStrategy:
+    rollingUpdate: {}
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: postgresql
+      app.kubernetes.io/instance: dify
+      app.kubernetes.io/component: primary
+  template:
+    metadata:
+      name: dify-postgresql-primary
+      labels:
+        app.kubernetes.io/name: postgresql
+        helm.sh/chart: postgresql-12.5.6
+        app.kubernetes.io/instance: dify
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: primary
+    spec:
+      serviceAccountName: default
+      
+      affinity:
+        podAffinity:
+          
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: postgresql
+                    app.kubernetes.io/instance: dify
+                    app.kubernetes.io/component: primary
+                topologyKey: kubernetes.io/hostname
+              weight: 1
+        nodeAffinity:
+          
+      securityContext:
+        fsGroup: 1001
+      hostNetwork: false
+      hostIPC: false
+      containers:
+        - name: postgresql
+          image: docker.io/bitnamilegacy/postgresql:15.3.0-debian-11-r7
+          imagePullPolicy: "IfNotPresent"
+          securityContext:
+            runAsUser: 1001
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: POSTGRESQL_PORT_NUMBER
+              value: "5432"
+            - name: POSTGRESQL_VOLUME_DIR
+              value: "/bitnami/postgresql"
+            - name: PGDATA
+              value: "/bitnami/postgresql/data"
+            # Authentication
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dify-postgresql
+                  key: postgres-password
+            - name: POSTGRES_DB
+              value: "dify"
+            # Replication
+            - name: POSTGRES_REPLICATION_MODE
+              value: "master"
+            - name: POSTGRES_REPLICATION_USER
+              value: "repl_user"
+            - name: POSTGRES_REPLICATION_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dify-postgresql
+                  key: replication-password
+            - name: POSTGRES_CLUSTER_APP_NAME
+              value: my_application
+            # Initdb
+            # Standby
+            # LDAP
+            - name: POSTGRESQL_ENABLE_LDAP
+              value: "no"
+            # TLS
+            - name: POSTGRESQL_ENABLE_TLS
+              value: "no"
+            # Audit
+            - name: POSTGRESQL_LOG_HOSTNAME
+              value: "false"
+            - name: POSTGRESQL_LOG_CONNECTIONS
+              value: "false"
+            - name: POSTGRESQL_LOG_DISCONNECTIONS
+              value: "false"
+            - name: POSTGRESQL_PGAUDIT_LOG_CATALOG
+              value: "off"
+            # Others
+            - name: POSTGRESQL_CLIENT_MIN_MESSAGES
+              value: "error"
+            - name: POSTGRESQL_SHARED_PRELOAD_LIBRARIES
+              value: "pgaudit"
+          ports:
+            - name: tcp-postgresql
+              containerPort: 5432
+          livenessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - exec pg_isready -U "postgres" -d "dbname=dify" -h 127.0.0.1 -p 5432
+          readinessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - -e
+                
+                - |
+                  exec pg_isready -U "postgres" -d "dbname=dify" -h 127.0.0.1 -p 5432
+          resources:
+            limits: {}
+            requests:
+              cpu: 250m
+              memory: 256Mi
+          volumeMounts:
+            - name: dshm
+              mountPath: /dev/shm
+            - name: data
+              mountPath: /bitnami/postgresql
+      volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: "8Gi"
+        
+
+---
+# Source: dify/charts/postgresql/templates/read/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: dify-postgresql-read
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: postgresql
+    helm.sh/chart: postgresql-12.5.6
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: read
+spec:
+  replicas: 1
+  serviceName: dify-postgresql-read-hl
+  updateStrategy:
+    rollingUpdate: {}
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: postgresql
+      app.kubernetes.io/instance: dify
+      app.kubernetes.io/component: read
+  template:
+    metadata:
+      name: dify-postgresql-read
+      labels:
+        app.kubernetes.io/name: postgresql
+        helm.sh/chart: postgresql-12.5.6
+        app.kubernetes.io/instance: dify
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: read
+    spec:
+      serviceAccountName: default
+      
+      affinity:
+        podAffinity:
+          
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: postgresql
+                    app.kubernetes.io/instance: dify
+                    app.kubernetes.io/component: read
+                topologyKey: kubernetes.io/hostname
+              weight: 1
+        nodeAffinity:
+          
+      securityContext:
+        fsGroup: 1001
+      hostNetwork: false
+      hostIPC: false
+      containers:
+        - name: postgresql
+          image: docker.io/bitnamilegacy/postgresql:15.3.0-debian-11-r7
+          imagePullPolicy: "IfNotPresent"
+          securityContext:
+            runAsUser: 1001
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: POSTGRESQL_PORT_NUMBER
+              value: "5432"
+            - name: POSTGRESQL_VOLUME_DIR
+              value: "/bitnami/postgresql"
+            - name: PGDATA
+              value: "/bitnami/postgresql/data"
+            # Authentication
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dify-postgresql
+                  key: postgres-password
+            # Replication
+            - name: POSTGRES_REPLICATION_MODE
+              value: "slave"
+            - name: POSTGRES_REPLICATION_USER
+              value: "repl_user"
+            - name: POSTGRES_REPLICATION_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dify-postgresql
+                  key: replication-password
+            - name: POSTGRES_CLUSTER_APP_NAME
+              value: my_application
+            - name: POSTGRES_MASTER_HOST
+              value: dify-postgresql-primary
+            - name: POSTGRES_MASTER_PORT_NUMBER
+              value: "5432"
+            # TLS
+            - name: POSTGRESQL_ENABLE_TLS
+              value: "no"
+            # Audit
+            - name: POSTGRESQL_LOG_HOSTNAME
+              value: "false"
+            - name: POSTGRESQL_LOG_CONNECTIONS
+              value: "false"
+            - name: POSTGRESQL_LOG_DISCONNECTIONS
+              value: "false"
+            - name: POSTGRESQL_PGAUDIT_LOG_CATALOG
+              value: "off"
+            # Others
+            - name: POSTGRESQL_CLIENT_MIN_MESSAGES
+              value: "error"
+            - name: POSTGRESQL_SHARED_PRELOAD_LIBRARIES
+              value: "pgaudit"
+          ports:
+            - name: tcp-postgresql
+              containerPort: 5432
+          livenessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - exec pg_isready -U "postgres" -d "dbname=dify" -h 127.0.0.1 -p 5432
+          readinessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - -e
+                
+                - |
+                  exec pg_isready -U "postgres" -d "dbname=dify" -h 127.0.0.1 -p 5432
+          resources:
+            limits: {}
+            requests:
+              cpu: 250m
+              memory: 256Mi
+          volumeMounts:
+            - name: dshm
+              mountPath: /dev/shm
+            - name: data
+              mountPath: /bitnami/postgresql
+      volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: "8Gi"
+        
+
+---
+# Source: dify/charts/redis/templates/master/application.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: dify-redis-master
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: redis
+    helm.sh/chart: redis-16.13.2
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: master
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: redis
+      app.kubernetes.io/instance: dify
+      app.kubernetes.io/component: master
+  serviceName: dify-redis-headless
+  updateStrategy:
+    rollingUpdate: {}
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: redis
+        helm.sh/chart: redis-16.13.2
+        app.kubernetes.io/instance: dify
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: master
+      annotations:
+        checksum/configmap: 9e656345436827f760667da46cc8d54ccbb0c34a2ce7f3ba81a0c60b4f5799dd
+        checksum/health: 56b1d8b371987455a5992904d39f3a044540fe70c1ae9eb80f1c51934259cb01
+        checksum/scripts: 19d7161d094dd065f4db4b48b8aa685c65ccdb7dac7c66be2381427d59982ee5
+        checksum/secret: 52a20a6389085953b9c8ae462367e40310628e505b6fc77eaff47b8ef9a046eb
+    spec:
+      
+      securityContext:
+        fsGroup: 1001
+      serviceAccountName: dify-redis
+      affinity:
+        podAffinity:
+          
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: redis
+                    app.kubernetes.io/instance: dify
+                    app.kubernetes.io/component: master
+                topologyKey: kubernetes.io/hostname
+              weight: 1
+        nodeAffinity:
+          
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: redis
+          image: docker.io/bitnamilegacy/redis:7.0.11-debian-11-r12
+          imagePullPolicy: "IfNotPresent"
+          securityContext:
+            runAsUser: 1001
+          command:
+            - /bin/bash
+          args:
+            - -c
+            - /opt/bitnami/scripts/start-scripts/start-master.sh
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: REDIS_REPLICATION_MODE
+              value: master
+            - name: ALLOW_EMPTY_PASSWORD
+              value: "no"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dify-redis
+                  key: redis-password
+            - name: REDIS_TLS_ENABLED
+              value: "no"
+            - name: REDIS_PORT
+              value: "6379"
+          ports:
+            - name: redis
+              containerPort: 6379
+          livenessProbe:
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            # One second longer than command timeout should prevent generation of zombie processes.
+            timeoutSeconds: 6
+            successThreshold: 1
+            failureThreshold: 5
+            exec:
+              command:
+                - sh
+                - -c
+                - /health/ping_liveness_local.sh 5
+          readinessProbe:
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            timeoutSeconds: 2
+            successThreshold: 1
+            failureThreshold: 5
+            exec:
+              command:
+                - sh
+                - -c
+                - /health/ping_readiness_local.sh 1
+          resources:
+            limits: {}
+            requests: {}
+          volumeMounts:
+            - name: start-scripts
+              mountPath: /opt/bitnami/scripts/start-scripts
+            - name: health
+              mountPath: /health
+            - name: redis-data
+              mountPath: /data
+              subPath: 
+            - name: config
+              mountPath: /opt/bitnami/redis/mounted-etc
+            - name: redis-tmp-conf
+              mountPath: /opt/bitnami/redis/etc/
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: start-scripts
+          configMap:
+            name: dify-redis-scripts
+            defaultMode: 0755
+        - name: health
+          configMap:
+            name: dify-redis-health
+            defaultMode: 0755
+        - name: config
+          configMap:
+            name: dify-redis-configuration
+        - name: redis-tmp-conf
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: redis-data
+        labels:
+          app.kubernetes.io/name: redis
+          app.kubernetes.io/instance: dify
+          app.kubernetes.io/component: master
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: "8Gi"
+        
+
+---
+# Source: dify/charts/redis/templates/replicas/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: dify-redis-replicas
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: redis
+    helm.sh/chart: redis-16.13.2
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: replica
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: redis
+      app.kubernetes.io/instance: dify
+      app.kubernetes.io/component: replica
+  serviceName: dify-redis-headless
+  updateStrategy:
+    rollingUpdate: {}
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: redis
+        helm.sh/chart: redis-16.13.2
+        app.kubernetes.io/instance: dify
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: replica
+      annotations:
+        checksum/configmap: 9e656345436827f760667da46cc8d54ccbb0c34a2ce7f3ba81a0c60b4f5799dd
+        checksum/health: 56b1d8b371987455a5992904d39f3a044540fe70c1ae9eb80f1c51934259cb01
+        checksum/scripts: 19d7161d094dd065f4db4b48b8aa685c65ccdb7dac7c66be2381427d59982ee5
+        checksum/secret: 52a20a6389085953b9c8ae462367e40310628e505b6fc77eaff47b8ef9a046eb
+    spec:
+      
+      securityContext:
+        fsGroup: 1001
+      serviceAccountName: dify-redis
+      affinity:
+        podAffinity:
+          
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: redis
+                    app.kubernetes.io/instance: dify
+                    app.kubernetes.io/component: replica
+                topologyKey: kubernetes.io/hostname
+              weight: 1
+        nodeAffinity:
+          
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: redis
+          image: docker.io/bitnamilegacy/redis:7.0.11-debian-11-r12
+          imagePullPolicy: "IfNotPresent"
+          securityContext:
+            runAsUser: 1001
+          command:
+            - /bin/bash
+          args:
+            - -c
+            - /opt/bitnami/scripts/start-scripts/start-replica.sh
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: REDIS_REPLICATION_MODE
+              value: slave
+            - name: REDIS_MASTER_HOST
+              value: dify-redis-master-0.dify-redis-headless.default.svc.cluster.local
+            - name: REDIS_MASTER_PORT_NUMBER
+              value: "6379"
+            - name: ALLOW_EMPTY_PASSWORD
+              value: "no"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dify-redis
+                  key: redis-password
+            - name: REDIS_MASTER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dify-redis
+                  key: redis-password
+            - name: REDIS_TLS_ENABLED
+              value: "no"
+            - name: REDIS_PORT
+              value: "6379"
+          ports:
+            - name: redis
+              containerPort: 6379
+          startupProbe:
+            failureThreshold: 22
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            tcpSocket:
+              port: redis
+          livenessProbe:
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            timeoutSeconds: 6
+            successThreshold: 1
+            failureThreshold: 5
+            exec:
+              command:
+                - sh
+                - -c
+                - /health/ping_liveness_local_and_master.sh 5
+          readinessProbe:
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            timeoutSeconds: 2
+            successThreshold: 1
+            failureThreshold: 5
+            exec:
+              command:
+                - sh
+                - -c
+                - /health/ping_readiness_local_and_master.sh 1
+          resources:
+            limits: {}
+            requests: {}
+          volumeMounts:
+            - name: start-scripts
+              mountPath: /opt/bitnami/scripts/start-scripts
+            - name: health
+              mountPath: /health
+            - name: redis-data
+              mountPath: /data
+              subPath: 
+            - name: config
+              mountPath: /opt/bitnami/redis/mounted-etc
+            - name: redis-tmp-conf
+              mountPath: /opt/bitnami/redis/etc
+      volumes:
+        - name: start-scripts
+          configMap:
+            name: dify-redis-scripts
+            defaultMode: 0755
+        - name: health
+          configMap:
+            name: dify-redis-health
+            defaultMode: 0755
+        - name: config
+          configMap:
+            name: dify-redis-configuration
+        - name: redis-tmp-conf
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: redis-data
+        labels:
+          app.kubernetes.io/name: redis
+          app.kubernetes.io/instance: dify
+          app.kubernetes.io/component: replica
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: "8Gi"
+        
+
+---
+# Source: dify/charts/weaviate/templates/weaviateStatefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: weaviate
+  labels:
+    name: weaviate
+    app: weaviate
+    app.kubernetes.io/name: weaviate
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  podManagementPolicy: Parallel
+  updateStrategy:
+    type: RollingUpdate
+  serviceName: weaviate-headless
+  selector:
+    matchLabels:
+      app: weaviate
+  template:
+    metadata:
+      labels:
+        app: weaviate
+        app.kubernetes.io/name: weaviate
+        app.kubernetes.io/managed-by: Helm
+      annotations:
+        # To restart Pods if the ConfigMap is updated.
+        checksum/config: ad5021d73b3edcaef114e039daff4b35bf90b7452818bd42c7ff1283db037b7a
+    spec:
+      securityContext:
+        {}
+      terminationGracePeriodSeconds: 600
+      
+      
+      initContainers:
+      - name: configure-sysctl
+        securityContext:
+          runAsUser: 0
+          privileged: true
+        image: "docker.io/alpine:latest"
+        imagePullPolicy: "IfNotPresent"
+        command: ["sysctl", "-w", "vm.max_map_count=524288", "vm.overcommit_memory=1"]
+      containers:
+      - name: weaviate
+        image: 'cr.weaviate.io/semitechnologies/weaviate:1.39.13'
+        imagePullPolicy: IfNotPresent
+        command: 
+          - /bin/weaviate
+        args: 
+          - --host
+          - 0.0.0.0
+          - --port
+          - "8080"
+          - --scheme
+          - http
+          - --config-file
+          - /weaviate-config/conf.yaml
+          - --read-timeout=60s
+          - --write-timeout=60s
+        resources:
+          {}
+        env:
+          - name: AUTHENTICATION_APIKEY_ALLOWED_KEYS
+            value: "WVF5YThaHlkYwhGUSmCRgsX3tD5ngdN8pkih"
+          - name: AUTHENTICATION_APIKEY_ENABLED
+            value: "true"
+          - name: AUTHENTICATION_APIKEY_USERS
+            value: "hello@dify.ai"
+          - name: AUTHORIZATION_ADMINLIST_ENABLED
+            value: "true"
+          - name: AUTHORIZATION_ADMINLIST_USERS
+            value: "hello@dify.ai"
+          - name: CLUSTER_DATA_BIND_PORT
+            value: "7001"
+          - name: CLUSTER_GOSSIP_BIND_PORT
+            value: "7000"
+          - name: GOGC
+            value: "100"
+          - name: PROMETHEUS_MONITORING_ENABLED
+            value: "false"
+          - name: PROMETHEUS_MONITORING_GROUP
+            value: "false"
+          - name: QUERY_MAXIMUM_RESULTS
+            value: "100000"
+          - name: RAFT_BOOTSTRAP_TIMEOUT
+            value: "600"
+          - name: REINDEX_VECTOR_DIMENSIONS_AT_STARTUP
+            value: "false"
+          - name: TRACK_VECTOR_DIMENSIONS
+            value: "false"
+          - name: RUNTIME_OVERRIDES_ENABLED
+            value: "false"
+          - name: RUNTIME_OVERRIDES_PATH
+            value: "/config/overrides.yaml"
+          - name: RUNTIME_OVERRIDES_LOAD_INTERVAL
+            value: "2m"
+          - name: CLUSTER_BASIC_AUTH_USERNAME
+            valueFrom:
+              secretKeyRef:
+                name: weaviate-cluster-api-basic-auth
+                key: username
+          - name: CLUSTER_BASIC_AUTH_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: weaviate-cluster-api-basic-auth
+                key: password
+          - name: PERSISTENCE_DATA_PATH
+            value: '/var/lib/weaviate'
+          - name: DEFAULT_VECTORIZER_MODULE
+            value: none
+          
+          - name: RAFT_JOIN
+            value: "weaviate-0"
+          - name: RAFT_BOOTSTRAP_EXPECT
+            value: "1"
+          
+          
+          - name: CLUSTER_JOIN
+            value: weaviate-headless.default.svc.cluster.local.
+        ports:
+          - containerPort: 8080
+          
+          - name: grpc
+            containerPort: 50051
+            protocol: TCP
+        volumeMounts:
+          - name: weaviate-config
+            mountPath: /weaviate-config
+          - name: weaviate-data
+            mountPath: /var/lib/weaviate
+          
+        livenessProbe:
+          httpGet:
+            path: /v1/.well-known/live
+            port: 8080
+          initialDelaySeconds: 900
+          periodSeconds: 10
+          failureThreshold: 30
+          successThreshold: 1
+          timeoutSeconds: 3
+        readinessProbe:
+          httpGet:
+            path: /v1/.well-known/ready
+            port: 8080
+          initialDelaySeconds: 3
+          periodSeconds: 10
+          failureThreshold: 3
+          successThreshold: 1
+          timeoutSeconds: 3
+        securityContext:
+          {}
+      volumes:
+        - name: weaviate-config
+          configMap:
+            name: weaviate-config
+        
+      affinity:
+        
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - weaviate
+              topologyKey: kubernetes.io/hostname
+            weight: 1
+
+  volumeClaimTemplates:
+  - metadata:
+      name: weaviate-data
+      labels:
+        app.kubernetes.io/name: weaviate
+        app.kubernetes.io/managed-by: Helm
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      storageClassName: 
+      resources:
+        requests:
+          storage: 32Gi
+
+---
+# Source: dify/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dify
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  rules:
+    - host: "dify-example.local"
+      http:
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: dify
+                port:
+                  number: 80
+---
+# Source: dify/templates/tests/test-postgres-connection.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: "dify-test-postgres-connection"
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: "postgres-conn-test"
+  annotations:
+    "helm.sh/hook": test
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: check-postgres
+          image: "docker.io/bitnamilegacy/postgresql:15.3.0-debian-11-r7"
+          command:
+            - sh
+            - -c
+            - |
+              until PGPASSWORD=$DB_PASSWORD pg_isready -h $DB_HOST -U $DB_USERNAME -d $DB_DATABASE ; do
+                echo "Waiting for PostgreSQL sequence to be available..."
+                sleep 1
+              done
+              echo "PostgreSQL is ready."
+          envFrom:
+            - configMapRef:
+                name: dify-api
+            - secretRef:
+                name: dify-api
+
+---
+# Source: dify/templates/tests/test-redis-connection.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: "dify-test-redis-connection"
+  labels:
+    helm.sh/chart: dify-0.41.0
+    app.kubernetes.io/name: dify
+    app.kubernetes.io/instance: dify
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+    component: "redis-conn-test"
+  annotations:
+    "helm.sh/hook": test
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: check-redis
+          image: "docker.io/bitnamilegacy/redis:7.0.11-debian-11-r12"
+          command:
+            - sh
+            - -c
+            - |
+              # Test connection under standard Redis setup
+              echo "Testing Redis connection at $REDIS_PORT:$REDIS_PORT..."
+              until redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" -a "$REDIS_PASSWORD" ping | grep -q PONG; do
+                echo "Waiting for Redis service to be available..."
+                sleep 1
+              done
+              echo "Redis is ready."
+          envFrom:
+            - configMapRef:
+                name: dify-api
+            - secretRef:
+                name: dify-api

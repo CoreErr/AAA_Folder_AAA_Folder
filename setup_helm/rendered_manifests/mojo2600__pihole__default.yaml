@@ -1,0 +1,301 @@
+---
+# Source: pihole/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pihole
+  labels:
+    helm.sh/chart: pihole-3.0.0-rc.4
+    app.kubernetes.io/name: pihole
+    app.kubernetes.io/instance: pihole
+    app.kubernetes.io/version: "2026.11.0"
+    app.kubernetes.io/managed-by: Helm
+automountServiceAccountToken: false
+
+---
+# Source: pihole/templates/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pihole-password
+  labels:
+    helm.sh/chart: pihole-3.0.0-rc.4
+    app.kubernetes.io/name: pihole
+    app.kubernetes.io/instance: pihole
+    app.kubernetes.io/version: "2026.11.0"
+    app.kubernetes.io/managed-by: Helm
+type: Opaque
+data:
+  password: "Z0VrOWVZQlBMcnJYNkRkaHBmMDlZSVUwbzZjRWtpUThuaWpkcVl0eg=="
+
+---
+# Source: pihole/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pihole-custom-dnsmasq
+  labels:
+    helm.sh/chart: pihole-3.0.0-rc.4
+    app.kubernetes.io/name: pihole
+    app.kubernetes.io/instance: pihole
+    app.kubernetes.io/version: "2026.11.0"
+    app.kubernetes.io/managed-by: Helm
+data:
+  02-custom.conf: |
+    addn-hosts=/etc/addn-hosts
+  addn-hosts: |
+  05-pihole-custom-cname.conf: |
+
+---
+# Source: pihole/templates/service-dns.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: pihole-dns
+  labels:
+    helm.sh/chart: pihole-3.0.0-rc.4
+    app.kubernetes.io/name: pihole
+    app.kubernetes.io/instance: pihole
+    app.kubernetes.io/version: "2026.11.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 53
+      targetPort: dns
+      protocol: TCP
+      name: dns
+    - port: 53
+      targetPort: dns-udp
+      protocol: UDP
+      name: dns-udp
+  selector:
+    app.kubernetes.io/name: pihole
+    app.kubernetes.io/instance: pihole
+
+---
+# Source: pihole/templates/service-web.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: pihole-web
+  labels:
+    helm.sh/chart: pihole-3.0.0-rc.4
+    app.kubernetes.io/name: pihole
+    app.kubernetes.io/instance: pihole
+    app.kubernetes.io/version: "2026.11.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      protocol: TCP
+      name: http
+    - port: 443
+      targetPort: https
+      protocol: TCP
+      name: https
+  selector:
+    app.kubernetes.io/name: pihole
+    app.kubernetes.io/instance: pihole
+
+---
+# Source: pihole/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pihole
+  labels:
+    helm.sh/chart: pihole-3.0.0-rc.4
+    app.kubernetes.io/name: pihole
+    app.kubernetes.io/instance: pihole
+    app.kubernetes.io/version: "2026.11.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pihole
+      app.kubernetes.io/instance: pihole
+  template:
+    metadata:
+      annotations:
+        # kubectl exec/logs/cp target the pihole container instead of the first sidecar
+        kubectl.kubernetes.io/default-container: pihole
+        checksum.config.adlists: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546
+        checksum.config.denied: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546
+        checksum.config.regex: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546
+        checksum.config.allowed: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546
+        checksum.config.dnsmasqConfig: 10d1a5bcbd91fd622c25e17d755dd0d30e63b007c4fbdaeef9855636d82d16f
+        checksum.config.staticDhcpConfig: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546
+      labels:
+        app.kubernetes.io/name: pihole
+        app.kubernetes.io/instance: pihole
+    spec:
+      dnsPolicy: None
+      dnsConfig:
+        nameservers:
+        - 127.0.0.1
+        - 8.8.8.8
+      serviceAccountName: pihole
+      containers:
+        - name: pihole
+          env:
+          - name: 'FTLCONF_webserver_port'
+            value: "80o,443os,[::]:80o,[::]:443os"
+          # Pi-hole listens on dnsPort, matching the container port and the probes
+          - name: 'FTLCONF_dns_port'
+            value: "53"
+          - name: 'FTLCONF_webserver_domain'
+            value: "pi.hole"
+          # The clock belongs to the node; the NTP client needs SYS_TIME, which the chart adds with ntp.sync
+          - name: FTLCONF_ntp_sync_active
+            value: "false"
+          # Pi-hole's default (LOCAL) drops queries that reach the pod through a Service or load balancer
+          - name: FTLCONF_dns_listeningMode
+            value: "all"
+          - name: FTLCONF_misc_etc_dnsmasq_d
+            value: "true"
+          - name: FTLCONF_webserver_api_password
+            valueFrom:
+              secretKeyRef:
+                key: password
+                name: pihole-password
+          - name: 'FTLCONF_dns_upstreams'
+            value: 8.8.8.8;8.8.4.4
+          image: "pihole/pihole:2026.11.0"
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            privileged: false
+          ports:
+          - containerPort: 80
+            name: http
+            protocol: TCP
+          - containerPort: 53
+            name: dns
+            protocol: TCP
+          - containerPort: 53
+            name: dns-udp
+            protocol: UDP
+          - containerPort:  443
+            name: https
+            protocol: TCP
+          - containerPort: 67
+            name: client-udp
+            protocol: UDP
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - "curl -sf --max-time 2 http://localhost:80/api/info/login | jq -e '.dns == true' >/dev/null && [ -n \"$(dig +short +norecurse +retry=0 +time=2 -p 53 @127.0.0.1 pi.hole)\" ]"
+            failureThreshold: 3
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - "curl -sf --max-time 2 http://localhost:80/api/info/login | jq -e '.dns == true' >/dev/null && [ -n \"$(dig +short +norecurse +retry=0 +time=2 -p 53 @127.0.0.1 pi.hole)\" ]"
+            failureThreshold: 3
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          startupProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - "curl -sf --max-time 2 http://localhost:80/api/info/login | jq -e '.dns == true' >/dev/null && [ -n \"$(dig +short +norecurse +retry=0 +time=2 -p 53 @127.0.0.1 pi.hole)\" ]"
+            failureThreshold: 30
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 5
+          volumeMounts:
+          - mountPath: /etc/pihole
+            name: config
+          - mountPath: /etc/dnsmasq.d/02-custom.conf
+            name: custom-dnsmasq
+            subPath: 02-custom.conf
+          - mountPath: /etc/addn-hosts
+            name: custom-dnsmasq
+            subPath: addn-hosts
+          resources:
+            {}
+      volumes:
+      - name: config
+        emptyDir: {}
+      - configMap:
+          defaultMode: 420
+          name: pihole-custom-dnsmasq
+        name: custom-dnsmasq
+---
+# Source: pihole/templates/tests/test-pihole-dns.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "pihole-dns-test"
+  labels:
+    helm.sh/chart: pihole-3.0.0-rc.4
+    app.kubernetes.io/name: pihole
+    app.kubernetes.io/instance: pihole
+    app.kubernetes.io/version: "2026.11.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    "helm.sh/hook": test
+spec:
+  containers:
+  - name: dns-test
+    image: busybox:stable
+    imagePullPolicy: IfNotPresent
+    command:
+      - /bin/sh
+      - -c
+      - |
+        # Resolves an external name through Pi-hole and its upstream servers. Retried,
+        # because right after install Pi-hole is still downloading its blocklists and
+        # a single slow upstream answer would make the test flaky.
+        server=pihole-dns
+        for attempt in 1 2 3 4 5; do
+          echo "Testing DNS resolution via Pi-hole ($server), attempt $attempt..."
+          nslookup cloudflare.com "$server" && exit 0
+          sleep 5
+        done
+        echo "DNS resolution via Pi-hole failed after 5 attempts"
+        exit 1
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+
+---
+# Source: pihole/templates/tests/test-pihole-endpoint.yml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "pihole-smoke-test"
+  labels:
+    helm.sh/chart: pihole-3.0.0-rc.4
+    app.kubernetes.io/name: pihole
+    app.kubernetes.io/instance: pihole
+    app.kubernetes.io/version: "2026.11.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    "helm.sh/hook": test
+spec:
+  containers:
+  - name: hook1-container
+    image: curlimages/curl:8.11.0
+    imagePullPolicy: IfNotPresent
+    command: ['sh', '-c', 'curl http://pihole-web:80/']
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+

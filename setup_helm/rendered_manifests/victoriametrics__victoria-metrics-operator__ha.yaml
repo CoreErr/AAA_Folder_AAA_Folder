@@ -1,0 +1,1610 @@
+---
+# Source: victoria-metrics-operator/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: victoria-metrics-operator
+  namespace: default
+  labels: 
+    app.kubernetes.io/instance: victoria-metrics-operator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: victoria-metrics-operator
+    app.kubernetes.io/version: v0.76.0
+    helm.sh/chart: victoria-metrics-operator-0.69.0
+automountServiceAccountToken: true
+
+---
+# Source: victoria-metrics-operator/templates/webhook.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: victoria-metrics-operator-validation
+  namespace: default
+  labels: 
+    app.kubernetes.io/instance: victoria-metrics-operator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: victoria-metrics-operator
+    app.kubernetes.io/version: v0.76.0
+    helm.sh/chart: victoria-metrics-operator-0.69.0
+type: kubernetes.io/tls
+data:
+  ca.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUR1RENDQXFDZ0F3SUJBZ0lSQU1wNmpSazQvOVp3NDdMSFFsb1lwT1V3RFFZSktvWklodmNOQVFFTEJRQXcKR1RFWE1CVUdBMVVFQXhNT2RtMHRiM0JsY21GMGIzSXRZMkV3SGhjTk1qWXhNakEwTVRJME9UUTFXaGNOTXpZeApNakF4TVRJME9UUTFXakFrTVNJd0lBWURWUVFERXhsMmFXTjBiM0pwWVMxdFpYUnlhV056TFc5d1pYSmhkRzl5Ck1JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBUThBTUlJQkNnS0NBUUVBeVNPT21yM3UwOHN3aitFazY3dUwKemdZcGlLaVMwcFVUU2RxK3VmaGRjV3Y3bTFXTVRPaEdEaFVPaFc1bERsU1J5cnVOWnFOTGYwOHRSU21ER292dgpkalM5dHhwalZpK0ltdzF2bjhZRjJLTHY0YThvdHg4TklXQTRtSHhLeDVEdThONDVLU0R1bUtlb1czdC81SkR4Cmo4QWxBdWJ1dmQ0WGdEMkk0Yjl0ejFsNUxXaU16TituQzM0Y2xSbFJhMGlQdUo4ZGxRVDlTaUs5WERvNFhGb1gKS1FNak5qMDQrODcvMG9UVXRFOGdPOVRUdnFKR1NHUU5pK2lzNktLV3V6L21SSjNvWGNHNkNNUDVuT3NRb2JWQwp6RHJDUmRhVnNwZFE3WjBlQ2tvK3AzRENKOXhVamtDUkhxbE0xaXg5MFBZY1A4bmYvS2dSbFJwVlJ2T0dTdzJVCjhRSURBUUFCbzRIdk1JSHNNQTRHQTFVZER3RUIvd1FFQXdJRm9EQWRCZ05WSFNVRUZqQVVCZ2dyQmdFRkJRY0QKQVFZSUt3WUJCUVVIQXdJd0RBWURWUjBUQVFIL0JBSXdBREFmQmdOVkhTTUVHREFXZ0JSNnViRFRtRmplRGtZegp3VUxOTHFDMzJjdmp2RENCaXdZRFZSMFJCSUdETUlHQWdpRjJhV04wYjNKcFlTMXRaWFJ5YVdOekxXOXdaWEpoCmRHOXlMbVJsWm1GMWJIU0NKWFpwWTNSdmNtbGhMVzFsZEhKcFkzTXRiM0JsY21GMGIzSXVaR1ZtWVhWc2RDNXoKZG1PQ05IWnBZM1J2Y21saExXMWxkSEpwWTNNdGIzQmxjbUYwYjNJdVpHVm1ZWFZzZEM1emRtTXVZMngxYzNSbApjaTVzYjJOaGJDNHdEUVlKS29aSWh2Y05BUUVMQlFBRGdnRUJBRE53ZmFWcWhybTZEajc1dWpGSUplQjJUUHEvCjJyWnYwdXVjeXhURnBNbG9kdXRXVUUyOWNIQTdrMS9lSms2UlFqUHdtRWVyRmE5bGhUcDhDNnRXR1Rwc2hxMEwKSVA2Vk82WVlFYXpsNUdSVWI0WDBwYndNelNlQ0ZNSFlvOTdlQy9UNlNkMCtuVkJSazdpQVBIc3pSME4wb1ZENQpvdC91NitOOGhrUklJU2IwR1Eya0NyTDhnVVdxaG90Y1pGMnZIbmpNd0diKzhNQzArRHVUa0ZRRjFFUk9Wb2x4CmtUNWdTTEU5TCsvWnBkM2pNNXdoSVNuTVJqN1Y3ZWhJL2loUFAzMFN3VDJLSWN3Z2hIU2RtZzZJZ0lDSkxPRHYKenNFcm8xVjFHYVRwaFUyRTJFOEZPVmhVU05OejVrRHRDSXV3RVRjTEduQlF4YSs4cFpISFRDOHVoYmc9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFb3dJQkFBS0NBUUVBeVNPT21yM3UwOHN3aitFazY3dUx6Z1lwaUtpUzBwVVRTZHErdWZoZGNXdjdtMVdNClRPaEdEaFVPaFc1bERsU1J5cnVOWnFOTGYwOHRSU21ER292dmRqUzl0eHBqVmkrSW13MXZuOFlGMktMdjRhOG8KdHg4TklXQTRtSHhLeDVEdThONDVLU0R1bUtlb1czdC81SkR4ajhBbEF1YnV2ZDRYZ0QySTRiOXR6MWw1TFdpTQp6TituQzM0Y2xSbFJhMGlQdUo4ZGxRVDlTaUs5WERvNFhGb1hLUU1qTmowNCs4Ny8wb1RVdEU4Z085VFR2cUpHClNHUU5pK2lzNktLV3V6L21SSjNvWGNHNkNNUDVuT3NRb2JWQ3pEckNSZGFWc3BkUTdaMGVDa28rcDNEQ0o5eFUKamtDUkhxbE0xaXg5MFBZY1A4bmYvS2dSbFJwVlJ2T0dTdzJVOFFJREFRQUJBb0lCQUJ0RUNxekhXbnl6YXAzVwpjMTdSU1o1Z0QzbExBTHd6SVM0OXpPVUEyZ25xRFcxOUowdTFvT2wveVR3bFB1VzJhUjBHVjZDMk9pSEQ1ZXNlCk9YdDd4TFpOWi9wT1JYRUZlSXNzUXhseGlwRlhaUlUrM1ZJVmozNGF3UkZLcUFodGlUWjFxV0g5Nk5vZ3dCM0cKbkF1cjZsTUdSUDRqdC9GZERlcUFiUEhOTldHS0RlNitxcGZmOGI1TG94UEFjUzZQdmFReWJ3ODc1RHN4TW9ZbwplbVE4bXd6Z3doWndUVDhmWXBueUM5aHZPaW9NZ2UyOTlqMGhtWjVGYWVhVUwvNjFVMXpFUk4xWnorZFhLamwrClk2TW1TK3RNbE4za3pucWpxZ2JpdDdMYkRTdHlBREZsQkZsQVo4aGVDanBjb2NKMTRVb3BjWHI5VE1CUVFVd0EKbkQ4M0RGRUNnWUVBM3BNUkJCYzM5QVhYYlBkQ3ZYMWJMMXd2SHdIS2h1b3pEbnJuRjR1V3pxUW5kdXowWWxDVgpSR01POWlSWHQzcitBcDFDdWtEc3FvM1FQcjFUNmY3T2o4c2lYTFJCRjFuVUtaanRTNHFpY0N0S2cxTjhkR1EzCng4R2FBN3B5bWQ5SDBaSW8wQXUzazdkMGNUZ1Jma0JtRzJoT3NoQXlUT01TYktmUGI5NHRYcjhDZ1lFQTUxaGsKM2JOa1ZyOHZkczh2VGNOQTBqNDhmajBvSnFPT0FXMW1BL3FoNEorNFVTTFZQUW9ScjZQaStPTGVGM1N3TkU2cwp4aVhtaVdFRThpVmVaRVJxWE1EMDN2TnNxS1RTQjQyMm5xbS9nNkNVQjhlS2g2ME8xUTZaTjIyZHg5MkI3djBPCndZaTgxQjNZc0FsVlVXMklaekhFMTg4MzRSNTIrZWRiTFNNZ3FFOENnWUExM1BsZE9CRSthTHQ5ajBrRGVuYTYKdTJCYjdKOEtqMXJUd2tKeW5FRmV1TE1rUUt2VHJ4U3dmQmgrME1TNWpuWXlROFNHTm5nUHZrb0xKTjVOM25BMgp0RDRZbVRhM1kvSElMMDRkM2VyNW9rQmlENjRxcktZakhXTWNTOTY0QmlUblBxdkp6VXdiMzJXNmtJc0xOcUovCk4zcno5Sjkzbyt3dGgxN1gvN2lUR1FLQmdCWllTVlhJai9aNC9PS2kzRlRNZVNSVmNvNVc1ZHZsakQvREMwbHoKR2RPU1djRXNkaUF4S3NnbU1qUUw1WnVxWDZLTnZzNWN0c21xSDBvc0pkUFZiOWlKb3AwdU1kNlFIT0V4NU9PcQpUWjh2RVYwMi9zQmdETUN6YWtVYVIxVVlwZ1lwVnhXR1dZYTdZMFNOZ2pvZE5FR1RZd25kTCs2RWZNVmlmVUg4CjFKaXRBb0dCQUlUOXdvNG9QWVNGVlZoTGF3d2pKOUFNZlRTZTdibHBBL1BRQ1cxTFZkQlIzS1VGcDR4OVgrQW4KOHhWSDNzOUNBVThQVFN1STh6cW1pazh3R0RTWlU3WkZ6SEp0dWhKNEdHTDdMVllucitDR1FNbE9sQndVWiswNwovYlBST0ZBY2gvRW56WjRSd3RtcnRrcVU1ZUxYMWRWc3o0RW02Q1p6V0RxQjJWaXc5MVVrCi0tLS0tRU5EIFJTQSBQUklWQVRFIEtFWS0tLS0tCg==
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vlagents.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VLAgent","listKind":"VLAgentList","plural":"vlagents","singular":"vlagent"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"current number of replicas","jsonPath":".status.replicas","name":"Replica Count","type":"integer"},{"description":"Current status of update rollout","jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"}],"name":"v1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"required":["remoteWrite"],"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"replicas":{"format":"int32","type":"integer"},"selector":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vlclusters.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VLCluster","listKind":"VLClusterList","plural":"vlclusters","singular":"vlcluster"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"replicas of VLInsert","jsonPath":".spec.vlinsert.replicaCount","name":"Insert Count","type":"string"},{"description":"replicas of VLStorage","jsonPath":".spec.vlstorage.replicaCount","name":"Storage Count","type":"string"},{"description":"replicas of VLSelect","jsonPath":".spec.vlselect.replicaCount","name":"Select Count","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"},{"description":"Current status of cluster","jsonPath":".status.updateStatus","name":"Status","type":"string"}],"name":"v1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vldistributed.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VLDistributed","listKind":"VLDistributedList","plural":"vldistributed","singular":"vldistributed"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"current status of update rollout","jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"}],"name":"v1alpha1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"required":["spec"],"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vlogs.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VLogs","listKind":"VLogsList","plural":"vlogs","singular":"vlogs"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"Current status of logs instance update process","jsonPath":".status.status","name":"Status","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"required":["retentionPeriod"],"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vlsingles.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VLSingle","listKind":"VLSingleList","plural":"vlsingles","singular":"vlsingle"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"Current status of logs instance update process","jsonPath":".status.status","name":"Status","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"}],"name":"v1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmagents.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMAgent","listKind":"VMAgentList","plural":"vmagents","singular":"vmagent"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"current number of shards","jsonPath":".status.shards","name":"Shards Count","type":"integer"},{"description":"current number of replicas","jsonPath":".status.replicas","name":"Replica Count","type":"integer"},{"description":"Current status of update rollout","jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"required":["remoteWrite"],"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"replicas":{"format":"int32","type":"integer"},"selector":{"type":"string"},"shards":{"format":"int32","type":"integer"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"scale":{"labelSelectorPath":".status.selector","specReplicasPath":".spec.shardCount","statusReplicasPath":".status.shards"},"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmalertmanagerconfigs.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMAlertmanagerConfig","listKind":"VMAlertmanagerConfigList","plural":"vmalertmanagerconfigs","singular":"vmalertmanagerconfig"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"},{"jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".status.reason","name":"Sync Error","type":"string"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastErrorParentAlertmanagerName":{"type":"string"},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmalertmanagers.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMAlertmanager","listKind":"VMAlertmanagerList","plural":"vmalertmanagers","shortNames":["vma"],"singular":"vmalertmanager"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"The desired replicas number of Alertmanagers","jsonPath":".spec.replicaCount","name":"ReplicaCount","type":"integer"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"},{"description":"Current update status","jsonPath":".status.updateStatus","name":"Update Status","type":"string"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"required":["spec"],"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmalerts.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMAlert","listKind":"VMAlertList","plural":"vmalerts","singular":"vmalert"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"Current status of update rollout","jsonPath":".status.updateStatus","name":"Status","type":"string"},{"description":"The desired replicas number of VMAlerts","jsonPath":".spec.replicaCount","name":"ReplicaCount","type":"integer"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"required":["datasource"],"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmanomalies.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMAnomaly","listKind":"VMAnomalyList","plural":"vmanomalies","singular":"vmanomaly"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"current number of shards","jsonPath":".status.shards","name":"Shards Count","type":"integer"},{"description":"Current status of update rollout","jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"}],"name":"v1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"required":["reader","writer"],"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"selector":{"type":"string"},"shards":{"format":"int32","type":"integer"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"scale":{"labelSelectorPath":".status.selector","specReplicasPath":".spec.shardCount","statusReplicasPath":".status.shards"},"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmanomalyconfigs.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMAnomalyConfig","listKind":"VMAnomalyConfigList","plural":"vmanomalyconfigs","singular":"vmanomalyconfig"},"scope":"Namespaced","versions":[{"name":"v1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"required":["spec"],"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmauths.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMAuth","listKind":"VMAuthList","plural":"vmauths","singular":"vmauth"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"Current status of update rollout","jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"},{"description":"The desired replicas number of VMAuth","jsonPath":".spec.replicaCount","name":"ReplicaCount","type":"integer"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmclusters.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMCluster","listKind":"VMClusterList","plural":"vmclusters","singular":"vmcluster"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"replicas of VMInsert","jsonPath":".spec.vminsert.replicaCount","name":"Insert Count","type":"string"},{"description":"replicas of VMStorage","jsonPath":".spec.vmstorage.replicaCount","name":"Storage Count","type":"string"},{"description":"replicas of VMSelect","jsonPath":".spec.vmselect.replicaCount","name":"Select Count","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"},{"description":"Current status of cluster","jsonPath":".status.updateStatus","name":"Status","type":"string"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"required":["spec"],"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmdistributed.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMDistributed","listKind":"VMDistributedList","plural":"vmdistributed","singular":"vmdistributed"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"current status of update rollout","jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"}],"name":"v1alpha1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"required":["spec"],"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmestimators.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMEstimator","listKind":"VMEstimatorList","plural":"vmestimators","singular":"vmestimator"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"replicas of vmestimator storage","jsonPath":".spec.storage.replicaCount","name":"Storage Count","type":"string"},{"description":"replicas of vmestimator select","jsonPath":".spec.select.replicaCount","name":"Select Count","type":"string"},{"description":"Current status of update rollout","jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"}],"name":"v1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmnodescrapes.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMNodeScrape","listKind":"VMNodeScrapeList","plural":"vmnodescrapes","singular":"vmnodescrape"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"},{"jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".status.reason","name":"Sync Error","type":"string"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmpodscrapes.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMPodScrape","listKind":"VMPodScrapeList","plural":"vmpodscrapes","singular":"vmpodscrape"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"},{"jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".status.reason","name":"Sync Error","type":"string"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"required":["podMetricsEndpoints"],"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmprobes.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMProbe","listKind":"VMProbeList","plural":"vmprobes","singular":"vmprobe"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"},{"jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".status.reason","name":"Sync Error","type":"string"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"required":["vmProberSpec"],"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"required":["spec"],"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmrules.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMRule","listKind":"VMRuleList","plural":"vmrules","singular":"vmrule"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"},{"jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".status.reason","name":"Sync Error","type":"string"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"required":["groups"],"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"required":["spec"],"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmscrapeconfigs.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMScrapeConfig","listKind":"VMScrapeConfigList","plural":"vmscrapeconfigs","singular":"vmscrapeconfig"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"},{"jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".status.reason","name":"Sync Error","type":"string"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmservicescrapes.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMServiceScrape","listKind":"VMServiceScrapeList","plural":"vmservicescrapes","singular":"vmservicescrape"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"},{"jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".status.reason","name":"Sync Error","type":"string"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"required":["endpoints"],"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"required":["spec"],"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmsingles.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMSingle","listKind":"VMSingleList","plural":"vmsingles","singular":"vmsingle"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"Current status of single node update process","jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmstaticscrapes.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMStaticScrape","listKind":"VMStaticScrapeList","plural":"vmstaticscrapes","singular":"vmstaticscrape"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"},{"jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".status.reason","name":"Sync Error","type":"string"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"required":["targetEndpoints"],"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vmusers.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VMUser","listKind":"VMUserList","plural":"vmusers","singular":"vmuser"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"},{"jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".status.reason","name":"Sync Error","type":"string"}],"name":"v1beta1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"required":["targetRefs"],"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vtagents.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VTAgent","listKind":"VTAgentList","plural":"vtagents","singular":"vtagent"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"current number of replicas","jsonPath":".status.replicas","name":"Replica Count","type":"integer"},{"description":"Current status of update rollout","jsonPath":".status.updateStatus","name":"Status","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"}],"name":"v1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"required":["remoteWrite"],"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"replicas":{"format":"int32","type":"integer"},"selector":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vtclusters.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VTCluster","listKind":"VTClusterList","plural":"vtclusters","singular":"vtcluster"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"replicas of VTInsert","jsonPath":".spec.insert.replicaCount","name":"Insert Count","type":"string"},{"description":"replicas of VTStorage","jsonPath":".spec.storage.replicaCount","name":"Storage Count","type":"string"},{"description":"replicas of VTSelect","jsonPath":".spec.select.replicaCount","name":"Select Count","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"},{"description":"Current status of cluster","jsonPath":".status.updateStatus","name":"Status","type":"string"}],"name":"v1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/crd.yaml
+apiVersion: "apiextensions.k8s.io/v1"
+kind: "CustomResourceDefinition"
+metadata: {"annotations":{"helm.sh/resource-policy":"keep","meta.helm.sh/release-name":"victoria-metrics-operator","meta.helm.sh/release-namespace":"default"},"labels":{"app.kubernetes.io/instance":"victoria-metrics-operator","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"victoria-metrics-operator","app.kubernetes.io/version":"v0.76.0","helm.sh/chart":"victoria-metrics-operator-0.69.0"},"name":"vtsingles.operator.victoriametrics.com"}
+spec: {"group":"operator.victoriametrics.com","names":{"kind":"VTSingle","listKind":"VTSingleList","plural":"vtsingles","singular":"vtsingle"},"scope":"Namespaced","versions":[{"additionalPrinterColumns":[{"description":"Current status of traces instance update process","jsonPath":".status.status","name":"Status","type":"string"},{"jsonPath":".metadata.creationTimestamp","name":"Age","type":"date"}],"name":"v1","schema":{"openAPIV3Schema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"metadata":{"type":"object"},"spec":{"type":"object","x-kubernetes-preserve-unknown-fields":true},"status":{"properties":{"conditions":{"items":{"properties":{"lastTransitionTime":{"format":"date-time","type":"string"},"lastUpdateTime":{"format":"date-time","type":"string"},"message":{"maxLength":32768,"type":"string"},"observedGeneration":{"format":"int64","minimum":0,"type":"integer"},"reason":{"maxLength":1024,"minLength":1,"type":"string"},"status":{"enum":["True","False","Unknown"],"type":"string"},"type":{"maxLength":316,"type":"string"}},"required":["lastTransitionTime","lastUpdateTime","reason","status","type"],"type":"object"},"type":"array","x-kubernetes-list-map-keys":["type"],"x-kubernetes-list-type":"map"},"lastAppliedSpec":{"x-kubernetes-preserve-unknown-fields":true},"observedGeneration":{"format":"int64","type":"integer"},"reason":{"type":"string"},"updateStatus":{"type":"string"}},"type":"object"}},"type":"object"}},"served":true,"storage":true,"subresources":{"status":{}}}]}
+
+
+---
+# Source: victoria-metrics-operator/templates/role.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: victoria-metrics-operator
+  labels: 
+    app.kubernetes.io/instance: victoria-metrics-operator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: victoria-metrics-operator
+    app.kubernetes.io/version: v0.76.0
+    helm.sh/chart: victoria-metrics-operator-0.69.0
+rules:
+- nonResourceURLs: 
+  - /metrics
+  - /metrics/resources
+  - /metrics/slis
+  verbs:
+  - get
+  - watch
+  - list
+- apiGroups:
+  - ""
+  resources:
+  - configmaps
+  - configmaps/finalizers
+  - endpoints
+  - events
+  - persistentvolumeclaims
+  - persistentvolumeclaims/finalizers
+  - pods
+  - pods/eviction
+  - secrets
+  - secrets/finalizers
+  - services
+  - services/finalizers
+  - serviceaccounts
+  - serviceaccounts/finalizers
+  verbs:
+  - "*"
+- apiGroups:
+  - ""
+  resources:
+  - configmaps/status
+  - nodes
+  - nodes/metrics
+  - namespaces
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - apps
+  resources:
+  - daemonsets
+  - daemonsets/finalizers
+  - deployments
+  - deployments/finalizers
+  - replicasets
+  - statefulsets
+  - statefulsets/finalizers
+  - statefulsets/status
+  verbs:
+  - "*"
+- apiGroups:
+  - monitoring.coreos.com
+  resources:
+  - "*"
+  verbs:
+  - "*"
+- apiGroups:
+  - rbac.authorization.k8s.io
+  resources:
+  - clusterrolebindings
+  - clusterrolebindings/finalizers
+  - clusterroles
+  - clusterroles/finalizers
+  - roles
+  - rolebindings
+  verbs:
+  - "*"
+- apiGroups:
+  - storage.k8s.io
+  resources:
+  - storageclasses
+  verbs:
+  - list
+  - get
+  - watch
+- apiGroups:
+  - policy
+  resources:
+  - poddisruptionbudgets
+  - poddisruptionbudgets/finalizers
+  verbs:
+  - "*"
+- apiGroups:
+  - route.openshift.io
+  - image.openshift.io
+  resources:
+  - routers/metrics
+  - registry/metrics
+  verbs:
+  - get
+- apiGroups:
+  - autoscaling
+  verbs:
+  - "*"
+  resources:
+  - horizontalpodautoscalers
+- apiGroups:
+  - networking.k8s.io
+  resources:
+  - ingresses
+  - ingresses/finalizers
+  - networkpolicies
+  verbs:
+  - "*"
+- apiGroups:
+  - apiextensions.k8s.io
+  resources:
+  - customresourcedefinitions
+  verbs:
+  - get
+  - list
+- apiGroups:
+  - discovery.k8s.io
+  resources:
+  - endpointslices
+  verbs:
+  - list
+  - watch
+  - get
+- apiGroups:
+  - operator.victoriametrics.com
+  resources:
+  - vlagents
+  - vlagents/finalizers
+  - vlagents/status
+  - vlclusters
+  - vlclusters/finalizers
+  - vlclusters/status
+  - vldistributed
+  - vldistributed/finalizers
+  - vldistributed/status
+  - vlogs
+  - vlogs/finalizers
+  - vlogs/status
+  - vlsingles
+  - vlsingles/finalizers
+  - vlsingles/status
+  - vmagents
+  - vmagents/finalizers
+  - vmagents/status
+  - vmalertmanagerconfigs
+  - vmalertmanagerconfigs/finalizers
+  - vmalertmanagerconfigs/status
+  - vmalertmanagers
+  - vmalertmanagers/finalizers
+  - vmalertmanagers/status
+  - vmalerts
+  - vmalerts/finalizers
+  - vmalerts/status
+  - vmanomalies
+  - vmanomalies/finalizers
+  - vmanomalies/status
+  - vmanomalyconfigs
+  - vmanomalyconfigs/finalizers
+  - vmanomalyconfigs/status
+  - vmauths
+  - vmauths/finalizers
+  - vmauths/status
+  - vmclusters
+  - vmclusters/finalizers
+  - vmclusters/status
+  - vmdistributed
+  - vmdistributed/finalizers
+  - vmdistributed/status
+  - vmestimators
+  - vmestimators/finalizers
+  - vmestimators/status
+  - vmnodescrapes
+  - vmnodescrapes/finalizers
+  - vmnodescrapes/status
+  - vmpodscrapes
+  - vmpodscrapes/finalizers
+  - vmpodscrapes/status
+  - vmprobes
+  - vmprobes/finalizers
+  - vmprobes/status
+  - vmrules
+  - vmrules/finalizers
+  - vmrules/status
+  - vmscrapeconfigs
+  - vmscrapeconfigs/finalizers
+  - vmscrapeconfigs/status
+  - vmservicescrapes
+  - vmservicescrapes/finalizers
+  - vmservicescrapes/status
+  - vmsingles
+  - vmsingles/finalizers
+  - vmsingles/status
+  - vmstaticscrapes
+  - vmstaticscrapes/finalizers
+  - vmstaticscrapes/status
+  - vmusers
+  - vmusers/finalizers
+  - vmusers/status
+  - vtagents
+  - vtagents/finalizers
+  - vtagents/status
+  - vtclusters
+  - vtclusters/finalizers
+  - vtclusters/status
+  - vtsingles
+  - vtsingles/finalizers
+  - vtsingles/status
+  verbs:
+  - '*'
+
+---
+# Source: victoria-metrics-operator/templates/role.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: victoria-metrics-operator-victoriametrics-admin
+  labels:
+    app.kubernetes.io/instance: victoria-metrics-operator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: victoria-metrics-operator
+    app.kubernetes.io/version: v0.76.0
+    helm.sh/chart: victoria-metrics-operator-0.69.0
+    rbac.authorization.k8s.io/aggregate-to-admin: "true"
+rules: 
+  - apiGroups:
+    - operator.victoriametrics.com
+    resources:
+    - vlagents
+    - vlagents/finalizers
+    - vlagents/status
+    - vlclusters
+    - vlclusters/finalizers
+    - vlclusters/status
+    - vldistributed
+    - vldistributed/finalizers
+    - vldistributed/status
+    - vlogs
+    - vlogs/finalizers
+    - vlogs/status
+    - vlsingles
+    - vlsingles/finalizers
+    - vlsingles/status
+    - vmagents
+    - vmagents/finalizers
+    - vmagents/status
+    - vmalertmanagerconfigs
+    - vmalertmanagerconfigs/finalizers
+    - vmalertmanagerconfigs/status
+    - vmalertmanagers
+    - vmalertmanagers/finalizers
+    - vmalertmanagers/status
+    - vmalerts
+    - vmalerts/finalizers
+    - vmalerts/status
+    - vmanomalies
+    - vmanomalies/finalizers
+    - vmanomalies/status
+    - vmanomalyconfigs
+    - vmanomalyconfigs/finalizers
+    - vmanomalyconfigs/status
+    - vmauths
+    - vmauths/finalizers
+    - vmauths/status
+    - vmclusters
+    - vmclusters/finalizers
+    - vmclusters/status
+    - vmdistributed
+    - vmdistributed/finalizers
+    - vmdistributed/status
+    - vmestimators
+    - vmestimators/finalizers
+    - vmestimators/status
+    - vmnodescrapes
+    - vmnodescrapes/finalizers
+    - vmnodescrapes/status
+    - vmpodscrapes
+    - vmpodscrapes/finalizers
+    - vmpodscrapes/status
+    - vmprobes
+    - vmprobes/finalizers
+    - vmprobes/status
+    - vmrules
+    - vmrules/finalizers
+    - vmrules/status
+    - vmscrapeconfigs
+    - vmscrapeconfigs/finalizers
+    - vmscrapeconfigs/status
+    - vmservicescrapes
+    - vmservicescrapes/finalizers
+    - vmservicescrapes/status
+    - vmsingles
+    - vmsingles/finalizers
+    - vmsingles/status
+    - vmstaticscrapes
+    - vmstaticscrapes/finalizers
+    - vmstaticscrapes/status
+    - vmusers
+    - vmusers/finalizers
+    - vmusers/status
+    - vtagents
+    - vtagents/finalizers
+    - vtagents/status
+    - vtclusters
+    - vtclusters/finalizers
+    - vtclusters/status
+    - vtsingles
+    - vtsingles/finalizers
+    - vtsingles/status
+    verbs:
+    - '*'
+
+---
+# Source: victoria-metrics-operator/templates/role.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: victoria-metrics-operator-victoriametrics-view
+  labels:
+    app.kubernetes.io/instance: victoria-metrics-operator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: victoria-metrics-operator
+    app.kubernetes.io/version: v0.76.0
+    helm.sh/chart: victoria-metrics-operator-0.69.0
+    rbac.authorization.k8s.io/aggregate-to-view: "true"
+rules: 
+  - apiGroups:
+    - operator.victoriametrics.com
+    resources:
+    - vlagents
+    - vlagents/finalizers
+    - vlagents/status
+    - vlclusters
+    - vlclusters/finalizers
+    - vlclusters/status
+    - vldistributed
+    - vldistributed/finalizers
+    - vldistributed/status
+    - vlogs
+    - vlogs/finalizers
+    - vlogs/status
+    - vlsingles
+    - vlsingles/finalizers
+    - vlsingles/status
+    - vmagents
+    - vmagents/finalizers
+    - vmagents/status
+    - vmalertmanagerconfigs
+    - vmalertmanagerconfigs/finalizers
+    - vmalertmanagerconfigs/status
+    - vmalertmanagers
+    - vmalertmanagers/finalizers
+    - vmalertmanagers/status
+    - vmalerts
+    - vmalerts/finalizers
+    - vmalerts/status
+    - vmanomalies
+    - vmanomalies/finalizers
+    - vmanomalies/status
+    - vmanomalyconfigs
+    - vmanomalyconfigs/finalizers
+    - vmanomalyconfigs/status
+    - vmauths
+    - vmauths/finalizers
+    - vmauths/status
+    - vmclusters
+    - vmclusters/finalizers
+    - vmclusters/status
+    - vmdistributed
+    - vmdistributed/finalizers
+    - vmdistributed/status
+    - vmestimators
+    - vmestimators/finalizers
+    - vmestimators/status
+    - vmnodescrapes
+    - vmnodescrapes/finalizers
+    - vmnodescrapes/status
+    - vmpodscrapes
+    - vmpodscrapes/finalizers
+    - vmpodscrapes/status
+    - vmprobes
+    - vmprobes/finalizers
+    - vmprobes/status
+    - vmrules
+    - vmrules/finalizers
+    - vmrules/status
+    - vmscrapeconfigs
+    - vmscrapeconfigs/finalizers
+    - vmscrapeconfigs/status
+    - vmservicescrapes
+    - vmservicescrapes/finalizers
+    - vmservicescrapes/status
+    - vmsingles
+    - vmsingles/finalizers
+    - vmsingles/status
+    - vmstaticscrapes
+    - vmstaticscrapes/finalizers
+    - vmstaticscrapes/status
+    - vmusers
+    - vmusers/finalizers
+    - vmusers/status
+    - vtagents
+    - vtagents/finalizers
+    - vtagents/status
+    - vtclusters
+    - vtclusters/finalizers
+    - vtclusters/status
+    - vtsingles
+    - vtsingles/finalizers
+    - vtsingles/status
+    verbs:
+    - get
+    - list
+    - watch
+
+---
+# Source: victoria-metrics-operator/templates/crb.yaml
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: victoria-metrics-operator
+  labels: 
+    app.kubernetes.io/instance: victoria-metrics-operator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: victoria-metrics-operator
+    app.kubernetes.io/version: v0.76.0
+    helm.sh/chart: victoria-metrics-operator-0.69.0
+subjects:
+- kind: ServiceAccount
+  name: victoria-metrics-operator
+  namespace: default
+roleRef:
+  kind: ClusterRole
+  name: victoria-metrics-operator
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# Source: victoria-metrics-operator/templates/role.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: victoria-metrics-operator
+  labels: 
+    app.kubernetes.io/instance: victoria-metrics-operator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: victoria-metrics-operator
+    app.kubernetes.io/version: v0.76.0
+    helm.sh/chart: victoria-metrics-operator-0.69.0
+  namespace: default
+rules:
+- apiGroups:
+  - coordination.k8s.io
+  verbs:
+  - create
+  - get
+  - update
+  resources:
+  - leases
+
+---
+# Source: victoria-metrics-operator/templates/rb.yaml
+kind: RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: victoria-metrics-operator
+  namespace: default
+  labels: 
+    app.kubernetes.io/instance: victoria-metrics-operator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: victoria-metrics-operator
+    app.kubernetes.io/version: v0.76.0
+    helm.sh/chart: victoria-metrics-operator-0.69.0
+subjects:
+- kind: ServiceAccount
+  name: victoria-metrics-operator
+  namespace: default
+roleRef:
+  kind: Role
+  name: victoria-metrics-operator
+  apiGroup: rbac.authorization.k8s.io
+---
+# Source: victoria-metrics-operator/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: default
+  labels: 
+    app.kubernetes.io/instance: victoria-metrics-operator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: victoria-metrics-operator
+    app.kubernetes.io/version: v0.76.0
+    helm.sh/chart: victoria-metrics-operator-0.69.0
+  name: victoria-metrics-operator
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
+    - name: webhook
+      port: 9443
+      targetPort: webhook
+  selector: 
+    app.kubernetes.io/instance: victoria-metrics-operator
+    app.kubernetes.io/name: victoria-metrics-operator
+
+---
+# Source: victoria-metrics-operator/templates/server.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: victoria-metrics-operator
+  namespace: default
+  labels: 
+    app.kubernetes.io/instance: victoria-metrics-operator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: victoria-metrics-operator
+    app.kubernetes.io/version: v0.76.0
+    helm.sh/chart: victoria-metrics-operator-0.69.0
+spec:
+  replicas: 1
+  selector:
+    matchLabels: 
+      app.kubernetes.io/instance: victoria-metrics-operator
+      app.kubernetes.io/name: victoria-metrics-operator
+  strategy: 
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels: 
+        app.kubernetes.io/instance: victoria-metrics-operator
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: victoria-metrics-operator
+    spec:
+      automountServiceAccountToken: true
+      securityContext: 
+        fsGroup: 2000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: victoria-metrics-operator
+      containers:
+        - name: operator
+          image: victoriametrics/operator:v0.76.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: OPERATOR_NAME
+              value: victoria-metrics-operator
+            - name: VM_ENABLEDPROMETHEUSCONVERTEROWNERREFERENCES
+              value: "false"
+          args:
+            - --zap-log-level=info
+            - --leader-elect
+            - --health-probe-bind-address=:8081
+            - --webhook.enable=true
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: probe
+              containerPort: 8081
+              protocol: TCP
+            - name: webhook
+              containerPort: 9443
+              protocol: TCP
+          readinessProbe: 
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: probe
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            timeoutSeconds: 5
+          livenessProbe: 
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            tcpSocket:
+              port: probe
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: /tmp/k8s-webhook-server/serving-certs
+              name: cert
+              readOnly: true
+          resources: 
+            {}
+          securityContext: 
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: cert
+          secret:
+            defaultMode: 420
+            secretName: victoria-metrics-operator-validation
+
+---
+# Source: victoria-metrics-operator/templates/webhook.yaml
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name:  victoria-metrics-operator-admission
+  labels: 
+    app.kubernetes.io/instance: victoria-metrics-operator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: victoria-metrics-operator
+    app.kubernetes.io/version: v0.76.0
+    helm.sh/chart: victoria-metrics-operator-0.69.0
+webhooks:
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1-vlagent
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vlagents.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vlagents
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1-vlcluster
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vlclusters.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vlclusters
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1alpha1-vldistributed
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vldistributed.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1alpha1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vldistributed
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vlogs
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vlogs.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vlogs
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1-vlsingle
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vlsingles.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vlsingles
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmagent
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmagents.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmagents
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmalertmanagerconfig
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmalertmanagerconfigs.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmalertmanagerconfigs
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmalertmanager
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmalertmanagers.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmalertmanagers
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmalert
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmalerts.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmalerts
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1-vmanomaly
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmanomalies.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmanomalies
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1-vmanomalyconfig
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmanomalyconfigs.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmanomalyconfigs
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmauth
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmauths.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmauths
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmcluster
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmclusters.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmclusters
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1alpha1-vmdistributed
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmdistributed.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1alpha1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmdistributed
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1-vmestimator
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmestimators.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmestimators
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmnodescrape
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmnodescrapes.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmnodescrapes
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmpodscrape
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmpodscrapes.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmpodscrapes
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmprobe
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmprobes.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmprobes
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmrule
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmrules.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmrules
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmscrapeconfig
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmscrapeconfigs.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmscrapeconfigs
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmservicescrape
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmservicescrapes.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmservicescrapes
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmsingle
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmsingles.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmsingles
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmstaticscrape
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmstaticscrapes.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmstaticscrapes
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1beta1-vmuser
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vmusers.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1beta1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmusers
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1-vtagent
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vtagents.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vtagents
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1-vtcluster
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vtclusters.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vtclusters
+  - clientConfig:
+      service:
+        namespace: default
+        name: victoria-metrics-operator
+        path: /validate-operator-victoriametrics-com-v1-vtsingle
+        port: 9443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIVENDQWdXZ0F3SUJBZ0lRU3RWVnlOUENLajlLeFRxLzBkL2VuekFOQmdrcWhraUc5dzBCQVFzRkFEQVoKTVJjd0ZRWURWUVFERXc1MmJTMXZjR1Z5WVhSdmNpMWpZVEFlRncweU5qRXlNRFF4TWpRNU5EUmFGdzB6TmpFeQpNREV4TWpRNU5EUmFNQmt4RnpBVkJnTlZCQU1URG5adExXOXdaWEpoZEc5eUxXTmhNSUlCSWpBTkJna3Foa2lHCjl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUFrbVJJOGFTZG94UHhwRytTRWZSNW1wbGt2R3NkQktQQTdrTE8KOEZrM1V5Y1ZPL2puUDh5KzVEWi9Mc0c0MFg4NVI3eFR6VHlQMDc5Z2hHS3FqS2IzYitFR3V5K2FiWTV5b2RtRwp3UFYzNVp2a3M0cWd1TzBFUE5FMFVEaEEzSXRCeFkvM3FaRW0xM3lTS0lUWkh2akQ4d08yOVl5SzdmdFVVL201Cjd4ZmdXbTI2a2xhTTBuSkZqTE5DUFBHKzZRMU5yck11TDlDd2lMa2QveTZEWEZGQW1UNkgzMlJreTBneC9lVHQKQkY1aUhJYThiNmlMbitZMlVvNUxCcTl0SVpleld2UmU1VXRjUFlreHRTZDBVdFJxQUlyMEtqYXdCa01rMi9WZgp2bHNvRUplc2hQNFREQ0pVdm8wSEdvb0tqUlVHTjlNWktFeHNNRGNOMkl6WUh5RG44UUlEQVFBQm8yRXdYekFPCkJnTlZIUThCQWY4RUJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSHE1c05PWVdONE9SalBCUXMwdW9MZlp5K084TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVBOL0V2WEtQM1MrQk9lNkc3eDczdnY2eWlZdlNtclZYODlhZmk0R25PClo2Y1VOejRXNjNrN2pibGZ1LzRkMkdwamQyNkdheTQzcmV5UHpkZkFNWm1adlpPaXA4MlBBVWNGVVd2amFtdC8KSVZuWng1WGVPNnNDOWxyT0xKRmpudzIwK2tvbzBFQUUwdUw4OFRsVUR0TEthanM0RTlTdzlhYTFLcmMwY2hLUgp2UVVaSGlUeEt3UmZkc3ZQalh0OHpSa2loL1ZEU3RrUHp0RGNRZHViRUxGU2VTd0ZNaWlEbXM3TjQvbDdPTWFJCmp3NFRoZGZLT3llV29yVE94WGNtYytoVXhibHIrNlJmRkVhbk1mTWoxNTZRK1lOSzhGQitPdVdkaVF6NXJubWUKUnVxbkdjQUlBTTRxbkNGc2J6YytJL1Vma3JJemVsdDhLUFdWS01DaUtjbzcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    failurePolicy: Fail
+    name: 'vtsingles.operator.victoriametrics.com'
+    admissionReviewVersions:
+      - v1
+    sideEffects: None
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values: [victoria-metrics-operator]
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vtsingles

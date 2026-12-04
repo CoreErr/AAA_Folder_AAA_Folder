@@ -1,0 +1,1246 @@
+---
+# Source: kong/templates/service-account.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kong-kong
+  namespace: default
+  labels:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+---
+# Source: kong/templates/admission-webhook.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: kong-kong-validation-webhook-ca-keypair
+  namespace:  default
+  labels:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+type: kubernetes.io/tls
+data:
+    tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURJekNDQWd1Z0F3SUJBZ0lRUklyZkNicmxzcmtMMkQvb1FEWlhlakFOQmdrcWhraUc5dzBCQVFzRkFEQWMKTVJvd0dBWURWUVFERXhGcmIyNW5MV0ZrYldsemMybHZiaTFqWVRBZUZ3MHlOakV5TURReE1qUTRNekZhRncwegpOakV5TURFeE1qUTRNekZhTUJ3eEdqQVlCZ05WQkFNVEVXdHZibWN0WVdSdGFYTnphVzl1TFdOaE1JSUJJakFOCkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQStFeXZoYWJiSzJXUGprdXhjeEJzUEFEZVB3VnIKVnhiSWJhMURHb0QvamVGdkNtKzBhNjRFN3g3Q2hqSkt5UWxwbUdyTlFvbmZsNkIrS0V0b3ZNQVlBU25WU1hTTAozZlVlbVl1WXhFblRHT0FOVFJ2Uk40QlVHem5jaWdlRUxjbks4Tkk4OEZVck01aTN2N2RHTTY4QURGNnBON2JBCmZYWjRyVXFTcHg4eCtVR0RpL055akhPWG5GOCtkOEdNNCsvSkNzWko5bnc5SDF4bnF5REFnUkc2bzIzay9VWloKTHFjVWtPdlEzRGxqUVN3OWEvVFZHRk90dnU3NEc0M2Z1Z3BRbFM5RHJZRW9ubVpvVzNZTDg5bjdqNXFOUnliTApzTlU4bTMwM25iSHp5bS9uNHlqN1RMSDNHTHJGcjZWVG5OVXJiTHJ2WkVzL3JSbkVPRExRdjJ2TzhRSURBUUFCCm8yRXdYekFPQmdOVkhROEJBZjhFQkFNQ0FxUXdIUVlEVlIwbEJCWXdGQVlJS3dZQkJRVUhBd0VHQ0NzR0FRVUYKQndNQ01BOEdBMVVkRXdFQi93UUZNQU1CQWY4d0hRWURWUjBPQkJZRUZHajA1YUxNc3ZIc2x6VEJJZjBoaWJEcQpFU1YrTUEwR0NTcUdTSWIzRFFFQkN3VUFBNElCQVFBaG4remZtYzFpYXNZWGZ5ZVp3ZWRYMGJmNTZsVHlmWW1TCnhhZDRUcEhDbDhXblc3bVdJNDhXK09aZWZsV0dhWm12S01qbVB3QWlqMFkzZUdQTDVscWxzQXI2R0lPVEwyakwKakZtbHVGWEVNcHBJVHQzMyttNUY0SnFBM0pIeE1tWTdBVDdjTmtPOWZrRFFEWGY3YmFHVXlQQ1Y3L3ZoK2pSQQp5NG1DTzdMTzI0WDVzNVlZTHR5d2hOcVRWMGhxNXBiU0w1WTBCRWVzZXpOTmdHU0h6SFVOcm5TM0w5cW53dFk4CklzMUZCYy9rN0RONnZxTlRNWkVYU05wek10TlZHQVJjWFM5NVdGVjVYMFprWVdwUVl3T3M3eTA3UGxoZWplZTYKcUVtNXUvT0VJNHlOWEtUZThmdE4yb04xUkp1ZEpYaXU4V3FaeDhJeVpscm1sbUx0aDhXNQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+    tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBK0V5dmhhYmJLMldQamt1eGN4QnNQQURlUHdWclZ4YkliYTFER29EL2plRnZDbSswCmE2NEU3eDdDaGpKS3lRbHBtR3JOUW9uZmw2QitLRXRvdk1BWUFTblZTWFNMM2ZVZW1ZdVl4RW5UR09BTlRSdlIKTjRCVUd6bmNpZ2VFTGNuSzhOSTg4RlVyTTVpM3Y3ZEdNNjhBREY2cE43YkFmWFo0clVxU3B4OHgrVUdEaS9OeQpqSE9YbkY4K2Q4R000Ky9KQ3NaSjludzlIMXhucXlEQWdSRzZvMjNrL1VaWkxxY1VrT3ZRM0RsalFTdzlhL1RWCkdGT3R2dTc0RzQzZnVncFFsUzlEcllFb25tWm9XM1lMODluN2o1cU5SeWJMc05VOG0zMDNuYkh6eW0vbjR5ajcKVExIM0dMckZyNlZUbk5VcmJMcnZaRXMvclJuRU9ETFF2MnZPOFFJREFRQUJBb0lCQUJuUFVZTnhZbURkY0JHdQpMcERlWG54ODZVZmdiQUJPZnZaZm5KVVBDYXdaaUlNQTM0azk1VElSOUNNaVFTeC80azVwODZkOHBoV2dlakg5CloxMWt2bG9JbTRJYUw1dkZLZ2JJbGFXa1l1Rml1M1NPSUFPYjZhSTIzb1RUM29VcW1sZDBFeCtNU3RtcDFlMHUKR044RnpDOG5wb0ZZYVhrMmdtUWVWMURiUGtUc0Q3SnkwYUFXZk13My9zbXN5ZGk3MjZhUUhNWjQxTmtvdXl5UQpVZVVGU1hZSTlrYklDWVFlOWNTV3JOWGxmNEczaFNUWm9tMGswbEhoUEVTNThrK25QMEduZFVJWHAxMGJJNklJCkJvL2JWekRSaFNaVU1WdHZQQUI4aFJWNk5qQjFtdThaL1dGNWVpaDdvbzE1SXFUZEFwSnc4SlJyNzRtWDQ4VEsKOHVuQ1hEMENnWUVBL1creHloYysxcHYzN1VKUVlPektndXVXUlNTdkgvWUxTWDgxQTI0OGR6UlJweFBlY0RVTgpmNmNHeVYrVFR1V1JZY1VaZDdkank4alU5cDJDMk0zM1RxcWREeXhFWC9EbVUxVm9xajRLZktDWk9oNTBlbVNxCkRDaEtQanVoZFp1Unk5bEZ4Q3RzREgwcFU1MEc1L3pVOHowVWI0WHhvUTJhMXU5ajBib09mKzhDZ1lFQStzK3cKV2FWWEpKV01xNStiR2t2Vm9UanB1Slpxa2V0ZGRNNE9KTVFaTTFOY2R3cVRoeW5vazZQeGs4S08ybWN3MC84dwpLNEhiLzU5UG9CYmJHWm4wdGJLTlBFYUhySTE5UDV0TnJwTjBYWDYwaWpGVHF3bVU2MzJkS2Nqb0loYnMwQ3BTCkxpVEpLeFVCZ1NteEJINzdaSnpNUU1LUFZYeTA3VHZVVkxZNXZ4OENnWUVBMnkrR3JDbCtoMDFORnoyTEZzaTAKUEpaVDJHanByTksyNEZITUg3TnZTQWxQdFJoU0FPbGhTMDNCYU5mb0p3d1V1R0ltckl0SEhEQU5QMXpxbFdkTQp4QlI2MFd5UGxncGFxU2ZzNVkvU3NnYVRmdGhvRkpLTEh3aVpiVWxWVXNuQlJuUWJDcFlqVkluSy9DMktrNGp2CkE0K0g1UXdLOWljMkN6M3ZMcXVqYnJFQ2dZQkFrNzBLTitJS0QxOWF5UXQ4Wjg0blpxbjIxdk8xZ201YnBycEoKaVJ3YjlQaTN4Y2RhWTlYNFBadnp1WUppaFhNekFsOTZ0RUxhdkVBYUxnaFh2U1llcWt4bkdwblFPZFhuektyaApxaUdwK1BldkpTZ3Z2NVhTVkZOazhNK2tCMWNOK2ZlUzNmSFYzK0MxU3ZEREFaYmt2dUp3UWlmNWtOUmN5S3pRCjZ1SlBiUUtCZ1FDWUJ1WEZLNEdPM01VWlVDUExwbFp4WmtIU1lFakQ3c04yWUVvVkxiREh5M05YenZsNDJSSEoKSHdLa1JRMGFKVForM3VxS3pJT0srcjJ6VVJQT0RsUHlWWk9FRDFrUUxKeWJ1Z1M2a28vQXBvMFpvbExDVUxVSgpiUVRtRmtMTW9Vb09XNm5qQUJldWZZZnpNRUxJRnZ0ck5hbzh4UWs0SHZyMkpTdG9ZandiREE9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=
+
+---
+# Source: kong/templates/admission-webhook.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: kong-kong-validation-webhook-keypair
+  namespace:  default
+  labels:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+type: kubernetes.io/tls
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURjRENDQWxpZ0F3SUJBZ0lRVUJ0QThReThQSkU4cEhuRE5LRG1YREFOQmdrcWhraUc5dzBCQVFzRkFEQWMKTVJvd0dBWURWUVFERXhGcmIyNW5MV0ZrYldsemMybHZiaTFqWVRBZUZ3MHlOakV5TURReE1qUTRNekZhRncwegpOakV5TURFeE1qUTRNekZhTURNeE1UQXZCZ05WQkFNVEtHdHZibWN0YTI5dVp5MTJZV3hwWkdGMGFXOXVMWGRsClltaHZiMnN1WkdWbVlYVnNkQzV6ZG1Nd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUIKQVFERnhSYTIvK2FUT0dQS2Nadzdia3ZQSkN1bEVxWHVCWE1FakNXckVrSXlGQ3VuOVdNcDVSM0YxU3JaRytNcgo2ZWtJaFFPdnNvNGluV1pvOXJYUk9Qb0h1d1V3YU1lYzJ0ejF4a2Rxa1ZLL05xWk1NNWZiRVFGcWFGTTdKNGR0CllNTjJVc2E0UmExWjg4Uys0NDFYV2RhYk83cCtTVnVpaElGK1dXNElkNWxveGJLM0FCMFRsRXRoZG5pVUdqWkIKa1VBUHFkMTlSWkxvTnNYUTRoUGl4UjJKMmMyNk04YnhtUmY0VDVuZDNGNUlJZm5UQUxKYUJSRGhSM2llZnVZVQpRZkkrMVhNTjNYUXR1bFF4TVRtUDRTeUlCK1k2L28zUWxuZEF2Q0FnYUhjMWpqeWVtWnpTTVFUbm5UUkVPTTBTCnZaeCtUd1ROV1ROTWw4dTZMemV2U2ZRQkFnTUJBQUdqZ1pZd2daTXdEZ1lEVlIwUEFRSC9CQVFEQWdXZ01CMEcKQTFVZEpRUVdNQlFHQ0NzR0FRVUZCd01CQmdnckJnRUZCUWNEQWpBTUJnTlZIUk1CQWY4RUFqQUFNQjhHQTFVZApJd1FZTUJhQUZHajA1YUxNc3ZIc2x6VEJJZjBoaWJEcUVTVitNRE1HQTFVZEVRUXNNQ3FDS0d0dmJtY3RhMjl1Clp5MTJZV3hwWkdGMGFXOXVMWGRsWW1odmIyc3VaR1ZtWVhWc2RDNXpkbU13RFFZSktvWklodmNOQVFFTEJRQUQKZ2dFQkFCOFR5L1lVWFlaOG1ieHVCRlpnMFlpUG16WFZUVmNQbTlZN0JwUElCUkRzSExVMGpzM2FrV1JSYVhlQwoxcmV2UDB3QVVWN1UyM3RkRWZVeFBNZmpEanNWSms4aHMzaDI2aW00M2RRZ0ZxUE15SVJTdlc0UUlFa2VZR1crCmd2b2I1M0ladEZiMm1tY2VLZDJuQXNGcFU4cXdQeUpYdVhXVDFXbUZyL2ViaEtiUVFjR2dRT0p1OEd6eFVQdkYKNkpuMEpjMkd3VGI3cjYzVHhsMG4zK3AyRnI4ODZ1UHJ1d2pJT0taTWxET21idlgzOHFnVEdpUDAvTW5YODRxagp2OTdoQTEvT0xUTlJoQkEzZUVjMVcvR09nc3dWWmU2ME9PRk1HVE8rZE4ranRMK0lQOEE4eWVCTkVUSkhxY2taCkMrUkVwNUhabU9qdUJGSEs1VjFWM3FSZkhaUT0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcFFJQkFBS0NBUUVBeGNVV3R2L21remhqeW5HY08yNUx6eVFycFJLbDdnVnpCSXdscXhKQ01oUXJwL1ZqCktlVWR4ZFVxMlJ2aksrbnBDSVVEcjdLT0lwMW1hUGExMFRqNkI3c0ZNR2pIbk5yYzljWkhhcEZTdnphbVRET1gKMnhFQmFtaFRPeWVIYldERGRsTEd1RVd0V2ZQRXZ1T05WMW5XbXp1NmZrbGJvb1NCZmxsdUNIZVphTVd5dHdBZApFNVJMWVhaNGxCbzJRWkZBRDZuZGZVV1M2RGJGME9JVDRzVWRpZG5OdWpQRzhaa1grRStaM2R4ZVNDSDUwd0N5CldnVVE0VWQ0bm43bUZFSHlQdFZ6RGQxMExicFVNVEU1aitFc2lBZm1PdjZOMEpaM1FMd2dJR2gzTlk0OG5wbWMKMGpFRTU1MDBSRGpORXIyY2ZrOEV6Vmt6VEpmTHVpODNyMG4wQVFJREFRQUJBb0lCQUVzMVRKS1NGVUsySm9qVgpsSWFyUm93QzR0QVhHOSs4MWNVTWNNU3lJRmRBQVd3UmJzRC9Yc2VkYlhwNzF2T2JzK0ZvQ0FOWVFTSWJ2bGE3ClAyQk5yUk9raFBBb1lJU2ZYSGpnaXNjVmRhUytxUllBWnNiSm5FSzFZclZ6cmxZamZxRndFQjhDYkU1eFc4Z0YKNi9ta2NlNjlrNG16NXZPU05WWnh0dHprY29QN1EzeUtpdXdNMU5NNWphei9HUndIcFo2RjJjY0F5TDd5TFNPTwpxajc2QUowTEx2QTRPYjlFQXRhU01EWTYwVnJuYlp2TVdzUndyeU5IQVZ5YkVvbXRXbVJYMFIzWEtMWjZCY3EyCkxGWjF2WnovdW0wazYwVDJ2WGlDR2Q3SzkzU1VxMkRMRGJnbElISU53WWx2MEdybEdxUTQzcTRtNk9oZzdNNUUKOHdFOGMyc0NnWUVBNGUwbnVlMEFiTTdING5xWUtGL3B4dUVIQXdLaXcrcXVjTU9XRytLdDNKWE9VMHpMY1hYLwpoWFEwRjR1VDN6MjNPMDFsVGJDQnJHejQrYklPcVF1aHA0QUsrK1d1YVo4ZXVtaVZMK1Z2Z0p4THhyblJQWFZuCitUZlpsL290YUNhK3lyLzlHLzdvMGlIQTl1aVkxallkYzMrMDNDdEV3SUFVNlNjOG03UGtLOThDZ1lFQTRCaHoKUXVxc3ZTU0hLZnpzZnI5RmpqVDJ3dE1TSGVnVW9td1ZDc2FjdUZFWUsxWE9hblB2Tjhka2xINC9FaXJLZVBnTAp4WW03a0N2elJuZnBBaFMrTHF6cWJUem1NL3RrL05wbjVicDNvT1E4OEJpaHZHQkd2cXhBcjA2RGJvSXF2eHFjCklNLzNQcmpxYkpYN0VSZ05tekxjTFVhWkVVejdvUENwQk4ycjNCOENnWUVBMkl2WFovNGlTaWhvcmt1VFRCK2kKazExY3V5WHJuSjEwVmVFaUg5aEZqUWlKbW80ZzhiK0lDd0kyYTlyOUFSekdZN0RyU0d2RjN0OFVSVURGaklINQpqL0xLbEdheHBjcytTSzIxVVJNNHJLMGlkSGZtZG1IeUpvM0Jva25JKytzbk5HNlF6Q1NvUThEV2s5S2RxN1J5CnhpSEIyTVlnUCtLRUtIWFRRZXBLNlVFQ2dZRUFqampXUmZ6Y1BucEZVaStVQkdqdUF1KzRRRE5uQnhYNHFwQi8KMWtQd3lNV20yakh0Ky8reUxhdGRPU1RhY0hRNTVnWStxbExjZUFaOHNoZCtDUFVUTWxwSnVhUngwVUhXZU9kQQpFenVCbXRuZmx0MTdJQ3ZXR2tNR0ZueDB5NWpPK2xRd0RGOFFZbjFIUWp6NWg0TEZkOThTZjZXVGxiaE81bmgyClBJRlhCaThDZ1lFQXFBNVZDanRPUU9oM0pMeXVKUjJuMmlWTy9VR0FVT0k4aEl1eEl1K05KL05kdVBjWDdQR1MKK3NIQXhST1RpeXVKZFZOOTNCdkpCNGt2NnlLajZwMkhhVms5NUNOT0JGVnBWdDVVYlJiaXJIeng0aXZCTEovUgpwODY0TjIvdWFHK1FBdVpkSUdNdko3LytRWmI3d2xUOFBZUU9lMXZEcVJldDVnNzNuZlNyMVFnPQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=
+
+---
+# Source: kong/templates/controller-rbac-resources.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+  name: kong-kong
+rules:
+
+- apiGroups:
+  - ""
+  resources:
+  - configmaps
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - backendtlspolicies
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - backendtlspolicies/status
+  verbs:
+  - patch
+  - update
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongcustomentities
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongcustomentities/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongupstreampolicies
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongupstreampolicies/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongconsumergroups
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongconsumergroups/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - ""
+  resources:
+  - events
+  verbs:
+  - create
+  - patch
+- apiGroups:
+  - ""
+  resources:
+  - nodes
+  verbs:
+  - list
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - secrets
+  verbs:
+  - list
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - services
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - services/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - ingressclassparameterses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongconsumers
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongconsumers/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongingresses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongingresses/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongplugins
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongplugins/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - tcpingresses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - tcpingresses/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - udpingresses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - udpingresses/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - extensions
+  resources:
+  - ingresses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - extensions
+  resources:
+  - ingresses/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - gateways
+  verbs:
+  - get
+  - list
+  - update
+  - watch
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - gateways/status
+  verbs:
+  - get
+  - update
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - httproutes
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - httproutes/status
+  verbs:
+  - get
+  - update
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - referencegrants
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - referencegrants/status
+  verbs:
+  - get
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - tcproutes
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - tcproutes/status
+  verbs:
+  - get
+  - update
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - tlsroutes
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - tlsroutes/status
+  verbs:
+  - get
+  - update
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - udproutes
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - udproutes/status
+  verbs:
+  - get
+  - update
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - grpcroutes
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - grpcroutes/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - networking.k8s.io
+  resources:
+  - ingresses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - networking.k8s.io
+  resources:
+  - ingresses/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - discovery.k8s.io
+  resources:
+  - endpointslices
+  verbs:
+  - get
+  - list
+  - watch
+
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - konglicenses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - konglicenses/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongvaults
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongvaults/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongclusterplugins
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - configuration.konghq.com
+  resources:
+  - kongclusterplugins/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - apiextensions.k8s.io
+  resources:
+  - customresourcedefinitions
+  verbs:
+  - list
+  - watch
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - gatewayclasses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - gatewayclasses/status
+  verbs:
+  - get
+  - update
+- apiGroups:
+  - ""
+  resources:
+  - namespaces
+  verbs:
+  - get
+  - list
+  - watch
+
+- apiGroups:
+  - networking.k8s.io
+  resources:
+  - ingressclasses
+  verbs:
+  - get
+  - list
+  - watch
+
+---
+# Source: kong/templates/controller-rbac-resources.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kong-kong
+  labels:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kong-kong
+subjects:
+  - kind: ServiceAccount
+    name: kong-kong
+    namespace: default
+---
+# Source: kong/templates/controller-rbac-resources.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kong-kong
+  namespace: default
+  labels:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - configmaps
+      - pods
+      - secrets
+      - namespaces
+    verbs:
+      - get
+  - apiGroups:
+      - ""
+    resources:
+      - configmaps
+    resourceNames:
+      # Defaults to "<election-id>-<ingress-class>"
+      # Here: "<kong-ingress-controller-leader-nginx>-<nginx>"
+      # This has to be adapted if you change either parameter
+      # when launching the nginx-ingress-controller.
+      - "kong-ingress-controller-leader-kong-kong"
+    verbs:
+      - get
+      - update
+  - apiGroups:
+      - ""
+    resources:
+      - configmaps
+    verbs:
+      - create
+  # Begin KIC 2.x leader permissions
+  - apiGroups:
+      - ""
+      - coordination.k8s.io
+    resources:
+      - configmaps
+      - leases
+    verbs:
+      - get
+      - list
+      - watch
+      - create
+      - update
+      - patch
+      - delete
+  - apiGroups:
+      - ""
+    resources:
+      - events
+    verbs:
+      - create
+      - patch
+  - apiGroups:
+      - ""
+    resources:
+      - services
+    verbs:
+      - get
+
+---
+# Source: kong/templates/controller-rbac-resources.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kong-kong
+  namespace: default
+  labels:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kong-kong
+subjects:
+  - kind: ServiceAccount
+    name: kong-kong
+    namespace: default
+
+---
+# Source: kong/templates/admission-webhook.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong-kong-validation-webhook
+  namespace: default
+  labels:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+spec:
+  ports:
+  - name: webhook
+    port: 443
+    protocol: TCP
+    targetPort: webhook
+  selector:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+    app.kubernetes.io/component: app
+
+---
+# Source: kong/templates/controller-service-metrics.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong-kong-metrics
+  namespace: default
+  labels:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+spec:
+  ports:
+  - name: cmetrics
+    port: 10255
+    protocol: TCP
+    targetPort: cmetrics
+  - name: status
+    port: 10254
+    protocol: TCP
+    targetPort: cstatus
+  selector:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+    app.kubernetes.io/component: app
+
+---
+# Source: kong/templates/service-kong-manager.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong-kong-manager
+  namespace: default
+  labels:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+spec:
+  type: NodePort
+  ports:
+  - name: kong-manager
+    port: 8002
+    targetPort: 8002
+    protocol: TCP
+  - name: kong-manager-tls
+    port: 8445
+    targetPort: 8445
+    protocol: TCP
+  selector:
+    app.kubernetes.io/name: kong
+    app.kubernetes.io/component: app
+    app.kubernetes.io/instance: "kong"
+
+---
+# Source: kong/templates/service-kong-proxy.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong-kong-proxy
+  namespace: default
+  labels:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+    enable-metrics: "true"
+spec:
+  type: LoadBalancer
+  ports:
+  - name: kong-proxy
+    port: 80
+    targetPort: 8000
+    protocol: TCP
+  - name: kong-proxy-tls
+    port: 443
+    targetPort: 8443
+    protocol: TCP
+  selector:
+    app.kubernetes.io/name: kong
+    app.kubernetes.io/component: app
+    app.kubernetes.io/instance: "kong"
+
+---
+# Source: kong/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kong-kong
+  namespace:  default
+  labels:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+    app.kubernetes.io/component: app
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kong
+      app.kubernetes.io/component: app
+      app.kubernetes.io/instance: "kong"
+
+  template:
+    metadata:
+      annotations:
+        kuma.io/service-account-token-volume: kong-kong-token
+        kuma.io/gateway: "enabled"
+        traffic.sidecar.istio.io/includeInboundPorts: ""
+      labels:
+        app.kubernetes.io/name: kong
+        helm.sh/chart: kong-3.4.1
+        app.kubernetes.io/instance: "kong"
+        app.kubernetes.io/managed-by: "Helm"
+        
+        app.kubernetes.io/version: "3.9"
+        app.kubernetes.io/component: app
+        app: kong-kong
+        
+        version: "3.9"
+    spec:
+      serviceAccountName: kong-kong
+      automountServiceAccountToken: false
+      
+      initContainers:
+      - name: clear-stale-pid
+        image: kong:3.9
+        imagePullPolicy: IfNotPresent
+        securityContext:
+        
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 1000
+          runAsNonRoot: true
+          runAsUser: 1000
+          seccompProfile:
+            type: RuntimeDefault
+        resources:
+          {}
+        command:
+        - rm
+        - -vrf
+        - $(KONG_PREFIX)/pids
+        env:
+         
+        
+        
+        - name: KONG_ADMIN_ACCESS_LOG
+          value: "/dev/stdout"
+        - name: KONG_ADMIN_ERROR_LOG
+          value: "/dev/stderr"
+        - name: KONG_ADMIN_GUI_ACCESS_LOG
+          value: "/dev/stdout"
+        - name: KONG_ADMIN_GUI_ERROR_LOG
+          value: "/dev/stderr"
+        - name: KONG_ADMIN_LISTEN
+          value: "127.0.0.1:8444 http2 ssl, [::1]:8444 http2 ssl"
+        - name: KONG_CLUSTER_LISTEN
+          value: "off"
+        - name: KONG_DATABASE
+          value: "off"
+        - name: KONG_KIC
+          value: "on"
+        - name: KONG_LUA_PACKAGE_PATH
+          value: "/opt/?.lua;/opt/?/init.lua;;"
+        - name: KONG_NGINX_WORKER_PROCESSES
+          value: "2"
+        - name: KONG_PORTAL_API_ACCESS_LOG
+          value: "/dev/stdout"
+        - name: KONG_PORTAL_API_ERROR_LOG
+          value: "/dev/stderr"
+        - name: KONG_PORT_MAPS
+          value: "80:8000, 443:8443"
+        - name: KONG_PREFIX
+          value: "/kong_prefix/"
+        - name: KONG_PROXY_ACCESS_LOG
+          value: "/dev/stdout"
+        - name: KONG_PROXY_ERROR_LOG
+          value: "/dev/stderr"
+        - name: KONG_PROXY_LISTEN
+          value: "0.0.0.0:8000, [::]:8000, 0.0.0.0:8443 http2 ssl, [::]:8443 http2 ssl"
+        - name: KONG_PROXY_STREAM_ACCESS_LOG
+          value: "/dev/stdout basic"
+        - name: KONG_PROXY_STREAM_ERROR_LOG
+          value: "/dev/stderr"
+        - name: KONG_ROUTER_FLAVOR
+          value: "traditional"
+        - name: KONG_STATUS_ACCESS_LOG
+          value: "off"
+        - name: KONG_STATUS_ERROR_LOG
+          value: "/dev/stderr"
+        - name: KONG_STATUS_LISTEN
+          value: "0.0.0.0:8100, [::]:8100"
+        - name: KONG_STREAM_LISTEN
+          value: "off"
+        
+        volumeMounts:
+        - name: kong-kong-prefix-dir
+          mountPath: /kong_prefix/
+        - name: kong-kong-tmp
+          mountPath: /tmp
+      containers:
+      - name: ingress-controller
+        securityContext:
+      
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 1000
+          runAsNonRoot: true
+          runAsUser: 1000
+          seccompProfile:
+            type: RuntimeDefault
+        args:
+        
+        ports:
+        - name: webhook
+          containerPort: 8080
+          protocol: TCP
+        - name: cmetrics
+          containerPort: 10255
+          protocol: TCP
+        - name: cstatus
+          containerPort: 10254
+          protocol: TCP
+        env:
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace  
+        
+        
+        
+        
+        
+        
+        - name: CONTROLLER_ADMISSION_WEBHOOK_LISTEN
+          value: "0.0.0.0:8080"
+        - name: CONTROLLER_ELECTION_ID
+          value: "kong-ingress-controller-leader-kong"
+        - name: CONTROLLER_INGRESS_CLASS
+          value: "kong"
+        - name: CONTROLLER_KONG_ADMIN_TLS_SKIP_VERIFY
+          value: "true"
+        - name: CONTROLLER_KONG_ADMIN_URL
+          value: "https://localhost:8444"
+        - name: CONTROLLER_PUBLISH_SERVICE
+          value: "default/kong-kong-proxy"
+        
+        image: kong/kubernetes-ingress-controller:3.5
+        imagePullPolicy: IfNotPresent
+      
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /readyz
+            port: 10254
+            scheme: HTTP
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 5
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /healthz
+            port: 10254
+            scheme: HTTP
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 5
+        resources:
+          {}
+        volumeMounts:
+        - name: webhook-cert
+          mountPath: /admission-webhook
+          readOnly: true
+        - name: kong-kong-token
+          mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          readOnly: true
+        
+        
+      
+      - name: "proxy"
+        image: kong:3.9
+        imagePullPolicy: IfNotPresent
+        securityContext:
+        
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 1000
+          runAsNonRoot: true
+          runAsUser: 1000
+          seccompProfile:
+            type: RuntimeDefault
+        env:
+         
+        
+        
+        - name: KONG_ADMIN_ACCESS_LOG
+          value: "/dev/stdout"
+        - name: KONG_ADMIN_ERROR_LOG
+          value: "/dev/stderr"
+        - name: KONG_ADMIN_GUI_ACCESS_LOG
+          value: "/dev/stdout"
+        - name: KONG_ADMIN_GUI_ERROR_LOG
+          value: "/dev/stderr"
+        - name: KONG_ADMIN_LISTEN
+          value: "127.0.0.1:8444 http2 ssl, [::1]:8444 http2 ssl"
+        - name: KONG_CLUSTER_LISTEN
+          value: "off"
+        - name: KONG_DATABASE
+          value: "off"
+        - name: KONG_KIC
+          value: "on"
+        - name: KONG_LUA_PACKAGE_PATH
+          value: "/opt/?.lua;/opt/?/init.lua;;"
+        - name: KONG_NGINX_WORKER_PROCESSES
+          value: "2"
+        - name: KONG_PORTAL_API_ACCESS_LOG
+          value: "/dev/stdout"
+        - name: KONG_PORTAL_API_ERROR_LOG
+          value: "/dev/stderr"
+        - name: KONG_PORT_MAPS
+          value: "80:8000, 443:8443"
+        - name: KONG_PREFIX
+          value: "/kong_prefix/"
+        - name: KONG_PROXY_ACCESS_LOG
+          value: "/dev/stdout"
+        - name: KONG_PROXY_ERROR_LOG
+          value: "/dev/stderr"
+        - name: KONG_PROXY_LISTEN
+          value: "0.0.0.0:8000, [::]:8000, 0.0.0.0:8443 http2 ssl, [::]:8443 http2 ssl"
+        - name: KONG_PROXY_STREAM_ACCESS_LOG
+          value: "/dev/stdout basic"
+        - name: KONG_PROXY_STREAM_ERROR_LOG
+          value: "/dev/stderr"
+        - name: KONG_ROUTER_FLAVOR
+          value: "traditional"
+        - name: KONG_STATUS_ACCESS_LOG
+          value: "off"
+        - name: KONG_STATUS_ERROR_LOG
+          value: "/dev/stderr"
+        - name: KONG_STATUS_LISTEN
+          value: "0.0.0.0:8100, [::]:8100"
+        - name: KONG_STREAM_LISTEN
+          value: "off"
+        - name: KONG_NGINX_DAEMON
+          value: "off"
+        
+        lifecycle:
+          preStop:
+            exec:
+              command:
+              - kong
+              - quit
+              - --wait=15
+        ports:
+        - name: proxy
+          containerPort: 8000
+          protocol: TCP
+        - name: proxy-tls
+          containerPort: 8443
+          protocol: TCP
+        - name: status
+          containerPort: 8100
+          protocol: TCP
+        volumeMounts:
+          - name: kong-kong-prefix-dir
+            mountPath: /kong_prefix/
+          - name: kong-kong-tmp
+            mountPath: /tmp
+          
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /status/ready
+            port: status
+            scheme: HTTP
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 5
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /status
+            port: status
+            scheme: HTTP
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 5
+        resources:
+          {} 
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: kong-kong-prefix-dir
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: kong-kong-tmp
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: kong-kong-token
+          projected:
+            sources:
+            - serviceAccountToken:
+                expirationSeconds: 3607
+                path: token
+            - configMap:
+                items:
+                - key: ca.crt
+                  path: ca.crt
+                name: kube-root-ca.crt
+            - downwardAPI:
+                items:
+                - fieldRef:
+                    apiVersion: v1
+                    fieldPath: metadata.namespace
+                  path: namespace
+        - name: webhook-cert
+          secret:
+            secretName: kong-kong-validation-webhook-keypair
+        
+
+---
+# Source: kong/templates/admission-webhook.yaml
+kind: ValidatingWebhookConfiguration
+apiVersion: admissionregistration.k8s.io/v1
+metadata:
+  name: kong-kong-default-validations
+  labels:
+    app.kubernetes.io/name: kong
+    helm.sh/chart: kong-3.4.1
+    app.kubernetes.io/instance: "kong"
+    app.kubernetes.io/managed-by: "Helm"
+    
+    app.kubernetes.io/version: "3.9"
+webhooks:
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURJekNDQWd1Z0F3SUJBZ0lRUklyZkNicmxzcmtMMkQvb1FEWlhlakFOQmdrcWhraUc5dzBCQVFzRkFEQWMKTVJvd0dBWURWUVFERXhGcmIyNW5MV0ZrYldsemMybHZiaTFqWVRBZUZ3MHlOakV5TURReE1qUTRNekZhRncwegpOakV5TURFeE1qUTRNekZhTUJ3eEdqQVlCZ05WQkFNVEVXdHZibWN0WVdSdGFYTnphVzl1TFdOaE1JSUJJakFOCkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQStFeXZoYWJiSzJXUGprdXhjeEJzUEFEZVB3VnIKVnhiSWJhMURHb0QvamVGdkNtKzBhNjRFN3g3Q2hqSkt5UWxwbUdyTlFvbmZsNkIrS0V0b3ZNQVlBU25WU1hTTAozZlVlbVl1WXhFblRHT0FOVFJ2Uk40QlVHem5jaWdlRUxjbks4Tkk4OEZVck01aTN2N2RHTTY4QURGNnBON2JBCmZYWjRyVXFTcHg4eCtVR0RpL055akhPWG5GOCtkOEdNNCsvSkNzWko5bnc5SDF4bnF5REFnUkc2bzIzay9VWloKTHFjVWtPdlEzRGxqUVN3OWEvVFZHRk90dnU3NEc0M2Z1Z3BRbFM5RHJZRW9ubVpvVzNZTDg5bjdqNXFOUnliTApzTlU4bTMwM25iSHp5bS9uNHlqN1RMSDNHTHJGcjZWVG5OVXJiTHJ2WkVzL3JSbkVPRExRdjJ2TzhRSURBUUFCCm8yRXdYekFPQmdOVkhROEJBZjhFQkFNQ0FxUXdIUVlEVlIwbEJCWXdGQVlJS3dZQkJRVUhBd0VHQ0NzR0FRVUYKQndNQ01BOEdBMVVkRXdFQi93UUZNQU1CQWY4d0hRWURWUjBPQkJZRUZHajA1YUxNc3ZIc2x6VEJJZjBoaWJEcQpFU1YrTUEwR0NTcUdTSWIzRFFFQkN3VUFBNElCQVFBaG4remZtYzFpYXNZWGZ5ZVp3ZWRYMGJmNTZsVHlmWW1TCnhhZDRUcEhDbDhXblc3bVdJNDhXK09aZWZsV0dhWm12S01qbVB3QWlqMFkzZUdQTDVscWxzQXI2R0lPVEwyakwKakZtbHVGWEVNcHBJVHQzMyttNUY0SnFBM0pIeE1tWTdBVDdjTmtPOWZrRFFEWGY3YmFHVXlQQ1Y3L3ZoK2pSQQp5NG1DTzdMTzI0WDVzNVlZTHR5d2hOcVRWMGhxNXBiU0w1WTBCRWVzZXpOTmdHU0h6SFVOcm5TM0w5cW53dFk4CklzMUZCYy9rN0RONnZxTlRNWkVYU05wek10TlZHQVJjWFM5NVdGVjVYMFprWVdwUVl3T3M3eTA3UGxoZWplZTYKcUVtNXUvT0VJNHlOWEtUZThmdE4yb04xUkp1ZEpYaXU4V3FaeDhJeVpscm1sbUx0aDhXNQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+    service:
+      name: kong-kong-validation-webhook
+      namespace: default
+  failurePolicy: Ignore
+  matchPolicy: Equivalent
+  name: secrets.credentials.validation.ingress-controller.konghq.com
+  objectSelector:
+    matchExpressions:
+    - key: "konghq.com/credential"
+      operator: "Exists"
+    - key: "konghq.com/credential"
+      operator: "NotIn"
+      values:
+      - "konnect"
+    - key: owner
+      operator: NotIn
+      values:
+      - helm
+  rules:
+  - apiGroups:
+    - ""
+    apiVersions:
+    - v1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - secrets
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURJekNDQWd1Z0F3SUJBZ0lRUklyZkNicmxzcmtMMkQvb1FEWlhlakFOQmdrcWhraUc5dzBCQVFzRkFEQWMKTVJvd0dBWURWUVFERXhGcmIyNW5MV0ZrYldsemMybHZiaTFqWVRBZUZ3MHlOakV5TURReE1qUTRNekZhRncwegpOakV5TURFeE1qUTRNekZhTUJ3eEdqQVlCZ05WQkFNVEVXdHZibWN0WVdSdGFYTnphVzl1TFdOaE1JSUJJakFOCkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQStFeXZoYWJiSzJXUGprdXhjeEJzUEFEZVB3VnIKVnhiSWJhMURHb0QvamVGdkNtKzBhNjRFN3g3Q2hqSkt5UWxwbUdyTlFvbmZsNkIrS0V0b3ZNQVlBU25WU1hTTAozZlVlbVl1WXhFblRHT0FOVFJ2Uk40QlVHem5jaWdlRUxjbks4Tkk4OEZVck01aTN2N2RHTTY4QURGNnBON2JBCmZYWjRyVXFTcHg4eCtVR0RpL055akhPWG5GOCtkOEdNNCsvSkNzWko5bnc5SDF4bnF5REFnUkc2bzIzay9VWloKTHFjVWtPdlEzRGxqUVN3OWEvVFZHRk90dnU3NEc0M2Z1Z3BRbFM5RHJZRW9ubVpvVzNZTDg5bjdqNXFOUnliTApzTlU4bTMwM25iSHp5bS9uNHlqN1RMSDNHTHJGcjZWVG5OVXJiTHJ2WkVzL3JSbkVPRExRdjJ2TzhRSURBUUFCCm8yRXdYekFPQmdOVkhROEJBZjhFQkFNQ0FxUXdIUVlEVlIwbEJCWXdGQVlJS3dZQkJRVUhBd0VHQ0NzR0FRVUYKQndNQ01BOEdBMVVkRXdFQi93UUZNQU1CQWY4d0hRWURWUjBPQkJZRUZHajA1YUxNc3ZIc2x6VEJJZjBoaWJEcQpFU1YrTUEwR0NTcUdTSWIzRFFFQkN3VUFBNElCQVFBaG4remZtYzFpYXNZWGZ5ZVp3ZWRYMGJmNTZsVHlmWW1TCnhhZDRUcEhDbDhXblc3bVdJNDhXK09aZWZsV0dhWm12S01qbVB3QWlqMFkzZUdQTDVscWxzQXI2R0lPVEwyakwKakZtbHVGWEVNcHBJVHQzMyttNUY0SnFBM0pIeE1tWTdBVDdjTmtPOWZrRFFEWGY3YmFHVXlQQ1Y3L3ZoK2pSQQp5NG1DTzdMTzI0WDVzNVlZTHR5d2hOcVRWMGhxNXBiU0w1WTBCRWVzZXpOTmdHU0h6SFVOcm5TM0w5cW53dFk4CklzMUZCYy9rN0RONnZxTlRNWkVYU05wek10TlZHQVJjWFM5NVdGVjVYMFprWVdwUVl3T3M3eTA3UGxoZWplZTYKcUVtNXUvT0VJNHlOWEtUZThmdE4yb04xUkp1ZEpYaXU4V3FaeDhJeVpscm1sbUx0aDhXNQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+    service:
+      name: kong-kong-validation-webhook
+      namespace: default
+  failurePolicy: Ignore
+  matchPolicy: Equivalent
+  name: secrets.plugins.validation.ingress-controller.konghq.com
+  objectSelector:
+    matchExpressions:
+    - key: "konghq.com/credential"
+      operator: "NotIn"
+      values:
+      - "konnect"
+    - key: owner
+      operator: NotIn
+      values:
+      - helm
+  rules:
+  - apiGroups:
+    - ""
+    apiVersions:
+    - v1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - secrets
+  sideEffects: None
+- name: validations.kong.konghq.com
+  matchPolicy: Equivalent
+  objectSelector:
+    matchExpressions:
+    - key: owner
+      operator: NotIn
+      values:
+      - helm
+  failurePolicy: Ignore
+  sideEffects: None
+  admissionReviewVersions: ["v1beta1"]
+  rules:
+  - apiGroups:
+    - configuration.konghq.com
+    apiVersions:
+    - '*'
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - kongconsumers
+    - kongplugins
+    - kongclusterplugins
+    - kongingresses
+  - apiGroups:
+    - ''
+    apiVersions:
+    - 'v1'
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - services
+  - apiGroups:
+    - networking.k8s.io
+    apiVersions:
+      - 'v1'
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - ingresses
+  - apiGroups:
+    - gateway.networking.k8s.io
+    apiVersions:
+    - 'v1alpha2'
+    - 'v1beta1'
+    - 'v1'
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - gateways
+    - httproutes
+  clientConfig:
+    caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURJekNDQWd1Z0F3SUJBZ0lRUklyZkNicmxzcmtMMkQvb1FEWlhlakFOQmdrcWhraUc5dzBCQVFzRkFEQWMKTVJvd0dBWURWUVFERXhGcmIyNW5MV0ZrYldsemMybHZiaTFqWVRBZUZ3MHlOakV5TURReE1qUTRNekZhRncwegpOakV5TURFeE1qUTRNekZhTUJ3eEdqQVlCZ05WQkFNVEVXdHZibWN0WVdSdGFYTnphVzl1TFdOaE1JSUJJakFOCkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQStFeXZoYWJiSzJXUGprdXhjeEJzUEFEZVB3VnIKVnhiSWJhMURHb0QvamVGdkNtKzBhNjRFN3g3Q2hqSkt5UWxwbUdyTlFvbmZsNkIrS0V0b3ZNQVlBU25WU1hTTAozZlVlbVl1WXhFblRHT0FOVFJ2Uk40QlVHem5jaWdlRUxjbks4Tkk4OEZVck01aTN2N2RHTTY4QURGNnBON2JBCmZYWjRyVXFTcHg4eCtVR0RpL055akhPWG5GOCtkOEdNNCsvSkNzWko5bnc5SDF4bnF5REFnUkc2bzIzay9VWloKTHFjVWtPdlEzRGxqUVN3OWEvVFZHRk90dnU3NEc0M2Z1Z3BRbFM5RHJZRW9ubVpvVzNZTDg5bjdqNXFOUnliTApzTlU4bTMwM25iSHp5bS9uNHlqN1RMSDNHTHJGcjZWVG5OVXJiTHJ2WkVzL3JSbkVPRExRdjJ2TzhRSURBUUFCCm8yRXdYekFPQmdOVkhROEJBZjhFQkFNQ0FxUXdIUVlEVlIwbEJCWXdGQVlJS3dZQkJRVUhBd0VHQ0NzR0FRVUYKQndNQ01BOEdBMVVkRXdFQi93UUZNQU1CQWY4d0hRWURWUjBPQkJZRUZHajA1YUxNc3ZIc2x6VEJJZjBoaWJEcQpFU1YrTUEwR0NTcUdTSWIzRFFFQkN3VUFBNElCQVFBaG4remZtYzFpYXNZWGZ5ZVp3ZWRYMGJmNTZsVHlmWW1TCnhhZDRUcEhDbDhXblc3bVdJNDhXK09aZWZsV0dhWm12S01qbVB3QWlqMFkzZUdQTDVscWxzQXI2R0lPVEwyakwKakZtbHVGWEVNcHBJVHQzMyttNUY0SnFBM0pIeE1tWTdBVDdjTmtPOWZrRFFEWGY3YmFHVXlQQ1Y3L3ZoK2pSQQp5NG1DTzdMTzI0WDVzNVlZTHR5d2hOcVRWMGhxNXBiU0w1WTBCRWVzZXpOTmdHU0h6SFVOcm5TM0w5cW53dFk4CklzMUZCYy9rN0RONnZxTlRNWkVYU05wek10TlZHQVJjWFM5NVdGVjVYMFprWVdwUVl3T3M3eTA3UGxoZWplZTYKcUVtNXUvT0VJNHlOWEtUZThmdE4yb04xUkp1ZEpYaXU4V3FaeDhJeVpscm1sbUx0aDhXNQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+    service:
+      name: kong-kong-validation-webhook
+      namespace: default

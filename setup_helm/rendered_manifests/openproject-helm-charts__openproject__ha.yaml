@@ -1,0 +1,1835 @@
+---
+# Source: openproject/templates/serviceaccount.yaml
+apiVersion: "v1"
+kind: "ServiceAccount"
+metadata:
+  name: openproject
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+    app.kubernetes.io/component: openproject
+...
+
+---
+# Source: openproject/templates/secret_core.yaml
+apiVersion: "v1"
+kind: "Secret"
+metadata:
+  name: "openproject-core"
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+    app.kubernetes.io/component: openproject
+data: # reset data to make sure only keys defined below remain
+stringData:
+  DATABASE_HOST: "openproject-database.default.svc.cluster.local"
+  DATABASE_PORT: "5432"
+  DATABASE_URL: "postgresql://openproject@openproject-database:5432/openproject"
+  OPENPROJECT_SEED_ADMIN_USER_PASSWORD: "admin"
+  OPENPROJECT_SEED_ADMIN_USER_PASSWORD_RESET: "true"
+  OPENPROJECT_SEED_ADMIN_USER_NAME: "OpenProject Admin"
+  OPENPROJECT_SEED_ADMIN_USER_MAIL: "admin@example.net"
+  OPENPROJECT_HTTPS: "true"
+  OPENPROJECT_HOST__NAME: "openproject.example.com"
+  OPENPROJECT_HSTS: "true"
+  OPENPROJECT_RAILS__CACHE__STORE: "memcache"
+  OPENPROJECT_RAILS__RELATIVE__URL__ROOT: ""
+  POSTGRES_STATEMENT_TIMEOUT: "120s"
+  OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__URL: wss://openproject.example.com/hocuspocus
+...
+
+---
+# Source: openproject/templates/secret_hocuspocus.yaml
+apiVersion: "v1"
+kind: "Secret"
+metadata:
+  name: hocuspocus-secret-auto-generated
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+    app.kubernetes.io/component: hocuspocus
+  annotations:
+    # This annotation together with the lookup of the existing secret above ensures that this secret is not
+    # regenerated during each upgrade, but kept the same.
+    "helm.sh/resource-policy": "keep"
+data: # reset data to make sure only keys defined below remain
+stringData:
+  secret: U0RyZno3VEFrZFMzdkRCeUpUSVJMSW1mRkVKUlpXZ2o=
+...
+
+---
+# Source: openproject/templates/secret_memcached.yaml
+apiVersion: "v1"
+kind: "Secret"
+metadata:
+  name: "openproject-memcached"
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+    app.kubernetes.io/component: memcached
+data: # reset data to make sure only keys defined below remain
+stringData:
+  OPENPROJECT_CACHE__MEMCACHE__SERVER: "openproject-cache:11211"
+...
+
+---
+# Source: openproject/templates/secret_postgresql.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: openproject-database-auto-generated
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+  annotations:
+    helm.sh/resource-policy: keep
+type: Opaque
+data: # reset data to make sure only keys defined below remain
+stringData:
+  postgres-password: "BbGUUr9wBwgeKDcMtCnLnANiz1xB0I8A"
+  password: "HeIwGdczE8TQYGzKlScqKUnQEC0GORLL"
+
+---
+# Source: openproject/templates/secret_secret_key_base.yaml
+apiVersion: "v1"
+kind: "Secret"
+metadata:
+  name: secret-key-base-auto-generated
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+    app.kubernetes.io/component: openproject
+  annotations:
+    # This annotation together with the lookup of the existing secret above ensures that this secret is not
+    # regenerated during each upgrade, but kept the same.
+    "helm.sh/resource-policy": "keep"
+data: # reset data to make sure only keys defined below remain
+stringData:
+  secret-key-base: yCGoj8eNfe822ftJzJGHeHgxyVlv7A2fCHbhbgGOBQgvR2s5dr76tJc83NPVl2yl
+...
+
+---
+# Source: openproject/templates/postgresql-init.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openproject-database-init
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+data:
+  01-openproject.sh: |
+    #!/bin/bash
+    psql --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --set ON_ERROR_STOP=1 <<'SQL'
+    \getenv app_user OPENPROJECT_DB_USER
+    \getenv app_password OPENPROJECT_DB_PASSWORD
+    \getenv app_database POSTGRES_DB
+    CREATE ROLE :"app_user" LOGIN PASSWORD :'app_password';
+    ALTER DATABASE :"app_database" OWNER TO :"app_user";
+    CREATE EXTENSION vector;
+    SQL
+
+---
+# Source: openproject/templates/persistentvolumeclaim.yaml
+apiVersion: "v1"
+kind: "PersistentVolumeClaim"
+metadata:
+  name: openproject
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+    app.kubernetes.io/component: openproject
+spec:
+  accessModes: [ReadWriteMany]
+  resources:
+    requests:
+      storage: "1Gi"
+...
+
+---
+# Source: openproject/templates/memcached-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: openproject-cache
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+spec:
+  type: ClusterIP
+  ports:
+    - name: memcached
+      port: 11211
+      targetPort: memcached
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/instance: openproject
+    openproject/process: cache
+
+---
+# Source: openproject/templates/postgresql-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: openproject-database
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+spec:
+  clusterIP: None
+  ports:
+    - name: postgresql
+      port: 5432
+      targetPort: postgresql
+  selector:
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/instance: openproject
+    openproject/process: database
+
+---
+# Source: openproject/templates/service.yaml
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  name: openproject
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+    app.kubernetes.io/component: openproject
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/instance: openproject
+    openproject/process: web
+...
+
+---
+# Source: openproject/templates/service.yaml
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  name: openproject-hocuspocus
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+    app.kubernetes.io/component: openproject
+spec:
+  type: 
+  ports:
+    - port: 1234
+      targetPort: 1234
+      protocol: "TCP"
+      name: http
+  selector:
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/instance: openproject
+    openproject/process: hocuspocus
+...
+
+---
+# Source: openproject/templates/cron-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openproject-cron
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+    openproject/process: cron
+    app.kubernetes.io/component: cron
+spec:
+  replicas: 0
+  strategy:
+    type: "Recreate"
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: openproject
+      app.kubernetes.io/instance: openproject
+      openproject/process: cron
+  template:
+    metadata:
+      annotations:
+        
+        # annotate pods with env value checksums so changes trigger re-deployments
+        
+        checksum/env-core: 2b811c696ed113db15503a94c44f2b970806a5d9457e142967f558dca07f0c44
+        checksum/env-memcached: 04c4d83776443e3eb28d41124e9623296c877c79d38a732ca399fa472c9f50c5
+        checksum/env-oidc: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+        checksum/env-s3: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+        checksum/env-environment: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+        checksum/env-cron-environment: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+      labels:
+        app.kubernetes.io/instance: openproject
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: openproject
+        app.kubernetes.io/version: 18.0.0
+        helm.sh/chart: openproject-15.0.0
+        openproject/process: cron
+        app.kubernetes.io/component: cron
+    spec:            
+      securityContext:
+        fsGroup: 1000
+      serviceAccountName: openproject
+      volumes:        
+        - name: tmp
+          # we can't use emptyDir due to the sticky bit issue
+          # see: https://github.com/kubernetes/kubernetes/issues/110835
+          ephemeral:
+            volumeClaimTemplate:
+              metadata:
+                creationTimestamp: null
+              spec:
+                accessModes: ["ReadWriteOnce"]
+                resources:
+                  requests:
+                    storage: 5Gi
+        - name: app-tmp
+          # we can't use emptyDir due to the sticky bit / world writable issue
+          # see: https://github.com/kubernetes/kubernetes/issues/110835
+          ephemeral:
+            volumeClaimTemplate:
+              metadata:
+                creationTimestamp: null
+              spec:
+                accessModes: ["ReadWriteOnce"]
+                resources:
+                  requests:
+                    storage: 5Gi
+        - name: "data"
+          persistentVolumeClaim:
+            claimName: openproject        
+      initContainers:        
+        - name: prepare-tmpdir  
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: docker.io/openproject/openproject:18.0.0-slim
+          imagePullPolicy: Always
+          command:
+            - sh
+            - -c
+            - mkdir -p /tmp/ruby && chmod 1777 /tmp/ruby
+          resources:
+            limits:
+              memory: 1024Mi
+            requests:
+              memory: 512Mi
+          volumeMounts:    
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /app/tmp
+              name: app-tmp
+        - name: wait-for-db          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: docker.io/openproject/openproject:18.0.0-slim
+          imagePullPolicy: Always
+          envFrom:
+            - secretRef:
+                name: openproject-core
+            - secretRef:
+                name: openproject-memcached
+            - secretRef:
+                name: openproject-cron-environment
+          env:
+            
+            - name: TMPDIR
+              value: /tmp/ruby
+            
+            
+            - name: OPENPROJECT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            # External backend: we are using an external hocuspocus backend with an existing secret containing the password
+            - name: OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hocuspocus-secret-auto-generated
+                  key: secret
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: secret-key-base-auto-generated
+                  key: secret-key-base
+          args:
+            - bash
+            - /app/docker/prod/wait-for-db
+          resources:
+            limits:
+              memory: 1024Mi
+            requests:
+              memory: 512Mi
+          volumeMounts:            
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /app/tmp
+              name: app-tmp
+      containers:
+        - name: "cron"          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: docker.io/openproject/openproject:18.0.0-slim
+          imagePullPolicy: Always
+          envFrom:
+            - secretRef:
+                name: openproject-core
+            - secretRef:
+                name: openproject-memcached
+            - secretRef:
+                name: openproject-cron-environment
+          args:
+            - bash
+            - /app/docker/prod/cron
+          env:
+            
+            - name: TMPDIR
+              value: /tmp/ruby
+            
+            
+            - name: OPENPROJECT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            # External backend: we are using an external hocuspocus backend with an existing secret containing the password
+            - name: OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hocuspocus-secret-auto-generated
+                  key: secret
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: secret-key-base-auto-generated
+                  key: secret-key-base
+          volumeMounts:            
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /app/tmp
+              name: app-tmp
+            - name: "data"
+              mountPath: "/var/openproject/assets"            
+          livenessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - kill -0 1
+            failureThreshold: 3
+            initialDelaySeconds: 120
+            periodSeconds: 15
+            successThreshold: 1
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - kill -0 1
+            failureThreshold: 3
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          resources:
+            limits:
+              cpu: "1"
+              memory: 1Gi
+            requests:
+              cpu: 250m
+              memory: 256Mi
+
+---
+# Source: openproject/templates/hocuspocus-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openproject-hocuspocus
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: openproject
+    helm.sh/chart: openproject-15.0.0
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/version: "18.0.0"
+    openproject/process: hocuspocus
+    app.kubernetes.io/component: hocuspocus
+spec:
+  replicas: 1
+  strategy:
+    
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: openproject
+      app.kubernetes.io/instance: openproject
+      openproject/process: hocuspocus
+  template:
+    metadata:
+      annotations:
+        
+        # annotate pods with env value checksums so changes trigger re-deployments
+        
+        checksum/env-core: 2b811c696ed113db15503a94c44f2b970806a5d9457e142967f558dca07f0c44
+        checksum/env-memcached: 04c4d83776443e3eb28d41124e9623296c877c79d38a732ca399fa472c9f50c5
+        checksum/env-oidc: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+        checksum/env-s3: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+        checksum/env-environment: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+      labels:
+        app.kubernetes.io/instance: openproject
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: openproject
+        app.kubernetes.io/version: 18.0.0
+        helm.sh/chart: openproject-15.0.0
+        openproject/process: hocuspocus
+        app.kubernetes.io/component: hocuspocus
+    spec:            
+      securityContext:
+        fsGroup: 1000
+      serviceAccountName: openproject
+      volumes:
+        # to do: only define tmp, not app-tmp volume        
+        - name: tmp
+          # we can't use emptyDir due to the sticky bit issue
+          # see: https://github.com/kubernetes/kubernetes/issues/110835
+          ephemeral:
+            volumeClaimTemplate:
+              metadata:
+                creationTimestamp: null
+              spec:
+                accessModes: ["ReadWriteOnce"]
+                resources:
+                  requests:
+                    storage: 5Gi
+        - name: app-tmp
+          # we can't use emptyDir due to the sticky bit / world writable issue
+          # see: https://github.com/kubernetes/kubernetes/issues/110835
+          ephemeral:
+            volumeClaimTemplate:
+              metadata:
+                creationTimestamp: null
+              spec:
+                accessModes: ["ReadWriteOnce"]
+                resources:
+                  requests:
+                    storage: 5Gi
+      containers:
+        - name: "hocuspocus"          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: docker.io/openproject/hocuspocus:release-338001b2
+          imagePullPolicy: Always
+          env:
+            - name: SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hocuspocus-secret-auto-generated
+                  key: secret
+            - name: NODE_OPTIONS
+              value: --use-openssl-ca
+          volumeMounts:            
+            - mountPath: /tmp
+              name: tmp
+          ports:
+            - name: http
+              containerPort: 1234
+              protocol: "TCP"
+          livenessProbe:
+            httpGet:
+              path: "/"
+              port: http
+            failureThreshold: 3
+            initialDelaySeconds: 120
+            periodSeconds: 15
+            successThreshold: 1
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: "/"
+              port: http
+            failureThreshold: 3
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          resources:
+            limits:
+              cpu: "2"
+              memory: 1Gi
+            requests:
+              cpu: 250m
+              memory: 256Mi
+...
+
+---
+# Source: openproject/templates/memcached-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openproject-cache
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: openproject
+      app.kubernetes.io/instance: openproject
+      openproject/process: cache
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: openproject
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: openproject
+        app.kubernetes.io/version: 18.0.0
+        helm.sh/chart: openproject-15.0.0
+        openproject/process: cache
+    spec:
+      
+      securityContext:
+        fsGroup: 1000
+      
+      serviceAccountName: openproject
+      automountServiceAccountToken: false
+      containers:
+        - name: memcached
+          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 11211
+            runAsNonRoot: true
+            runAsUser: 11211
+            seccompProfile:
+              type: RuntimeDefault
+          image: "docker.io/memcached:1.6.45-alpine"
+          imagePullPolicy: IfNotPresent
+          args:
+            - memcached
+            - -m
+            - "64"
+            - -U
+            - "0"
+          ports:
+            - name: memcached
+              containerPort: 11211
+              protocol: TCP
+          livenessProbe:
+            tcpSocket:
+              port: memcached
+            failureThreshold: 3
+            initialDelaySeconds: 120
+            periodSeconds: 15
+            successThreshold: 1
+            timeoutSeconds: 5
+          readinessProbe:
+            tcpSocket:
+              port: memcached
+            failureThreshold: 3
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          resources:
+            limits:
+              cpu: 150m
+              ephemeral-storage: 2Gi
+              memory: 192Mi
+            requests:
+              cpu: 100m
+              ephemeral-storage: 50Mi
+              memory: 128Mi
+
+---
+# Source: openproject/templates/web-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openproject-web
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+    openproject/process: web
+    app.kubernetes.io/component: web
+spec:
+  strategy:
+    
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: openproject
+      app.kubernetes.io/instance: openproject
+      openproject/process: web
+  template:
+    metadata:
+      annotations:
+        
+        # annotate pods with env value checksums so changes trigger re-deployments
+        
+        checksum/env-core: 2b811c696ed113db15503a94c44f2b970806a5d9457e142967f558dca07f0c44
+        checksum/env-memcached: 04c4d83776443e3eb28d41124e9623296c877c79d38a732ca399fa472c9f50c5
+        checksum/env-oidc: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+        checksum/env-s3: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+        checksum/env-environment: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+      labels:
+        app.kubernetes.io/instance: openproject
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: openproject
+        app.kubernetes.io/version: 18.0.0
+        helm.sh/chart: openproject-15.0.0
+        openproject/process: web
+        app.kubernetes.io/component: web
+    spec:            
+      securityContext:
+        fsGroup: 1000
+      serviceAccountName: openproject
+      volumes:        
+        - name: tmp
+          # we can't use emptyDir due to the sticky bit issue
+          # see: https://github.com/kubernetes/kubernetes/issues/110835
+          ephemeral:
+            volumeClaimTemplate:
+              metadata:
+                creationTimestamp: null
+              spec:
+                accessModes: ["ReadWriteOnce"]
+                resources:
+                  requests:
+                    storage: 5Gi
+        - name: app-tmp
+          # we can't use emptyDir due to the sticky bit / world writable issue
+          # see: https://github.com/kubernetes/kubernetes/issues/110835
+          ephemeral:
+            volumeClaimTemplate:
+              metadata:
+                creationTimestamp: null
+              spec:
+                accessModes: ["ReadWriteOnce"]
+                resources:
+                  requests:
+                    storage: 5Gi
+        - name: "data"
+          persistentVolumeClaim:
+            claimName: openproject        
+      initContainers:        
+        - name: prepare-tmpdir  
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: docker.io/openproject/openproject:18.0.0-slim
+          imagePullPolicy: Always
+          command:
+            - sh
+            - -c
+            - mkdir -p /tmp/ruby && chmod 1777 /tmp/ruby
+          resources:
+            limits:
+              memory: 1024Mi
+            requests:
+              memory: 512Mi
+          volumeMounts:    
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /app/tmp
+              name: app-tmp
+        - name: wait-for-db          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: docker.io/openproject/openproject:18.0.0-slim
+          imagePullPolicy: Always
+          envFrom:
+            - secretRef:
+                name: openproject-core
+            - secretRef:
+                name: openproject-memcached
+          env:
+            
+            - name: TMPDIR
+              value: /tmp/ruby
+            
+            
+            - name: OPENPROJECT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            # External backend: we are using an external hocuspocus backend with an existing secret containing the password
+            - name: OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hocuspocus-secret-auto-generated
+                  key: secret
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: secret-key-base-auto-generated
+                  key: secret-key-base
+          args:
+            - /app/docker/prod/wait-for-db
+          resources:
+            limits:
+              memory: 1024Mi
+            requests:
+              memory: 512Mi
+          volumeMounts:            
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /app/tmp
+              name: app-tmp
+      containers:
+        - name: "openproject"          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: docker.io/openproject/openproject:18.0.0-slim
+          imagePullPolicy: Always
+          envFrom:
+            - secretRef:
+                name: openproject-core
+            - secretRef:
+                name: openproject-memcached
+          env:
+            
+            - name: TMPDIR
+              value: /tmp/ruby
+            
+            
+            - name: OPENPROJECT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            # External backend: we are using an external hocuspocus backend with an existing secret containing the password
+            - name: OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hocuspocus-secret-auto-generated
+                  key: secret
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: secret-key-base-auto-generated
+                  key: secret-key-base
+          args:
+            - /app/docker/prod/web
+          volumeMounts:            
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /app/tmp
+              name: app-tmp
+            - name: "data"
+              mountPath: "/var/openproject/assets"            
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: "/health_checks/default"
+              port: 8080
+              httpHeaders:
+                # required otherwise health check will return 404 because health check is done using the Pod IP, which may cause issues with downstream variants
+                - name: Host
+                  value: localhost
+            failureThreshold: 3
+            initialDelaySeconds: 120
+            periodSeconds: 15
+            successThreshold: 1
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: "/health_checks/default"
+              port: 8080
+              httpHeaders:
+                # required otherwise health check will return 404 because health check is done using the Pod IP, which may cause issues with downstream variants
+                - name: Host
+                  value: localhost
+            failureThreshold: 3
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          startupProbe:
+            httpGet:
+              path: "/health_checks/default"
+              port: 8080
+              httpHeaders:
+                # required otherwise health check will return 404 because health check is done using the Pod IP, which may cause issues with downstream variants
+                - name: Host
+                  value: localhost
+            failureThreshold: 10
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            successThreshold: 1
+            timeoutSeconds: 5
+          resources:
+            limits:
+              cpu: "4"
+              memory: 4Gi
+            requests:
+              cpu: 250m
+              memory: 512Mi
+
+---
+# Source: openproject/templates/worker-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openproject-worker-default
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+    openproject/process: worker-default
+    app.kubernetes.io/component: worker-default
+spec:
+  replicas: 1
+  strategy:
+    
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: openproject
+      app.kubernetes.io/instance: openproject
+      openproject/process: worker-default
+  template:
+    metadata:
+      annotations:
+        
+        # annotate pods with env value checksums so changes trigger re-deployments
+        
+        checksum/env-core: 2b811c696ed113db15503a94c44f2b970806a5d9457e142967f558dca07f0c44
+        checksum/env-memcached: 04c4d83776443e3eb28d41124e9623296c877c79d38a732ca399fa472c9f50c5
+        checksum/env-oidc: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+        checksum/env-s3: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+        checksum/env-environment: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+      labels:
+        app.kubernetes.io/instance: openproject
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: openproject
+        app.kubernetes.io/version: 18.0.0
+        helm.sh/chart: openproject-15.0.0
+        openproject/process: worker-default
+        app.kubernetes.io/component: worker-default
+    spec:            
+      securityContext:
+        fsGroup: 1000
+      terminationGracePeriodSeconds: 90
+      serviceAccountName: openproject
+      volumes:        
+        - name: tmp
+          # we can't use emptyDir due to the sticky bit issue
+          # see: https://github.com/kubernetes/kubernetes/issues/110835
+          ephemeral:
+            volumeClaimTemplate:
+              metadata:
+                creationTimestamp: null
+              spec:
+                accessModes: ["ReadWriteOnce"]
+                resources:
+                  requests:
+                    storage: 5Gi
+        - name: app-tmp
+          # we can't use emptyDir due to the sticky bit / world writable issue
+          # see: https://github.com/kubernetes/kubernetes/issues/110835
+          ephemeral:
+            volumeClaimTemplate:
+              metadata:
+                creationTimestamp: null
+              spec:
+                accessModes: ["ReadWriteOnce"]
+                resources:
+                  requests:
+                    storage: 5Gi
+        - name: "data"
+          persistentVolumeClaim:
+            claimName: openproject        
+      initContainers:        
+        - name: prepare-tmpdir  
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: docker.io/openproject/openproject:18.0.0-slim
+          imagePullPolicy: Always
+          command:
+            - sh
+            - -c
+            - mkdir -p /tmp/ruby && chmod 1777 /tmp/ruby
+          resources:
+            limits:
+              memory: 1024Mi
+            requests:
+              memory: 512Mi
+          volumeMounts:    
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /app/tmp
+              name: app-tmp
+        - name: wait-for-db          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: docker.io/openproject/openproject:18.0.0-slim
+          imagePullPolicy: Always
+          envFrom:
+            - secretRef:
+                name: openproject-core
+            - secretRef:
+                name: openproject-memcached
+          env:
+            
+            - name: TMPDIR
+              value: /tmp/ruby
+            
+            
+            - name: OPENPROJECT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            # External backend: we are using an external hocuspocus backend with an existing secret containing the password
+            - name: OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hocuspocus-secret-auto-generated
+                  key: secret
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: secret-key-base-auto-generated
+                  key: secret-key-base
+          args:
+            - bash
+            - /app/docker/prod/wait-for-db
+          resources:
+            limits:
+              memory: 1024Mi
+            requests:
+              memory: 512Mi
+          volumeMounts:            
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /app/tmp
+              name: app-tmp
+      containers:
+        - name: "openproject"          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: docker.io/openproject/openproject:18.0.0-slim
+          imagePullPolicy: Always
+          envFrom:
+            - secretRef:
+                name: openproject-core
+            - secretRef:
+                name: openproject-memcached
+          args:
+            - bash
+            - /app/docker/prod/worker
+          env:
+            
+            - name: TMPDIR
+              value: /tmp/ruby
+            
+            
+            - name: OPENPROJECT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            # External backend: we are using an external hocuspocus backend with an existing secret containing the password
+            - name: OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hocuspocus-secret-auto-generated
+                  key: secret
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: secret-key-base-auto-generated
+                  key: secret-key-base
+            - name: "OPENPROJECT_GOOD_JOB_QUEUES"
+              value: ""
+            - name: "OPENPROJECT_GOOD_JOB_SHUTDOWN_TIMEOUT"
+              value: "60"
+            - name: "GOOD_JOB_PROBE_PORT"
+              value: "7001"
+          volumeMounts:            
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /app/tmp
+              name: app-tmp
+            - name: "data"
+              mountPath: "/var/openproject/assets"            
+          livenessProbe:
+            httpGet:
+              path: "/status/connected"
+              port: 7001
+            failureThreshold: 3
+            initialDelaySeconds: 120
+            periodSeconds: 15
+            successThreshold: 1
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: "/status"
+              port: 7001
+            failureThreshold: 3
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          resources:
+            limits:
+              cpu: "4"
+              memory: 4Gi
+            requests:
+              cpu: 250m
+              memory: 512Mi
+
+
+---
+# Source: openproject/templates/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: openproject-web-hpa
+  namespace: "default"
+  labels:
+    app.kubernetes.io/name: openproject
+    helm.sh/chart: openproject-15.0.0
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/version: "18.0.0"
+    openproject/process: web
+    app.kubernetes.io/component: web
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: openproject-web
+  minReplicas: 1
+  maxReplicas: 10
+  metrics:
+  behavior:
+    scaleDown:
+      policies:
+      - periodSeconds: 60
+        type: Pods
+        value: 1
+      - periodSeconds: 60
+        type: Percent
+        value: 10
+      selectPolicy: Min
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+      - periodSeconds: 60
+        type: Pods
+        value: 2
+      - periodSeconds: 60
+        type: Percent
+        value: 50
+      selectPolicy: Max
+      stabilizationWindowSeconds: 60
+---
+# Source: openproject/templates/postgresql-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: openproject-database
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+spec:
+  replicas: 1
+  serviceName: openproject-database
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: openproject
+      app.kubernetes.io/instance: openproject
+      openproject/process: database
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: openproject
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: openproject
+        app.kubernetes.io/version: 18.0.0
+        helm.sh/chart: openproject-15.0.0
+        openproject/process: database
+      annotations:
+        checksum/init: 4659d093745dd5e8a4ae2fd941be0f5d2c8ab9999c675148c88596de13e18949
+    spec:
+      
+      securityContext:
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+      
+      serviceAccountName: openproject
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: postgresql
+          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 999
+            runAsNonRoot: true
+            runAsUser: 999
+            seccompProfile:
+              type: RuntimeDefault
+          image: "docker.io/openproject/postgres@sha256:0c1e25aea7f9c24ac53e7b1067d4e33b616801343fa71dc5371edf6ba6d54f05"
+          imagePullPolicy: IfNotPresent
+          args:
+            - postgres
+            - "-p"
+            - "5432"
+          ports:
+            - name: postgresql
+              containerPort: 5432
+          env:
+            - name: PGPORT
+              value: "5432"
+            - name: PGDATA
+              value: "/var/lib/postgresql/18/docker"
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_DB
+              value: "openproject"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: postgres-password
+            - name: OPENPROJECT_DB_USER
+              value: "openproject"
+            - name: OPENPROJECT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+          startupProbe:
+            exec:
+              command: [sh, -ec, 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"']
+            failureThreshold: 60
+            initialDelaySeconds: 0
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command: [sh, -ec, 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"']
+            failureThreshold: 3
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: [sh, -ec, 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"']
+            failureThreshold: 6
+            initialDelaySeconds: 120
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          resources:
+            limits:
+              memory: 2Gi
+            requests:
+              cpu: 250m
+              memory: 1Gi
+          volumeMounts:
+            - name: dshm
+              mountPath: /dev/shm
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: "256Mi"
+        - name: init
+          configMap:
+            name: openproject-database-init
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: "8Gi"
+
+---
+# Source: openproject/templates/seeder-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: openproject-seeder-1
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+    app.kubernetes.io/component: seeder
+spec:
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: openproject
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: openproject
+        app.kubernetes.io/version: 18.0.0
+        helm.sh/chart: openproject-15.0.0
+        openproject/process: seeder
+        app.kubernetes.io/component: seeder
+    spec:
+      serviceAccountName: openproject            
+      securityContext:
+        fsGroup: 1000
+      volumes:        
+        - name: tmp
+          # we can't use emptyDir due to the sticky bit issue
+          # see: https://github.com/kubernetes/kubernetes/issues/110835
+          ephemeral:
+            volumeClaimTemplate:
+              metadata:
+                creationTimestamp: null
+              spec:
+                accessModes: ["ReadWriteOnce"]
+                resources:
+                  requests:
+                    storage: 5Gi
+        - name: app-tmp
+          # we can't use emptyDir due to the sticky bit / world writable issue
+          # see: https://github.com/kubernetes/kubernetes/issues/110835
+          ephemeral:
+            volumeClaimTemplate:
+              metadata:
+                creationTimestamp: null
+              spec:
+                accessModes: ["ReadWriteOnce"]
+                resources:
+                  requests:
+                    storage: 5Gi
+        - name: "data"
+          persistentVolumeClaim:
+            claimName: openproject        
+      initContainers:        
+        - name: prepare-tmpdir  
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: docker.io/openproject/openproject:18.0.0-slim
+          imagePullPolicy: Always
+          command:
+            - sh
+            - -c
+            - mkdir -p /tmp/ruby && chmod 1777 /tmp/ruby
+          resources:
+            limits:
+              memory: 1024Mi
+            requests:
+              memory: 512Mi
+          volumeMounts:    
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /app/tmp
+              name: app-tmp
+        - name: check-db-ready
+          image: "docker.io/postgres:16"
+          imagePullPolicy: Always
+          command: [
+            'sh',
+            '-c',
+            'until pg_isready -h $DATABASE_HOST -p $DATABASE_PORT -U openproject; do echo "waiting for database $DATABASE_HOST:$DATABASE_PORT"; sleep 2; done;'
+          ]
+          envFrom:
+            - secretRef:
+                name: openproject-core
+            - secretRef:
+                name: openproject-memcached
+          env:
+            
+            - name: TMPDIR
+              value: /tmp/ruby
+            
+            
+            - name: OPENPROJECT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            # External backend: we are using an external hocuspocus backend with an existing secret containing the password
+            - name: OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hocuspocus-secret-auto-generated
+                  key: secret
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: secret-key-base-auto-generated
+                  key: secret-key-base
+          resources:
+            limits:
+              memory: 200Mi
+            requests:
+              memory: 200Mi
+          volumeMounts:            
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /app/tmp
+              name: app-tmp          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+        - name: migrate
+          image: "docker.io/openproject/openproject:18.0.0-slim"
+          imagePullPolicy: Always
+          args:
+            - bash
+            - /app/docker/prod/migrate
+          envFrom:
+            - secretRef:
+                name: openproject-core
+            - secretRef:
+                name: openproject-memcached
+          env:
+            
+            - name: TMPDIR
+              value: /tmp/ruby
+            
+            
+            - name: OPENPROJECT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            # External backend: we are using an external hocuspocus backend with an existing secret containing the password
+            - name: OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hocuspocus-secret-auto-generated
+                  key: secret
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: secret-key-base-auto-generated
+                  key: secret-key-base
+          resources:
+            limits:
+              memory: 1Gi
+            requests:
+              memory: 512Mi
+          volumeMounts:            
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /app/tmp
+              name: app-tmp          
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+      containers:
+        - name: seeder
+          image: "docker.io/openproject/openproject:18.0.0-slim"
+          imagePullPolicy: Always
+          args:
+            - bash
+            - /app/docker/prod/seeder
+            - --skip-migrate
+          envFrom:
+            - secretRef:
+                name: openproject-core
+            - secretRef:
+                name: openproject-memcached
+          env:
+            
+            - name: TMPDIR
+              value: /tmp/ruby
+            
+            
+            - name: OPENPROJECT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openproject-database-auto-generated
+                  key: password
+            # External backend: we are using an external hocuspocus backend with an existing secret containing the password
+            - name: OPENPROJECT_COLLABORATIVE__EDITING__HOCUSPOCUS__SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hocuspocus-secret-auto-generated
+                  key: secret
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: secret-key-base-auto-generated
+                  key: secret-key-base
+          resources:
+            limits:
+              memory: 1Gi
+            requests:
+              memory: 512Mi
+          volumeMounts:            
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /app/tmp
+              name: app-tmp
+            - name: "data"
+              mountPath: "/var/openproject/assets"                      
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+      restartPolicy: OnFailure
+
+---
+# Source: openproject/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: openproject
+  namespace: "default"
+  labels:
+    app.kubernetes.io/instance: openproject
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: openproject
+    app.kubernetes.io/version: 18.0.0
+    helm.sh/chart: openproject-15.0.0
+    app.kubernetes.io/component: openproject
+spec:
+  tls:
+  rules:
+    - host: "openproject.example.com"
+      http:
+        paths:
+          - path: /hocuspocus
+            pathType: Prefix
+            backend:
+              service:
+                name: openproject-hocuspocus
+                port:
+                  name: http
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: openproject
+                port:
+                  name: http
+
+...
+
+---
+# Source: openproject/templates/persistentvolumeclaim.yaml
+# Only create PVC for attachments if we're not using an external (.s3) or bundled (.rustfs) object store.
+
+---
+# Source: openproject/templates/secret_backup_kopia_password.yaml
+# Only generate this secret if
+#   a) backup is enabled
+# and if
+#   b) no kopia password is configured directly
+# and if
+#   c) no existing secret is referenced
+# and if
+#   d) this auto-generated secret does not exist yet.
+
+---
+# Source: openproject/templates/secret_hocuspocus.yaml
+# Only generate this secret if
+#   a) the included hocuspocus deployment is enabled
+#   b) no existing secret is configured for the openproject realtime collaboration
+#   c) no existing secret is configured for the included hocuspocus deployment
+# and if
+#   d) this automatically generated secret does not exist yet.
+
+---
+# Source: openproject/templates/secret_rustfs.yaml
+# Only generate this secret if
+#   a) rustfs is bundled
+# and if
+#   b) the user has not pointed rustfs.secret.existingSecret at their own secret
+# and if
+#   c) this auto-generated secret does not exist yet.
+
+---
+# Source: openproject/templates/secret_secret_key_base.yaml
+# Only generate this secret if
+#   a) no existing secret is configured for SECRET_KEY_BASE
+# and if
+#   b) SECRET_KEY_BASE is not provided via the environment values
+# and if
+#   c) this automatically generated secret does not exist yet.

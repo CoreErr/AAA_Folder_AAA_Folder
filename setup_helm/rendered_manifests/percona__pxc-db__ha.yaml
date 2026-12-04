@@ -1,0 +1,198 @@
+---
+# Source: pxc-db/templates/cluster-ssl-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pxc-db-ssl
+  namespace: default
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    app.kubernetes.io/name: pxc-db
+    helm.sh/chart: pxc-db-1.20.0
+    app.kubernetes.io/instance: pxc-db
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+type: kubernetes.io/tls
+data:
+  ca.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURGRENDQWZ5Z0F3SUJBZ0lSQU96WHZFQ1Nwa2RUbkU1bTlJUzJPUEl3RFFZSktvWklodmNOQVFFTEJRQXcKRkRFU01CQUdBMVVFQXhNSmNIaGpMV1JpTFdOaE1CNFhEVEkyTVRJd05ERXlORGt3T1ZvWERUSTVNVEl3TXpFeQpORGt3T1Zvd0ZERVNNQkFHQTFVRUF4TUpjSGhqTFdSaUxXTmhNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DCkFROEFNSUlCQ2dLQ0FRRUFzb3FQOFA2VUMyaDlYVmcvajhqTUZyMlVGYlJQQXhIN2xTajA1SEpjMmZCZnh3cTAKbW9PaEpZZjREOFh2NEVnT3FUOXFNNS9JQ1pYQUpMbWlwZVFaTVNudnlLbjNDSkRZb1hETlZqVGdzbklSNnAvZwpUQXJjSG0vZjlEb2VJRXA1aTg4a1NyRnRnTGViRUtBbWpVdmRTS0VmS3RFRjQ4OW4zeWpBR3FWMHU4UmVpam95Cis2Q2tFSjVlMGRycEpGaTlBZVdFZjlQWFowSnY5VXo5cWthTlYzdFFUYlQ3TCs4a0NZbHp4Z21oekxFRmhqWDMKbHpvcVJFWDNUSjRWVittSWRwUGQvVXZYZWtSVHdRUTBaem5oc3pFSVdqakhiQVo0cVV3TWpwZW9NcGh0ekFlUgpzN3V5QUFEZ0N3YmQyeHNwRUs1MFFMOU16enNpbGJVNGpMMFRvUUlEQVFBQm8yRXdYekFPQmdOVkhROEJBZjhFCkJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEdBMVVkRXdFQi93UUYKTUFNQkFmOHdIUVlEVlIwT0JCWUVGSXVvUXNMODZWUFdEc0dMR08zRWpVdHNxcEM1TUEwR0NTcUdTSWIzRFFFQgpDd1VBQTRJQkFRQlBVb1BRZUFtUWlMTFRlVUc2dTA1VEs2ZDA0MzFEZ1VqcHcxK0k0bnFneTNqNkVaRjFoUEhuCmExaHdGZE1qWGtxbEhySG0xaGd2SzYzWjl2NUMwYVhHQ3NySXB3WG5KOXcvT05qRFJUK3ZRSmpzbkgzeFZ6ZzcKUkNaM3JWK3JqSW5GamFrYXRtTEZIZCttNmZMSWlIU0kvdTdCVVRkVUNmak1sMVpMeStwR29aMU9zcUNCM1N4UAo5ekFkNlhwVlZJQUVPWkMxTURPQjZyNkxnckQ4WEUwVnRPaTVNWDM4MlZBK0tyU1dhZzFPK0d2S2Izd21RUllmCnhmUTgxc2VXemQ0N3RucUZ0dHdXYzg5Q1dZRkMyaEFKY3BIUmpuRHR4ZkFqOUx4ZDRSaVcyYk0rRXVBUEhZa1IKSGl4a2gzR3dHc0Zaa0hhVkZWZHVOMWo2SVRadzNGb2YKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURVakNDQWpxZ0F3SUJBZ0lRSnowOXJ5YkxObXI0WUpSODFpeURzekFOQmdrcWhraUc5dzBCQVFzRkFEQVUKTVJJd0VBWURWUVFERXdsd2VHTXRaR0l0WTJFd0hoY05Nall4TWpBME1USTBPVEE1V2hjTk1qY3hNakEwTVRJMApPVEE1V2pBYU1SZ3dGZ1lEVlFRREV3OXdlR010WkdJdGNISnZlSGx6Y1d3d2dnRWlNQTBHQ1NxR1NJYjNEUUVCCkFRVUFBNElCRHdBd2dnRUtBb0lCQVFETUZLVGlzN2F2NVdzOVl1cjlDYjRjbkRMcGpNemFSVHNvVnNQaU93QVgKcnNWQ2VjZ1cvMC8vcUd2bFlLalVyVXpYcDdTK1haNHMyYlR6aVlXUncyU3FwRVlFQUVndGUxY0dOOCtrMFNDcwoyWUtNUlBkbmIzWEdZWmwvVkwxQ2dwV2EyVG5ybzdON0xBUzJWS2ltZWxZbGVjeUh4VGpTNG5tYldEV2FaVTdFCkVKN0pJTllscDJnVVM0bjFNRlFycjR1TXZmY2dmUWQwVkYzT25ZNUwrb2dPVWRhd1BHQklaWG9OTUUzM0dQK1QKVFVmaWhZTzBFelFQOVlvUnVyWVNYWmRzdkFpdDBEOWtpZHVFNXdwUnloSndxbyt0TS9kMkpJTExZQlJabzZDcgpJUFJLVi9aU1FmbWdKOHBrNzhiYWF2a2MwSVR5SVJpRlNIdGNROVpiOEVVcEFnTUJBQUdqZ1prd2daWXdEZ1lEClZSMFBBUUgvQkFRREFnV2dNQjBHQTFVZEpRUVdNQlFHQ0NzR0FRVUZCd01CQmdnckJnRUZCUWNEQWpBTUJnTlYKSFJNQkFmOEVBakFBTUI4R0ExVWRJd1FZTUJhQUZJdW9Rc0w4NlZQV0RzR0xHTzNFalV0c3FwQzVNRFlHQTFVZApFUVF2TUMyQ0NuQjRZeTFrWWkxd2VHT0NEQ291Y0hoakxXUmlMWEI0WTRJUktpNXdlR010WkdJdGNISnZlSGx6CmNXd3dEUVlKS29aSWh2Y05BUUVMQlFBRGdnRUJBQWsrcnBOZ3RLY2Y1cmlwS0JFaDJxQUdxYzk4cnlWc2hKZk8KZXdjRVRWNmZVU1piRlRRcEJYT3lwc29CUWZVOVlodkRhQkUyQW1jaVo0ejZBZ2RaMjBFeHJRdmNhRTZNUnczQQpxTUlqcWZ4RElxSDhqcDROUG1jZUdYcm9TZTRlTmw3Uzg1bXRwcDJkTC85a2RuMmJaQWV3SUh1TW0vSHdHTWh5CklVOG50NmJGRTdXUDRwNGxjSlhJZW1XU1BIeUJXTWc1U3QrY3ZJVG5NRlpaRE5mM1pKOHZtTnNGMXhML1dVYjgKSXcyQ3FUckR2dHFGVnZ0MzBLRzN6MkFwYWxYd3FzWFAvVGxUZUk2eGM1WElIbG5tNGFiYm1zU0JmZHZmR0tragpzVENlOWdyRTJOWW54NVpaZDJ0cHlNUnZFSndDdExPSXlZTHUvWDFuSHd3V0dwYnk5T0k9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFb3dJQkFBS0NBUUVBekJTazRyTzJyK1ZyUFdMcS9RbStISnd5Nll6TTJrVTdLRmJENGpzQUY2N0ZRbm5JCkZ2OVAvNmhyNVdDbzFLMU0xNmUwdmwyZUxObTA4NG1Ga2NOa3FxUkdCQUJJTFh0WEJqZlBwTkVnck5tQ2pFVDMKWjI5MXhtR1pmMVM5UW9LVm10azU2Nk96ZXl3RXRsU29wbnBXSlhuTWg4VTQwdUo1bTFnMW1tVk94QkNleVNEVwpKYWRvRkV1SjlUQlVLNitMakwzM0lIMEhkRlJkenAyT1MvcUlEbEhXc0R4Z1NHVjZEVEJOOXhqL2swMUg0b1dECnRCTTBEL1dLRWJxMkVsMlhiTHdJcmRBL1pJbmJoT2NLVWNvU2NLcVByVFAzZGlTQ3kyQVVXYU9ncXlEMFNsZjIKVWtINW9DZktaTy9HMm1yNUhOQ0U4aUVZaFVoN1hFUFdXL0JGS1FJREFRQUJBb0lCQUNudm1BNUp0YUdoZUE3dQpNN0Y1ZmdwdEFuMUJoSnJablJWbDl1eVhDU2JVc0E0LzdpRGpwL0cyRHkzY1ZmVVdBM05STCsvcVZ1V0tld2VNClc5a2ZHS0dFRGlzbVQ2Nmc2TG9MWCt6VFdHNk1aNm9oUmVHSVl1QTRFQTI5UVFMWXlKdEFSZ21vNHVuTm1zNUkKeVRza2FtMWJBTzlwVklycEpPb0tEMEhCelpTMkk2cUJYemFTcXBJc1pObGtnNGJQWFZVRU9zamhjbklzbkhpQgpUVmY1b0JyTGduaUJqWWU3U01nVkFCeENobkQ2VWRNTnhvWkdLbnNOaHIyOE42T011TmVRNXJJVVIzNnRLNjY2Cm4wV2dZaHljTkt1ZStuNmVCY1U2VkFuRHFnZitucGJWb01tRjkwbEhjYzZXRXBBR3VIQmZFdFlFL3VuaTg1YU0KQm5sVVdkMENnWUVBNDZmeFVBNnh0aTF1ZzE0R3hDU2lyQjdXeEsrM1VIVkVkN2ZaMVllYjdQK0VsMCtBdDU5dQpxS1pSUGoxdkR1L1dOb0tId1dMYXpKbUJMKzdHTGtMajBKckN6dWo3WWkyU0d1UXZyc0RwR0hJL3ZDNFk3UllmCnZmR3dWRlJTamg1Y2c0Z21WS21pYkEwNnlkQm1uQ2pqUUkvS1k4aVYzZnpBQTVlU1hzckU5SGNDZ1lFQTVYMUoKSGFjbUNING8vS3Z1eVhmSFBSQUJQbVUxenFhNVpNUDdsK1Q5aGVSdjR4L3l6Zk44RUhmWjFJWmlJTWVsQkhYZwo4dUtxMkhnNDVQN1dpNmVnQkNPZnVXcmwrdzkwR3ZabnE0MktLbHFiWTlIRDZ3bEV6ZW0vWThrR1FWYXNVMDNvCnQrOVM4dG44OS9NSXNyMzUyRHpqc3hPdnE4WlYxaktjOUpxM0cxOENnWUVBMVAxMFBNVnlxSkg2Mmpjbk4yMWIKTUpPdHRkajhOZTl3L2x6cEZlakpEa1BGUmxkZ2d1dEwrY2VaTFJVSENiK0Q5LzNKaXptMG9VVmc0M3FPdWd0awozdTljSVg5Q2FnbGVyNEFieUhDOTVGeEhtd1M1MTE4aWxYQkEyN1VFZytpTi81VnEzenpTTkN0d2ZBNVpZZkt6Ckl0MGtxcFNvK2thVlV3Y0ZMMkNnUW1NQ2dZQksyOTEzNE1oVlNPSVIyZnZnbUVQVHRWN1NmYTFacGFVZ0s1WHMKYkhRT3N2K1VkUjE4OVFucFRVOHZOazdZSm9lN3RzQVVPc0JFTUtOT2Y1cDRuOHRnemtZUjg3N2xjSnNOR0llawp2Rnp2aC9MY1V0YTMycVFwRHpDeFdpZkNOSVd0L3VJRTdmcCs0WURWV04vamZuajdncEU4SHhYVTBMTzdWWE5CCmp4NWZ2UUtCZ0QwSEpBc3FGYndHYUJSOXpSd3VpeG02MTdjM0ttZHJEbnZXd2Fyak5RNjZyQmJSQTdOYnJyQ3cKb2ZjazlkT2s0ZFJsMmdMSHZTNG8vcVVtUmN4V1lwRzRrWXJEYmw4enF6eTFwS1dGbGtaTTJTVmhUU0ExaEZldQo0SXRyNGdBa1NGeUxWMEk0dHVIWGlSdVhqeFRkYnRiU3hiUlIxTlFoY2hXSEt0Z2Z5UGw2Ci0tLS0tRU5EIFJTQSBQUklWQVRFIEtFWS0tLS0tCg==
+
+---
+# Source: pxc-db/templates/cluster-ssl-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pxc-db-ssl-internal
+  namespace: default
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    app.kubernetes.io/name: pxc-db
+    helm.sh/chart: pxc-db-1.20.0
+    app.kubernetes.io/instance: pxc-db
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+type: kubernetes.io/tls
+data:
+  ca.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURGRENDQWZ5Z0F3SUJBZ0lSQU96WHZFQ1Nwa2RUbkU1bTlJUzJPUEl3RFFZSktvWklodmNOQVFFTEJRQXcKRkRFU01CQUdBMVVFQXhNSmNIaGpMV1JpTFdOaE1CNFhEVEkyTVRJd05ERXlORGt3T1ZvWERUSTVNVEl3TXpFeQpORGt3T1Zvd0ZERVNNQkFHQTFVRUF4TUpjSGhqTFdSaUxXTmhNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DCkFROEFNSUlCQ2dLQ0FRRUFzb3FQOFA2VUMyaDlYVmcvajhqTUZyMlVGYlJQQXhIN2xTajA1SEpjMmZCZnh3cTAKbW9PaEpZZjREOFh2NEVnT3FUOXFNNS9JQ1pYQUpMbWlwZVFaTVNudnlLbjNDSkRZb1hETlZqVGdzbklSNnAvZwpUQXJjSG0vZjlEb2VJRXA1aTg4a1NyRnRnTGViRUtBbWpVdmRTS0VmS3RFRjQ4OW4zeWpBR3FWMHU4UmVpam95Cis2Q2tFSjVlMGRycEpGaTlBZVdFZjlQWFowSnY5VXo5cWthTlYzdFFUYlQ3TCs4a0NZbHp4Z21oekxFRmhqWDMKbHpvcVJFWDNUSjRWVittSWRwUGQvVXZYZWtSVHdRUTBaem5oc3pFSVdqakhiQVo0cVV3TWpwZW9NcGh0ekFlUgpzN3V5QUFEZ0N3YmQyeHNwRUs1MFFMOU16enNpbGJVNGpMMFRvUUlEQVFBQm8yRXdYekFPQmdOVkhROEJBZjhFCkJBTUNBcVF3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQndNQ01BOEdBMVVkRXdFQi93UUYKTUFNQkFmOHdIUVlEVlIwT0JCWUVGSXVvUXNMODZWUFdEc0dMR08zRWpVdHNxcEM1TUEwR0NTcUdTSWIzRFFFQgpDd1VBQTRJQkFRQlBVb1BRZUFtUWlMTFRlVUc2dTA1VEs2ZDA0MzFEZ1VqcHcxK0k0bnFneTNqNkVaRjFoUEhuCmExaHdGZE1qWGtxbEhySG0xaGd2SzYzWjl2NUMwYVhHQ3NySXB3WG5KOXcvT05qRFJUK3ZRSmpzbkgzeFZ6ZzcKUkNaM3JWK3JqSW5GamFrYXRtTEZIZCttNmZMSWlIU0kvdTdCVVRkVUNmak1sMVpMeStwR29aMU9zcUNCM1N4UAo5ekFkNlhwVlZJQUVPWkMxTURPQjZyNkxnckQ4WEUwVnRPaTVNWDM4MlZBK0tyU1dhZzFPK0d2S2Izd21RUllmCnhmUTgxc2VXemQ0N3RucUZ0dHdXYzg5Q1dZRkMyaEFKY3BIUmpuRHR4ZkFqOUx4ZDRSaVcyYk0rRXVBUEhZa1IKSGl4a2gzR3dHc0Zaa0hhVkZWZHVOMWo2SVRadzNGb2YKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUQvekNDQXVlZ0F3SUJBZ0lSQVA5bmJmdFhScnBDczllZmx5L05YTDR3RFFZSktvWklodmNOQVFFTEJRQXcKRkRFU01CQUdBMVVFQXhNSmNIaGpMV1JpTFdOaE1CNFhEVEkyTVRJd05ERXlORGt3T1ZvWERUSTNNVEl3TkRFeQpORGt3T1Zvd0ZURVRNQkVHQTFVRUF4TUtjSGhqTFdSaUxYQjRZekNDQVNJd0RRWUpLb1pJaHZjTkFRRUJCUUFECmdnRVBBRENDQVFvQ2dnRUJBTmszcGZlVkIxMXNjeHEzaHhkN3BZUTZiSXFEd1dtcCsvemhTOUMxVkpIUy9mYUkKMlB4YzZWMlppYU9aZStwTEJYUFg3cXRYUkN1Tld5bEQydElaRlpVQkdRdzl4c2pORVhiTnYyem5sN1RhOS92bAowNGh5akVWY3pFUUJ6OVRjUlpNVFhZUWN4eSt1bXB3dUNzNkc0SkJWMk5uNWIrQ0RhZUNiUjJBOTVIbkdBcWJKCndYNVVzUDZlS1ZkVlg5MlJTVDZSZmZTSWROSzA4MXZTSythaFFLUGpFS2dGbnA3R0RkZVozQ0Fjb295UGIvWXUKMHVFVjM1Y3A1M2VPYWdyUmlBSG4yZE5mYkVia1hqYXk0ekVBTFVBOW8yZ3d1ZHhWb0hKbkF3NzdHUnlKcHlxZQpOUHFLeFFWWmc1dkNsUWtsNHFjWXFoM1ZtbE9NekhWdTdhU3ZObmtDQXdFQUFhT0NBVWt3Z2dGRk1BNEdBMVVkCkR3RUIvd1FFQXdJRm9EQWRCZ05WSFNVRUZqQVVCZ2dyQmdFRkJRY0RBUVlJS3dZQkJRVUhBd0l3REFZRFZSMFQKQVFIL0JBSXdBREFmQmdOVkhTTUVHREFXZ0JTTHFFTEMvT2xUMWc3Qml4anR4STFMYktxUXVUQ0I1QVlEVlIwUgpCSUhjTUlIWmdncHdlR010WkdJdGNIaGpnZ3dxTG5CNFl5MWtZaTF3ZUdPQ01YQjRZeTFrWWkxb1lYQnliM2g1CkxYSmxjR3hwWTJGekxtUmxabUYxYkhRdWMzWmpMbU5zZFhOMFpYSXViRzlqWVd5Q0gzQjRZeTFrWWkxb1lYQnkKYjNoNUxYSmxjR3hwWTJGekxtUmxabUYxYkhTQ0YzQjRZeTFrWWkxb1lYQnliM2g1TFhKbGNHeHBZMkZ6Z2lodwplR010WkdJdGFHRndjbTk0ZVM1a1pXWmhkV3gwTG5OMll5NWpiSFZ6ZEdWeUxteHZZMkZzZ2had2VHTXRaR0l0CmFHRndjbTk0ZVM1a1pXWmhkV3gwZ2c1d2VHTXRaR0l0YUdGd2NtOTRlVEFOQmdrcWhraUc5dzBCQVFzRkFBT0MKQVFFQWtwbk56LzVzWEVMR0hYK1J3cjNJZnJDMjhzQzRsOHlFK2RYVWhEc0JEZ1lMb0IvQmg3WTR4aVQxNU1iUgpqNXoyanJKM3k4eE9ldzF2MG9zWUVuMVRNWllxdE94VzY5b3Z6SkZRSkJIeEFsVXRDK0NDYjNoRnZ1akljVldaCmN6UjhDUWR5R2JDaWU5QnN1cmhBdzgrd1lOOGVQSmdBVGNNL0xiTUhORTMwVDU4VlZRWElBYlRmSzJ0TmdacEcKYllwT2xrcWFXL2d2T0tTaU95V1ArNUNweG03dlN4eTB3djd5cXQ4R3N0TExWY0Jhd3RxTWlnamdkOU9ZOURZUwo5a3NDYVU4SXNqRVo2UlpWaFBYaHNLOHdHYm52bHlYay9oS0hEYXl5dDUzTDJDazRvKy9rc053VG05VDI5Z0IxCitKRjNnd3hMejNJZ0xwRUlCTjRhckQrWUhRPT0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBMlRlbDk1VUhYV3h6R3JlSEYzdWxoRHBzaW9QQmFhbjcvT0ZMMExWVWtkTDk5b2pZCi9GenBYWm1KbzVsNzZrc0ZjOWZ1cTFkRUs0MWJLVVBhMGhrVmxRRVpERDNHeU0wUmRzMi9iT2VYdE5yMysrWFQKaUhLTVJWek1SQUhQMU54Rmt4TmRoQnpITDY2YW5DNEt6b2Jna0ZYWTJmbHY0SU5wNEp0SFlEM2tlY1lDcHNuQgpmbFN3L3A0cFYxVmYzWkZKUHBGOTlJaDAwclR6VzlJcjVxRkFvK01RcUFXZW5zWU4xNW5jSUJ5aWpJOXY5aTdTCjRSWGZseW5uZDQ1cUN0R0lBZWZaMDE5c1J1UmVOckxqTVFBdFFEMmphREM1M0ZXZ2NtY0REdnNaSEltbktwNDAKK29yRkJWbURtOEtWQ1NYaXB4aXFIZFdhVTR6TWRXN3RwSzgyZVFJREFRQUJBb0lCQUdYc2FqaVBtYnFaR2pPVgpuVktFQnNqU1h6N3BqdlpGT0VQUzlXK3p2a0NFbC8wMy9sVUFSZEpSS3BmMCs0T1creko5eG5Sb2lNakUxZHM1Cmh6SmhhZEtXaHNuTExQem8ySUorRFk0TTU0OEoxaVhCRkM1b3pXLzRtTEpxaFRwVXQyTEpTZTZsVUVPTDh1bEkKNDNKQU1Kd1paQnozb2FyZ0R1ekEvODlsaTFFbG5uWHA3d2ltOFkxWHhTU01ia0lxRVVlVExzOThVL1RsbnhVNgo5cGZuUkFtT1pMdFhreWNNM1BiMm0wTjR1WUdiZ1FqUk1tMnp0UHlUM1pTZHI1NGZteGt5QmxvYjJEYU1PS1FvCklYSmQ4OVM2VHVCb1VGVkp1aFV2ZzB0ZEs0V2djdGJ3Z3ZzS3JsQmZjZUp1elJaNjN2SkJ4WWxYMGhmUTBRMk8KMms3YzFjY0NnWUVBNGdjU3BTK1gybW51RHNvYkhBaUViQlhaaUxzNy9LdnJSa0RhVm1QWnMvTDY4SWtvbExIYQpDU0s5UFBkK1pMbS9JWGp6VnRLWmRJczB6VVpZWVMwMi8yMFNIdVdDb2M2ZHlXVGhONjhaNnU3MHB5TUttL0pOCmhzdzBDTndIRGY0Y2ZjS25VM1NkM0NudmxucW5pUEgrWFJSRUMrUGdQaU8rSmRpZXRVV1cyNDhDZ1lFQTlnVisKd0l2NW5KZVF5MVdiNkhxeHdPMnhJZTAwYWxKNHRab2U1Q3J6TEFpR216ejUwRUFQd3NKRzBLcGpxeHppTExJMwp2N2FLcmwzeUIzWXExT2h5OFc4Umc2c0VVWXBoOStUZlNkaFhQL2ZxMElBdHJwMXVOcFpCbi84cExucnBOc2ZrCmFzNlRHRFZFL0sxSkRkWVlzQVpaQjZSeExmUXZqNVpUTVBHbTZYY0NnWUFzR05rb1pScXBRQlZ6eVRaMHg2eWUKTWIwWkVmNW9FMXA1Z0ZtWWxTNTZEeU9xSGZoTzJrd0JrRWQvUjRIZlFPWHJMOSs1eHFpdHRpTDlFWVpZbnl1bAp0YS9kVzBXYkwrWlV6bHVxTTMxSStvbTh1ZmR0NlYzNnVJaEdXamIrSWQrSklacm5pMDdwRHoxeERFajNUTThsCmRiaTQ0U0owdlNCeDNjdEk3bVM2UFFLQmdRQ3V6ekxFVC9GNkFmd2hidUFNTFhvMlV1NWs0KzQxaWdvNVI1eWgKbFo4Wjc2anRqME1XWlI2TnpZdVI0ekJVdW40L01oY0l3d1VCWnNGOTZjbi9aSGVmODhLbkl4STdlaStvZTlqbwoySzhPUmZOMFdVK2NYa0tjeU9FeWRaVG1jUEZiT21la09Nb3VEbFBKa3J0dytHcXNVS1pjRnMxUTBNd21vN0xTCitUSVhld0tCZ1FDT09sVi9VVS96VHVhVG92OENkR2NaOVBpMWk3LzBkMGxyTTVQMHhkWWRsMG5rQVA1Tk5NWjIKUFZwc2dOdllhK1VCalJYUjh5eEo5bTZyTytqQnZhQ0VmTEFtTzZGd2lvNXJlVmxpUitjQldIOXQvcGZEOWxiYQp1dG9QVkNRRkJCb0VTNXJnOUlyMHdKZkgxRVJTY0gra1FMWFhPeGhNYWFsZVpFT0Fwa1VYanc9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=
+---
+# Source: pxc-db/templates/cluster.yaml
+apiVersion: pxc.percona.com/v1
+kind: PerconaXtraDBCluster
+metadata:
+  name: pxc-db
+  namespace: default
+  labels:
+    app.kubernetes.io/name: pxc-db
+    helm.sh/chart: pxc-db-1.20.0
+    app.kubernetes.io/instance: pxc-db
+    app.kubernetes.io/version: "1.20.0"
+    app.kubernetes.io/managed-by: Helm
+  finalizers:
+    - percona.com/delete-pxc-pods-in-order
+spec:
+  crVersion: 1.20.0
+  enableVolumeExpansion: false
+  secretsName: pxc-db-secrets
+  sslSecretName: pxc-db-ssl
+  sslInternalSecretName: pxc-db-ssl-internal
+  vaultSecretName: pxc-db-vault
+  logCollectorSecretName: pxc-db-log-collector
+  enableCRValidationWebhook: false
+  pause: false
+  updateStrategy: SmartUpdate
+  upgradeOptions:
+    versionServiceEndpoint: https://check.percona.com
+    apply: disabled
+    schedule: 0 4 * * *
+  tls:
+    enabled: true
+  pxc:
+    size: 3
+    image: percona/percona-xtradb-cluster:8.4.8-8.1
+    autoRecovery: true
+    readinessDelaySec: 15
+    livenessDelaySec: 300
+    annotations:
+      {}
+    labels:
+      {}
+    resources:
+      requests:
+        cpu: 600m
+        memory: 1G
+      limits:
+        {}
+    sidecars:
+      []
+    sidecarVolumes:
+      []
+    sidecarPVCs:
+      []
+    sidecarResources:
+      requests:
+        {}
+      limits:
+        {}
+    nodeSelector:
+      {}
+    affinity:
+      antiAffinityTopologyKey: kubernetes.io/hostname
+    tolerations:
+      []
+    podDisruptionBudget:
+      maxUnavailable: 1
+    volumeSpec:
+      persistentVolumeClaim:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: "8Gi"
+    gracePeriod: 600
+    readinessProbes:
+      failureThreshold: 5
+      initialDelaySeconds: 15
+      periodSeconds: 30
+      successThreshold: 1
+      timeoutSeconds: 15
+    livenessProbes:
+      failureThreshold: 3
+      initialDelaySeconds: 300
+      periodSeconds: 10
+      successThreshold: 1
+      timeoutSeconds: 5
+  haproxy:
+    enabled: true
+    size: 3
+    image: percona/haproxy:2.8.18-1
+    annotations:
+      {}
+    labels:
+      {}
+    resources:
+      requests:
+        cpu: 600m
+        memory: 1G
+      limits:
+        {}
+    sidecars:
+      []
+    sidecarVolumes:
+      []
+    sidecarPVCs:
+      []
+    sidecarResources:
+      requests:
+        {}
+      limits:
+        {}
+    nodeSelector:
+      {}
+    affinity:
+      antiAffinityTopologyKey: kubernetes.io/hostname
+    tolerations:
+      []
+    podDisruptionBudget:
+      maxUnavailable: 1
+    volumeSpec:
+      emptyDir: {}
+    gracePeriod: 30
+    readinessDelaySec: 15
+    livenessDelaySec: 300
+    readinessProbes:
+      failureThreshold: 3
+      initialDelaySeconds: 15
+      periodSeconds: 5
+      successThreshold: 1
+      timeoutSeconds: 1
+    livenessProbes:
+      failureThreshold: 4
+      initialDelaySeconds: 60
+      periodSeconds: 30
+      successThreshold: 1
+      timeoutSeconds: 5
+  proxysql:
+    enabled: false
+  logcollector:
+    enabled: true
+    image: percona/fluentbit:5.0.6-1
+    resources:
+      requests:
+        cpu: 200m
+        memory: 100M
+      limits:
+        {}
+  pmm:
+    enabled: false
+  backup:
+    image: percona/percona-xtrabackup:8.4.0-5.1
+    pitr:
+      enabled: false
+    storages:
+      {}
+    schedule:
+      []

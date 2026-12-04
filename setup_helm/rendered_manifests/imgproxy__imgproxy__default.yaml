@@ -1,0 +1,152 @@
+---
+# Source: imgproxy/templates/pod-disruption-budget.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: imgproxy-imgproxy-pdb
+  labels:
+    imgproxy: "true"
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: imgproxy-imgproxy
+
+---
+# Source: imgproxy/templates/env-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: imgproxy-imgproxy-env-secrets
+  labels:
+    app: imgproxy-imgproxy
+    chart: imgproxy-1.1.0
+    release: "imgproxy"
+    heritage: "Helm"
+    imgproxy: "true"
+type: kubernetes.io/Opaque
+data:
+  IMGPROXY_PROMETHEUS_BIND: "OjgwODE=" # :8081
+
+---
+# Source: imgproxy/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: "imgproxy-imgproxy"
+  labels:
+    app: "imgproxy"
+    chart: imgproxy-1.1.0
+    heritage: "Helm"
+    imgproxy: "true"
+    release: "imgproxy"
+spec:
+  type: "ClusterIP"
+  selector:
+    app: "imgproxy-imgproxy"
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 8080
+    - name: metrics
+      port: 8081
+      protocol: TCP
+      targetPort: 8081
+
+---
+# Source: imgproxy/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: imgproxy-imgproxy
+  labels:
+    heritage: "Helm"
+    release: "imgproxy"
+    chart: imgproxy-1.1.0
+    app: imgproxy-imgproxy
+  annotations: 
+    {}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: imgproxy-imgproxy
+  strategy: 
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: imgproxy-imgproxy
+        imgproxy: "true"
+        release: "imgproxy"
+      annotations:
+        checksum/env: 22805b1ff46a1401e8240db03d6cd9859cdd5091b728f8a04c285e2f71da36be
+    spec:
+      affinity: 
+        {}
+      tolerations: 
+        []
+      nodeSelector: 
+        {}
+      containers:
+        - name: "imgproxy"
+          image: "ghcr.io/imgproxy/imgproxy:v3.30.0"
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - secretRef:
+                name: imgproxy-imgproxy-env-secrets
+          resources: 
+            {}
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+            - containerPort: 8081
+              name: metrics
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 10
+            timeoutSeconds: 5
+            successThreshold: 1
+            failureThreshold: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 50
+            timeoutSeconds: 5
+            successThreshold: 1
+            failureThreshold: 5
+
+---
+# Source: imgproxy/templates/service-monitor.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: imgproxy-imgproxy
+  labels:
+    imgproxy: "true"
+    release: "prometheus-operator"
+spec:
+  endpoints:
+    - port: metrics
+      honorLabels: true
+  namespaceSelector:
+    matchNames:
+      - "default"
+  selector:
+    matchLabels:
+      app: "imgproxy"
+      imgproxy: "true"
+  targetLabels:
+    - app
+    - release

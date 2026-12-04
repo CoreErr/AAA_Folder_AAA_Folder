@@ -1,0 +1,200 @@
+---
+# Source: mlflow/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mlflow
+  labels:
+    helm.sh/chart: mlflow-1.11.7
+    app: mlflow
+    app.kubernetes.io/name: mlflow
+    app.kubernetes.io/instance: mlflow
+    version: "3.16.0"
+    app.kubernetes.io/version: "3.16.0"
+    app.kubernetes.io/managed-by: Helm
+automountServiceAccountToken: true
+
+---
+# Source: mlflow/templates/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mlflow-env-secret
+  labels:
+    helm.sh/chart: mlflow-1.11.7
+    app: mlflow
+    app.kubernetes.io/name: mlflow
+    app.kubernetes.io/instance: mlflow
+    version: "3.16.0"
+    app.kubernetes.io/version: "3.16.0"
+    app.kubernetes.io/managed-by: Helm
+type: Opaque
+data:
+
+---
+# Source: mlflow/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mlflow-env-configmap
+  labels:
+    helm.sh/chart: mlflow-1.11.7
+    app: mlflow
+    app.kubernetes.io/name: mlflow
+    app.kubernetes.io/instance: mlflow
+    version: "3.16.0"
+    app.kubernetes.io/version: "3.16.0"
+    app.kubernetes.io/managed-by: Helm
+data:
+  MLFLOW_CONFIGURE_LOGGING: "true"
+  MLFLOW_LOGGING_LEVEL: "INFO"
+  MLFLOW_DISABLE_TELEMETRY: "true"
+  DO_NOT_TRACK: "true"
+
+---
+# Source: mlflow/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlflow
+  labels:
+    helm.sh/chart: mlflow-1.11.7
+    app: mlflow
+    app.kubernetes.io/name: mlflow
+    app.kubernetes.io/instance: mlflow
+    version: "3.16.0"
+    app.kubernetes.io/version: "3.16.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: mlflow
+      protocol: TCP
+      name: http
+  selector:
+    app: mlflow
+    app.kubernetes.io/name: mlflow
+    app.kubernetes.io/instance: mlflow
+
+---
+# Source: mlflow/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow
+  labels:
+    helm.sh/chart: mlflow-1.11.7
+    app: mlflow
+    app.kubernetes.io/name: mlflow
+    app.kubernetes.io/instance: mlflow
+    version: "3.16.0"
+    app.kubernetes.io/version: "3.16.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 100%
+  selector:
+    matchLabels:
+      app: mlflow
+      app.kubernetes.io/name: mlflow
+      app.kubernetes.io/instance: mlflow
+  template:
+    metadata:
+      annotations:
+        checksum/config: 1dbb57bc74ef6adb0b05ca2de4d11ebdfaded99491091217974b3b2369b6241b
+      labels:
+        app: mlflow
+        app.kubernetes.io/name: mlflow
+        app.kubernetes.io/instance: mlflow
+    spec:
+      serviceAccountName: mlflow
+      securityContext:
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: mlflow
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+          image: burakince/mlflow:3.16.0
+          imagePullPolicy: IfNotPresent
+          command: ["mlflow"]
+          args:
+            - server
+            - --host=0.0.0.0
+            - --port=5000
+            - "--backend-store-uri=sqlite:///:memory:"
+            - --default-artifact-root=./mlruns
+            - --uvicorn-opts='--log-level=info'
+          ports:
+            - name: mlflow
+              containerPort: 5000
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: mlflow
+            failureThreshold: 5
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: mlflow
+            failureThreshold: 5
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 3
+          resources:
+            {}
+          env:
+            - name: MLFLOW_VERSION
+              value: "3.16.0"
+          envFrom:
+            - configMapRef:
+                name: mlflow-env-configmap
+            - secretRef:
+                name: mlflow-env-secret
+            - secretRef:
+                name: mlflow-flask-server-secret-key
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+# Source: mlflow/templates/flask_secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mlflow-flask-server-secret-key
+  namespace: default
+  labels:
+    helm.sh/chart: mlflow-1.11.7
+    app: mlflow
+    app.kubernetes.io/name: mlflow
+    app.kubernetes.io/instance: mlflow
+    version: "3.16.0"
+    app.kubernetes.io/version: "3.16.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    "helm.sh/hook": "pre-install,pre-upgrade"
+    "helm.sh/hook-delete-policy": "before-hook-creation"
+type: Opaque
+data:
+  MLFLOW_FLASK_SERVER_SECRET_KEY: "OTRjMGU5NTM1Y2FmZTkyZjUyZTc2NTQyNDNiYWZjNDI="
+

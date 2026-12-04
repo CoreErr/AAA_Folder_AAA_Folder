@@ -1,0 +1,97 @@
+---
+# Source: karma/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  labels:
+    helm.sh/chart: karma-2.13.2
+    app.kubernetes.io/name: karma
+    app.kubernetes.io/instance: karma
+    app.kubernetes.io/version: "v0.131"
+    app.kubernetes.io/managed-by: Helm
+  name: karma
+  namespace: default
+automountServiceAccountToken: false
+
+---
+# Source: karma/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: karma
+  namespace: default
+  labels:
+    helm.sh/chart: karma-2.13.2
+    app.kubernetes.io/name: karma
+    app.kubernetes.io/instance: karma
+    app.kubernetes.io/version: "v0.131"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    {}
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: karma
+    app.kubernetes.io/instance: karma
+
+---
+# Source: karma/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: karma
+  namespace: default
+  labels:
+    helm.sh/chart: karma-2.13.2
+    app.kubernetes.io/name: karma
+    app.kubernetes.io/instance: karma
+    app.kubernetes.io/version: "v0.131"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: karma
+      app.kubernetes.io/instance: karma
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: karma
+        app.kubernetes.io/instance: karma
+    spec:
+      serviceAccountName: karma
+      automountServiceAccountToken: false
+      containers:
+        - name: karma
+          image: "ghcr.io/prymitive/karma:v0.131"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            {}
+          volumeMounts:
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsUser: 2000
+      volumes:

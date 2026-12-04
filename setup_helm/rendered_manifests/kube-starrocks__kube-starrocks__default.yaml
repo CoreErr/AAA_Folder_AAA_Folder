@@ -1,0 +1,325 @@
+---
+# Source: kube-starrocks/charts/operator/templates/service_account.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: starrocks
+  namespace: default
+
+---
+# Source: kube-starrocks/charts/starrocks/templates/beconfigmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-starrocks-be-cm
+  namespace: default
+  labels:
+    cluster: kube-starrocks
+    app: "be"
+data:
+  be.conf: |
+    be_port = 9060
+    webserver_port = 8040
+    heartbeat_service_port = 9050
+    brpc_port = 8060
+    sys_log_level = INFO
+    default_rowset_type = beta
+    
+
+
+---
+# Source: kube-starrocks/charts/starrocks/templates/feconfigmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-starrocks-fe-cm
+  namespace: default
+  labels:
+    cluster: kube-starrocks
+    app: "fe"
+data:
+  fe.conf: |
+    LOG_DIR = ${STARROCKS_HOME}/log
+    DATE = "$(date +%Y%m%d-%H%M%S)"
+    JAVA_OPTS="-Dlog4j2.formatMsgNoLookups=true -Xmx8192m -XX:+UseG1GC -Xlog:gc*:${LOG_DIR}/fe.gc.log.$DATE:time"
+    http_port = 8030
+    rpc_port = 9020
+    query_port = 9030
+    edit_log_port = 9010
+    mysql_service_nio_enabled = true
+    sys_log_level = INFO
+    # When shutting down FE, it will wait for min_graceful_exit_time_second seconds before refusing new requests. If you
+    # want to ensure that queries, writes, and other operations complete smoothly, you need to ensure that the time it
+    # takes for the Pod to become Not Ready is less than min_graceful_exit_time_second. The default Pod configuration is
+    # probe.FailureThreshold = 3, probe.PeriodSeconds = 5, so in the worst case, the Pod will have (3+1)*5 = 20s to
+    # transition to Node Not Ready state. Since the default value of min_graceful_exit_time_second is 15, we change it to a larger value.
+    # Note: StarRocks version must be greater than or equal to 3.4.2 to support this configuration, otherwise it will not take effect.
+    min_graceful_exit_time_second = 25
+    
+
+---
+# Source: kube-starrocks/charts/operator/templates/clusterrole.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kube-starrocks-operator
+  labels:
+    app: kube-starrocks-operator
+rules:
+- apiGroups:
+  - apps
+  resources:
+  - deployments
+  - statefulsets
+  verbs:
+  - '*'
+- apiGroups:
+  - autoscaling
+  resources:
+  - horizontalpodautoscalers
+  verbs:
+  - '*'
+- apiGroups:
+  - batch
+  resources:
+  - cronjobs
+  verbs:
+  - '*'
+- apiGroups:
+  - ""
+  resources:
+  - configmaps
+  - serviceaccounts
+  - services
+  verbs:
+  - '*'
+- apiGroups:
+  - ""
+  resources:
+  - endpoints
+  - pods
+  - secrets
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - starrocks.com
+  resources:
+  - starrocksclusters
+  - starrockswarehouses
+  verbs:
+  - '*'
+# when deploying to OpenShift, the following permission is also necessary
+- apiGroups:
+  - starrocks.com
+  resources:
+  - starrocksclusters/finalizers
+  - starrockswarehouses/finalizers
+  verbs:
+  - update
+- apiGroups:
+  - starrocks.com
+  resources:
+  - starrocksclusters/status
+  - starrockswarehouses/status
+  verbs:
+  - get
+  - patch
+  - update
+
+---
+# Source: kube-starrocks/charts/operator/templates/clusterrolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kube-starrocks-operator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kube-starrocks-operator
+subjects:
+- kind: ServiceAccount
+  name: starrocks
+  namespace: default
+
+---
+# Source: kube-starrocks/charts/operator/templates/leader-election-role.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: cn-leader-election-role
+  namespace: default
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - configmaps
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - coordination.k8s.io
+  resources:
+  - leases
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - ""
+  resources:
+  - events
+  verbs:
+  - create
+  - patch
+---
+# Source: kube-starrocks/charts/operator/templates/leader-election-role-binding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cn-leader-election-rolebinding
+  namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: cn-leader-election-role
+subjects:
+- kind: ServiceAccount
+  name: starrocks
+  namespace: default
+
+---
+# Source: kube-starrocks/charts/operator/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kube-starrocks-operator
+  namespace: default
+  labels:
+    app: kube-starrocks-operator
+spec:
+  selector:
+    matchLabels:
+      app: kube-starrocks-operator
+  replicas: 1
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/default-container: manager
+      labels:
+        app: kube-starrocks-operator
+        version: 1.11.8
+    spec:
+      automountServiceAccountToken: true
+      containers:
+      - command:
+        - /sroperator
+        args:
+        - --leader-elect
+        - --zap-time-encoding=iso8601
+        - --zap-encoder=console
+        - --volume-name-with-hash=true
+        - --fe-ssl-mode=PREFERRED
+        env:
+        - name: TZ
+          value: Asia/Shanghai
+        image: "starrocks/operator:v1.11.8"
+        imagePullPolicy: Always
+        name: manager
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8081
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 8081
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        # More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+        resources:
+          limits:
+            cpu: 500m
+            memory: 800Mi
+          requests:
+            cpu: 500m
+            memory: 400Mi
+      serviceAccountName: starrocks
+      terminationGracePeriodSeconds: 10
+
+---
+# Source: kube-starrocks/charts/starrocks/templates/starrockscluster.yaml
+apiVersion: starrocks.com/v1
+kind: StarRocksCluster
+metadata:
+  name: kube-starrocks
+  namespace: default
+  labels:
+    cluster: kube-starrocks
+    app.kubernetes.io/instance: kube-starrocks
+    app.kubernetes.io/managed-by: Helm
+spec:
+  starRocksFeSpec:
+    image: "starrocks/fe-ubuntu:4.1-latest"
+    replicas: 1
+    imagePullPolicy: IfNotPresent
+    requests:
+      cpu: 4
+      memory: 4Gi
+    limits:
+      cpu: 8
+      memory: 8Gi
+    service:
+      type: ClusterIP
+    annotations:
+      app.starrocks.io/fe-config-hash: "fa8499a9"
+    runAsNonRoot: false
+    feEnvVars:
+      - name: TZ
+        value: Asia/Shanghai
+    terminationGracePeriodSeconds: 120
+    minReadySeconds: 0
+    podManagementPolicy: Parallel
+    configMapInfo:
+      configMapName: kube-starrocks-fe-cm
+      resolveKey: fe.conf
+  starRocksBeSpec:
+    image: "starrocks/be-ubuntu:4.1-latest"
+    replicas: 1
+    imagePullPolicy: IfNotPresent
+    requests:
+      cpu: 4
+      memory: 4Gi
+    limits:
+      cpu: 8
+      memory: 8Gi
+    service:
+      type: ClusterIP
+    annotations:
+      app.starrocks.io/be-config-hash: "951886d3"
+    runAsNonRoot: false
+    beEnvVars:
+      - name: TZ
+        value: Asia/Shanghai
+    terminationGracePeriodSeconds: 120
+    minReadySeconds: 0
+    podManagementPolicy: Parallel
+    configMapInfo:
+      configMapName: kube-starrocks-be-cm
+      resolveKey: be.conf

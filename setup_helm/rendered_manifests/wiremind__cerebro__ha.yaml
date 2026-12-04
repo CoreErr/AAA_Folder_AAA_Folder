@@ -1,0 +1,197 @@
+---
+# Source: cerebro/templates/secret-app.yaml
+apiVersion: v1
+kind: Secret
+type: Opaque
+metadata:
+  name: cerebro-app
+  labels:
+    app: cerebro
+    chart: cerebro-2.4.0
+    release: cerebro
+    heritage: Helm
+stringData:
+  application.conf: |-
+    secret = ${?CEREBRO_COOKIE_SECRET}
+    play.ws.ssl.loose.acceptAnyCertificate = false
+
+    basePath = "/"
+
+    pidfile.path = /dev/null
+
+    rest.history.size = 50
+
+    data.path = "/var/db/cerebro/cerebro.db"
+
+    es = {
+      gzip = true
+    }
+
+    auth = {
+      # either basic or ldap
+      type: ${?AUTH_TYPE}
+      settings {
+        # LDAP
+        url = ${?LDAP_URL}
+        base-dn = ${?LDAP_BASE_DN}
+        method = ${?LDAP_METHOD}
+        user-template = ${?LDAP_USER_TEMPLATE}
+        bind-dn = ${?LDAP_BIND_DN}
+        bind-pw = ${?LDAP_BIND_PWD}
+        group-search {
+          base-dn = ${?LDAP_GROUP_BASE_DN}
+          user-attr = ${?LDAP_USER_ATTR}
+          user-attr-template = ${?LDAP_USER_ATTR_TEMPLATE}
+          group = ${?LDAP_GROUP}
+        }
+
+        # Basic auth
+        username = ${?BASIC_AUTH_USER}
+        password = ${?BASIC_AUTH_PWD}
+      }
+    }
+
+    hosts = [
+    ]
+---
+# Source: cerebro/templates/secret-vars.yaml
+apiVersion: v1
+kind: Secret
+type: Opaque
+metadata:
+  name: cerebro-vars
+  labels:
+    app: cerebro
+    chart: cerebro-2.4.0
+    release: cerebro
+    heritage: Helm
+data:
+  CEREBRO_COOKIE_SECRET: "bHR5RDBTRmJDZjdORmRZUWEwYVVwRURTRlFTRXJQZ0M5QnlKR2NTZ01kZHQwZ2FXb1Zoa21COVlCc1hkQXZmSw=="
+
+---
+# Source: cerebro/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cerebro
+  labels:
+    app: cerebro
+    chart: cerebro-2.4.0
+    release: cerebro
+    heritage: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app: cerebro
+    release: cerebro
+
+---
+# Source: cerebro/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cerebro
+  labels:
+    app: cerebro
+    chart: cerebro-2.4.0
+    release: cerebro
+    heritage: Helm
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: cerebro
+      release: cerebro
+  template:
+    metadata:
+      labels:
+        app: cerebro
+        release: cerebro
+      annotations:
+        checksum/config: ffc7b3b8d0f7d7537fc748bca0e27a8a10a0911934b79692718e6a2c71bd7f24
+    spec:
+      serviceAccountName: default
+      securityContext:
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: cerebro
+          image: "lmenezes/cerebro:0.9.4"
+          imagePullPolicy: IfNotPresent
+          args: ["-Dconfig.file=/etc/cerebro/application.conf"]
+          ports:
+            - name: http
+              containerPort: 9000
+              protocol: TCP
+          volumeMounts:
+            - name: db
+              mountPath: /var/db/cerebro
+            - name: config
+              mountPath: /etc/cerebro
+            - name: logs
+              mountPath: /opt/cerebro/logs/
+            - name: tmp
+              mountPath: /tmp
+          envFrom:
+            - secretRef:
+                name: cerebro-vars
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 60
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+          resources:
+            {}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+      volumes:
+        - name: db
+          emptyDir: {}
+        - name: logs
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: config
+          secret:
+            secretName: cerebro-app
+
+---
+# Source: cerebro/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cerebro
+  labels:
+    app: cerebro
+    chart: cerebro-2.4.0
+    release: cerebro
+    heritage: Helm
+spec:
+  rules:
+    - host: chart-example.local
+      http:
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: cerebro
+                port:
+                  name: http

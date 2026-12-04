@@ -1,0 +1,252 @@
+---
+# Source: k8tz/templates/namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: k8tz
+  labels:
+    k8tz.io/controller-namespace: "true"
+    helm.sh/chart: k8tz-0.22.0
+    app.kubernetes.io/name: k8tz
+    app.kubernetes.io/instance: k8tz
+    app.kubernetes.io/version: "0.22.0"
+    app.kubernetes.io/managed-by: Helm
+
+---
+# Source: k8tz/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: k8tz
+  namespace: k8tz
+  labels:
+    helm.sh/chart: k8tz-0.22.0
+    app.kubernetes.io/name: k8tz
+    app.kubernetes.io/instance: k8tz
+    app.kubernetes.io/version: "0.22.0"
+    app.kubernetes.io/managed-by: Helm
+
+---
+# Source: k8tz/templates/admission-webhook.yaml
+apiVersion: v1
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURFekNDQWZ1Z0F3SUJBZ0lRTHVtWGZmUVFMR0dEM0dMcW9nY3A1akFOQmdrcWhraUc5dzBCQVFzRkFEQVkKTVJZd0ZBWURWUVFERXcxck9IUjZMbXM0ZEhvdWMzWmpNQjRYRFRJMk1USXdOREV5TkRneU5sb1hEVFF3TVRJdwpOREV5TkRneU5sb3dHREVXTUJRR0ExVUVBeE1OYXpoMGVpNXJPSFI2TG5OMll6Q0NBU0l3RFFZSktvWklodmNOCkFRRUJCUUFEZ2dFUEFEQ0NBUW9DZ2dFQkFMSzRXbkJod0pSQjFtaDdSUjVIVXRhOVVyWDJPNkpJNGJqYVlTU20KK2F2MkFYVjZaL0ZPdlBIcmNVV3ZqTW43YXphVU1SSXBweVp0cEtHVVJYZ2lUWGsvaWluK3FJcEh6KzRSNGZHbwpxK1Rub2xVc2VURzFqOHl5T3BFcnNzamY1enJMZVRuVHFaQ2xobWZwMm5TcThFcjYxT01tK3lIWjBpb1BmVm1ICjdCYXNkYjBWdHVidHNkYkJkRktveHNXeEZCNWorTEVZemExQW94SmsxeDVaRGtpUXdKbWF0a0ZjUDNveGU5ZXkKbVBBY0JrNlRPWjdoc1ZQK01hZ3dTaHdIK0ZOSmk1Tm9scE9KQXlZVmV0QnpLN2xLS0ZOYTZDNDVIb0d5bURTUgoreE1YanFadlkzOE1VWVR5c1ZjTGZHdEthR1ZCd1F2d21zYldEK3M3eEZxSlpDa0NBd0VBQWFOWk1GY3dEZ1lEClZSMFBBUUgvQkFRREFnV2dNQjBHQTFVZEpRUVdNQlFHQ0NzR0FRVUZCd01CQmdnckJnRUZCUWNEQWpBTUJnTlYKSFJNQkFmOEVBakFBTUJnR0ExVWRFUVFSTUErQ0RXczRkSG91YXpoMGVpNXpkbU13RFFZSktvWklodmNOQVFFTApCUUFEZ2dFQkFIT0tNNEZmV0d3L2ZaaGRSdlBYS3A1UmkzQnpaaFQyamlld2wxYzhSMXZWajNNUE1ZVHZUSkdQClg5WkkxT0JPS0JrUjB4c29hWDRkYjRya1luOGswUHVkRkc4a2gzOVp6MmFPM1p3Yml3ZlJ3MHZMYm96MGRwMHQKbWlPRDJycWFiY29DRGxmZklqdzR0eHU2UUJvY0taTFB3QmJKQ2pXVk5ja0RSN3Q2T25sY2hLOWpRREhkMy9JTQp4K0R0YnN4R0tyeUdqQTdQZlRGTzJrWWVQcllIaStYSjdpWU1hYmhhb1k4QWpHRXNybTNReXlHaUg1c3kvWjZzCnEvRk9vZy8wd0pETFJ3cWd5R04zc2tWVDRzb3RWSFh3QzJOR1N1SG1CSVNUQ0JYajFqRGZvbVRFOHVkcmhoMWYKaGRoVEw2eC90ZlFXOC9rQ2QyQW5pN3dwK2JSYkpndz0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQ==
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFb2dJQkFBS0NBUUVBc3JoYWNHSEFsRUhXYUh0RkhrZFMxcjFTdGZZN29ramh1TnBoSktiNXEvWUJkWHBuCjhVNjg4ZXR4UmErTXlmdHJOcFF4RWltbkptMmtvWlJGZUNKTmVUK0tLZjZvaWtmUDdoSGg4YWlyNU9laVZTeDUKTWJXUHpMSTZrU3V5eU4vbk9zdDVPZE9wa0tXR1orbmFkS3J3U3ZyVTR5YjdJZG5TS2c5OVdZZnNGcXgxdlJXMgo1dTJ4MXNGMFVxakd4YkVVSG1QNHNSak5yVUNqRW1UWEhsa09TSkRBbVpxMlFWdy9lakY3MTdLWThCd0dUcE01Cm51R3hVLzR4cURCS0hBZjRVMG1MazJpV2s0a0RKaFY2MEhNcnVVb29VMXJvTGprZWdiS1lOSkg3RXhlT3BtOWoKZnd4UmhQS3hWd3Q4YTBwb1pVSEJDL0NheHRZUDZ6dkVXb2xrS1FJREFRQUJBb0lCQUN0cVZtb0RqU1ZXNHcrSgpsbzVXOUR3L1RLYndkS2NsUGxSS0ZKd3pSZWFzd2NqNG5lU0VaS2orTVl1a3JEWnE4YTRXRE4rbEo3cFJtMU0zCk1qTVBYak9zcUZNd1RtQWROdGxXRmNXL1hGYWtvSTVCV2dXbDNoTnpYbi9pbGpGdkZ2eDA3bk9LUkNCajNZVkQKelhKWERqMmd0bk9pQmhMQWwrbm96bUlmLzAyNFdoRVRRZVFZeGpsZUt2aGZCSWxxT3R3NWZmOEwyTm14aDJxMgppc05YZW9udGJON3AxRHFIeVE0eDBhdjJ0OGRReHNiNDlWTHMvY3g2MjJvSFdMWnQ4amEvNVFhOHNNQkVQZzVECnJBbUdleDY5YXNvY1RsYlpkV2NQMTdlamt1MkxNdkVBR0ZiMXo3Y0NjVVMrSmdYYStTV0kxbjNOQlJPNzFxNk4KNTIxQyt1c0NnWUVBd2xtZHJOQ00wZ0hqeWJWZVB2dXNNQWNhUmJ5LzdzYTMwYzZ2WUc5aCtOZE9Za01ERzhmdQo1V2wzZEl1ODJrOVN3ZlY1Z1BHeWpydGwrYWpZYndTQXFYQlN3bCtaL0pkd2JDRzdiNktyRUVtNm1BMEZxS0RnCmltNllIcFZJMW9SUmZJNEtkSkFVbzU3QkRheHdML05xZFp6S3pzV3VTVjM1bE1Kd1hPMk90eGNDZ1lFQTYybCsKWUJ2eWk0VzIza2RMeVVCaEFoN3p5L00zVGpxaVhkcnN3MFFOMk1aRUpnbCtjYkt0N1dQQjJvQnFFaDFHbjlheQpYd0pCL2tXazJlaGlpNHBMMTZhbmxIbHAxa2JxZWNKdncwUXdUNFBZVVF4U3Y2WnZGQU9WRm4xc3dDdEU3dXJVCno5Rm05UmlIakx2SUF6dDRnYUR5MDFPU3NnRnBuNjJ6bVJnRnhyOENnWUJwaDhQSVRNM0tVdUJmYks0cVFQbzAKY2diZ0N5ZWsvaDVlUEg2YVBLRFVRQVQ5OGlsRDhvSlQ2N3JEZkFVbC9hQ1FWVHlPdWE4ZE5jQ2ZtZ0U3OXhQdAo3V0hpellxTno2VnA4YjhYVlJyU0UxYlFyWEYvS1N3RHZ4MjJyWlVKZG52UXlFZ0JGeU05M1R3eXNvbVFYL3BVCnRyaWhJbElLNEk1ZktsMWMrRmxnTFFLQmdCOXdCeUJ1bXdWbTVmVHBNSVcvd3pTMVRYbC9FWE94QU4zbnpwYUYKRUJSUzVlYnVmYVJSYUVpN2ViZmtUa1g5QXVGMW1ueDFvTHFFTW0rblNRRzVoa2RXU2lyWnkvaUJuKzZDdU1vcQo0UWk5WXJYd0gxellyUnpQSGFuVE5pS3pwSkVEYTBnVmZ0cGNYRDIvRmdiWWVrOVZYeGc1b08yRW9zWmdQQXZGCjJYK2hBb0dBVlI4NWFRbi96THhkRDVIQTJyZFh5bEZWcTF6dVhLTi9NbktwaDYrMnlqS3FLWVBBTUh6R2puYnkKcXFUUEFLeThUTlgvY1FCMERXank1RVAxVzlLNis0VGNYNEhUM0hJMW5rR0JqSG1hMHE3NE9oNlVyOWxOOWkxYgpzcHFkd3pWMkZjOGtLdVJ6MWlxcnlTVEMyWE8zUHl4MjBUcEdVdGtZQVV4Nk1NR00zQkU9Ci0tLS0tRU5EIFJTQSBQUklWQVRFIEtFWS0tLS0t
+kind: Secret
+metadata:
+  namespace: k8tz
+  creationTimestamp: null
+  name: k8tz-tls
+  labels:
+    helm.sh/chart: k8tz-0.22.0
+    app.kubernetes.io/name: k8tz
+    app.kubernetes.io/instance: k8tz
+    app.kubernetes.io/version: "0.22.0"
+    app.kubernetes.io/managed-by: Helm
+
+---
+# Source: k8tz/templates/rbac.yaml
+kind: ClusterRole
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: k8tz-role
+  labels:
+    helm.sh/chart: k8tz-0.22.0
+    app.kubernetes.io/name: k8tz
+    app.kubernetes.io/instance: k8tz
+    app.kubernetes.io/version: "0.22.0"
+    app.kubernetes.io/managed-by: Helm
+rules:
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    verbs: ["get"]
+
+---
+# Source: k8tz/templates/rbac.yaml
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: k8tz-role-binding
+  labels:
+    helm.sh/chart: k8tz-0.22.0
+    app.kubernetes.io/name: k8tz
+    app.kubernetes.io/instance: k8tz
+    app.kubernetes.io/version: "0.22.0"
+    app.kubernetes.io/managed-by: Helm
+subjects:
+  - kind: ServiceAccount
+    name: k8tz
+    namespace: k8tz
+roleRef:
+  kind: ClusterRole
+  apiGroup: rbac.authorization.k8s.io
+  name: k8tz-role
+
+---
+# Source: k8tz/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: k8tz
+  namespace: k8tz
+  labels:
+    helm.sh/chart: k8tz-0.22.0
+    app.kubernetes.io/name: k8tz
+    app.kubernetes.io/instance: k8tz
+    app.kubernetes.io/version: "0.22.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 443
+      targetPort: https
+      protocol: TCP
+      name: https
+  selector:
+    app.kubernetes.io/name: k8tz
+    app.kubernetes.io/instance: k8tz
+
+---
+# Source: k8tz/templates/controller.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k8tz
+  namespace: k8tz
+  labels:
+    helm.sh/chart: k8tz-0.22.0
+    app.kubernetes.io/name: k8tz
+    app.kubernetes.io/instance: k8tz
+    app.kubernetes.io/version: "0.22.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: k8tz
+      app.kubernetes.io/instance: k8tz
+  template:
+    metadata:
+      annotations:
+        checksum/config: 3c3cd857b5ea85c10de3384200b6252c22c4844ce8b23f129412f0d4390e0e54
+      labels:
+        app.kubernetes.io/name: k8tz
+        app.kubernetes.io/instance: k8tz
+    spec:
+      volumes:
+      - name: tls
+        secret:
+          secretName: k8tz-tls
+      serviceAccountName: k8tz
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: k8tz
+          args:
+          - "webhook"
+          - "--timezone"
+          - "UTC"
+          - "--injection-strategy"
+          - "initContainer"
+          - "--inject=true"
+          - "--container-name=k8tz"
+          - "--bootstrap-image"
+          - "quay.io/k8tz/k8tz:0.22.0"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          image: "quay.io/k8tz/k8tz:0.22.0"
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: tls
+              mountPath: /run/secrets/tls
+              readOnly: true
+          ports:
+            - name: https
+              containerPort: 8443
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: https
+              scheme: HTTPS
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: https
+              scheme: HTTPS
+          resources:
+            {}
+
+---
+# Source: k8tz/templates/admission-webhook.yaml
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingWebhookConfiguration
+metadata:
+  name: k8tz
+  labels:
+    helm.sh/chart: k8tz-0.22.0
+    app.kubernetes.io/name: k8tz
+    app.kubernetes.io/instance: k8tz
+    app.kubernetes.io/version: "0.22.0"
+    app.kubernetes.io/managed-by: Helm
+webhooks:
+  - name: admission-controller.k8tz.io
+    namespaceSelector:
+      matchExpressions:
+      - key: k8tz.io/controller-namespace
+        operator: NotIn
+        values: ["true"]
+      - key: kubernetes.io/metadata.name
+        operator: NotIn
+        values:
+        - k8tz
+        - kube-system
+    sideEffects: None
+    failurePolicy: Fail
+    admissionReviewVersions: ["v1", "v1beta1"]
+    clientConfig:
+      service:
+        name: k8tz
+        namespace: k8tz
+        path: "/"
+        port: 443
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURFekNDQWZ1Z0F3SUJBZ0lRTHVtWGZmUVFMR0dEM0dMcW9nY3A1akFOQmdrcWhraUc5dzBCQVFzRkFEQVkKTVJZd0ZBWURWUVFERXcxck9IUjZMbXM0ZEhvdWMzWmpNQjRYRFRJMk1USXdOREV5TkRneU5sb1hEVFF3TVRJdwpOREV5TkRneU5sb3dHREVXTUJRR0ExVUVBeE1OYXpoMGVpNXJPSFI2TG5OMll6Q0NBU0l3RFFZSktvWklodmNOCkFRRUJCUUFEZ2dFUEFEQ0NBUW9DZ2dFQkFMSzRXbkJod0pSQjFtaDdSUjVIVXRhOVVyWDJPNkpJNGJqYVlTU20KK2F2MkFYVjZaL0ZPdlBIcmNVV3ZqTW43YXphVU1SSXBweVp0cEtHVVJYZ2lUWGsvaWluK3FJcEh6KzRSNGZHbwpxK1Rub2xVc2VURzFqOHl5T3BFcnNzamY1enJMZVRuVHFaQ2xobWZwMm5TcThFcjYxT01tK3lIWjBpb1BmVm1ICjdCYXNkYjBWdHVidHNkYkJkRktveHNXeEZCNWorTEVZemExQW94SmsxeDVaRGtpUXdKbWF0a0ZjUDNveGU5ZXkKbVBBY0JrNlRPWjdoc1ZQK01hZ3dTaHdIK0ZOSmk1Tm9scE9KQXlZVmV0QnpLN2xLS0ZOYTZDNDVIb0d5bURTUgoreE1YanFadlkzOE1VWVR5c1ZjTGZHdEthR1ZCd1F2d21zYldEK3M3eEZxSlpDa0NBd0VBQWFOWk1GY3dEZ1lEClZSMFBBUUgvQkFRREFnV2dNQjBHQTFVZEpRUVdNQlFHQ0NzR0FRVUZCd01CQmdnckJnRUZCUWNEQWpBTUJnTlYKSFJNQkFmOEVBakFBTUJnR0ExVWRFUVFSTUErQ0RXczRkSG91YXpoMGVpNXpkbU13RFFZSktvWklodmNOQVFFTApCUUFEZ2dFQkFIT0tNNEZmV0d3L2ZaaGRSdlBYS3A1UmkzQnpaaFQyamlld2wxYzhSMXZWajNNUE1ZVHZUSkdQClg5WkkxT0JPS0JrUjB4c29hWDRkYjRya1luOGswUHVkRkc4a2gzOVp6MmFPM1p3Yml3ZlJ3MHZMYm96MGRwMHQKbWlPRDJycWFiY29DRGxmZklqdzR0eHU2UUJvY0taTFB3QmJKQ2pXVk5ja0RSN3Q2T25sY2hLOWpRREhkMy9JTQp4K0R0YnN4R0tyeUdqQTdQZlRGTzJrWWVQcllIaStYSjdpWU1hYmhhb1k4QWpHRXNybTNReXlHaUg1c3kvWjZzCnEvRk9vZy8wd0pETFJ3cWd5R04zc2tWVDRzb3RWSFh3QzJOR1N1SG1CSVNUQ0JYajFqRGZvbVRFOHVkcmhoMWYKaGRoVEw2eC90ZlFXOC9rQ2QyQW5pN3dwK2JSYkpndz0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQ==
+    rules:
+      - operations: [ "CREATE" ]
+        apiGroups: [""]
+        apiVersions: ["v1"]
+        resources: ["pods"]
+      - operations: [ "CREATE" ]
+        apiGroups: ["batch"]
+        apiVersions: ["v1"]
+        resources: ["cronjobs"]
+---
+# Source: k8tz/templates/tests/test-connection.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "k8tz-health-test"
+  namespace: k8tz
+  labels:
+    helm.sh/chart: k8tz-0.22.0
+    app.kubernetes.io/name: k8tz
+    app.kubernetes.io/instance: k8tz
+    app.kubernetes.io/version: "0.22.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    "helm.sh/hook": test
+spec:
+  containers:
+    - name: curl
+      image: curlimages/curl:7.78.0
+      args: ['--insecure', 'https://k8tz:443/health']
+  restartPolicy: Never
+
