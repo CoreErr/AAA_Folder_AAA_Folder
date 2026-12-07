@@ -7,8 +7,6 @@
 rendered Kubernetes YAML
           │
           ↓
-R E S T is pending to do
-
     parser.py
           │
           ↓

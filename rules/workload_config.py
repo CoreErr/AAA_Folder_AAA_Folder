@@ -5,13 +5,15 @@ from rules.base import BaseRule
 
 
 WORKLOAD_KINDS = {"Deployment", "StatefulSet", "DaemonSet", "ReplicaSet"}
+CONFIG_KINDS = {"ConfigMap", "Secret"}
 
 
 class WorkloadConfigConflictRule(BaseRule):
     """
-    Detects broken cross-resource configuration dependencies where a workload
-    references a non-optional ConfigMap or Secret that does not exist in the
-    same namespace in the rendered manifest.
+    Detects broken cross-resource configuration dependencies by traversing
+    outgoing dependency edges from each workload node in the graph and
+    verifying that all required ConfigMap and Secret references resolve
+    to existing resource nodes.
 
     Checked Reference Locations:
       1. containers[].envFrom / initContainers[].envFrom (configMapRef, secretRef)
@@ -28,6 +30,14 @@ class WorkloadConfigConflictRule(BaseRule):
         workloads = self.get_resources(graph, WORKLOAD_KINDS)
 
         for wl in workloads:
+            # Traverse outgoing edges from the workload to find resolved ConfigMaps/Secrets
+            connected_resources = self.get_outgoing(graph, wl.uid)
+            resolved_configs: Set[Tuple[str, str]] = {
+                (res.kind, res.name)
+                for res in connected_resources
+                if res.kind in CONFIG_KINDS
+            }
+
             references = self._extract_config_references(wl)
 
             # Deduplicate identical (kind, name, source_type) findings per workload
@@ -39,9 +49,9 @@ class WorkloadConfigConflictRule(BaseRule):
                     continue
                 seen.add(key)
 
-                target_uid = f"{ref_kind}/{wl.namespace}/{ref_name}"
-
-                if not graph.has_node(target_uid):
+                # If no outgoing edge connects this workload to the target resource node
+                if (ref_kind, ref_name) not in resolved_configs:
+                    target_uid = f"{ref_kind}/{wl.namespace}/{ref_name}"
                     conflicts.append(
                         self.create_conflict(
                             source_resource=wl.uid,

@@ -1,5 +1,5 @@
 import networkx as nx
-from typing import Dict, List
+from typing import Dict, List, Set, Tuple
 from models import K8sResource
 
 
@@ -24,6 +24,51 @@ def _get_pod_template_labels(resource: K8sResource) -> Dict[str, str]:
     return metadata.get("labels") or {}
 
 
+def _extract_workload_config_refs(workload: K8sResource) -> Set[Tuple[str, str]]:
+    """
+    Extracts all (kind, name) pairs of ConfigMaps and Secrets referenced by a workload
+    across envFrom, env[].valueFrom, and volumes[].
+    """
+    refs: Set[Tuple[str, str]] = set()
+    pod_spec = (workload.spec.get("template") or {}).get("spec") or {}
+    all_containers = (pod_spec.get("containers") or []) + (pod_spec.get("initContainers") or [])
+
+    for container in all_containers:
+        # 1. envFrom (configMapRef / secretRef)
+        for env_from in container.get("envFrom") or []:
+            cm_ref = env_from.get("configMapRef")
+            if isinstance(cm_ref, dict) and cm_ref.get("name"):
+                refs.add(("ConfigMap", cm_ref["name"]))
+
+            sec_ref = env_from.get("secretRef")
+            if isinstance(sec_ref, dict) and sec_ref.get("name"):
+                refs.add(("Secret", sec_ref["name"]))
+
+        # 2. env[].valueFrom (configMapKeyRef / secretKeyRef)
+        for env_var in container.get("env") or []:
+            val_from = env_var.get("valueFrom") or {}
+
+            cm_key_ref = val_from.get("configMapKeyRef")
+            if isinstance(cm_key_ref, dict) and cm_key_ref.get("name"):
+                refs.add(("ConfigMap", cm_key_ref["name"]))
+
+            sec_key_ref = val_from.get("secretKeyRef")
+            if isinstance(sec_key_ref, dict) and sec_key_ref.get("name"):
+                refs.add(("Secret", sec_key_ref["name"]))
+
+    # 3. volumes[] (configMap / secret)
+    for vol in pod_spec.get("volumes") or []:
+        cm_vol = vol.get("configMap")
+        if isinstance(cm_vol, dict) and cm_vol.get("name"):
+            refs.add(("ConfigMap", cm_vol["name"]))
+
+        sec_vol = vol.get("secret")
+        if isinstance(sec_vol, dict) and sec_vol.get("secretName"):
+            refs.add(("Secret", sec_vol["secretName"]))
+
+    return refs
+
+
 def build_dependency_graph(resources: List[K8sResource]) -> nx.DiGraph:
     """
     Constructs a directed relational dependency graph (NetworkX DiGraph)
@@ -40,6 +85,7 @@ def build_dependency_graph(resources: List[K8sResource]) -> nx.DiGraph:
       4. Ingress --(routes)--> Service
       5. Workload --(mounts)--> PersistentVolumeClaim
       6. NetworkPolicy --(isolates)--> Deployment / StatefulSet / DaemonSet
+      7. Workload --(uses_config)--> ConfigMap / Secret
     """
     graph = nx.DiGraph()
 
@@ -102,7 +148,7 @@ def build_dependency_graph(resources: List[K8sResource]) -> nx.DiGraph:
                         if graph.has_node(svc_uid):
                             graph.add_edge(res.uid, svc_uid, relation="routes")
 
-        # --- Relationship 5: Workload -> PersistentVolumeClaim (volumes) ---
+        # --- Relationship 5 & 7: Workload -> PVC (mounts) & ConfigMap/Secret (uses_config) ---
         elif res.kind in WORKLOAD_KINDS:
             pod_spec = (res.spec.get("template") or {}).get("spec") or {}
             for vol in pod_spec.get("volumes") or []:
@@ -112,6 +158,11 @@ def build_dependency_graph(resources: List[K8sResource]) -> nx.DiGraph:
                     pvc_uid = f"PersistentVolumeClaim/{res.namespace}/{claim_name}"
                     if graph.has_node(pvc_uid):
                         graph.add_edge(res.uid, pvc_uid, relation="mounts")
+
+            for ref_kind, ref_name in _extract_workload_config_refs(res):
+                cfg_uid = f"{ref_kind}/{res.namespace}/{ref_name}"
+                if graph.has_node(cfg_uid):
+                    graph.add_edge(res.uid, cfg_uid, relation="uses_config")
 
         # --- Relationship 6: NetworkPolicy -> Workloads (spec.podSelector.matchLabels) ---
         elif res.kind == "NetworkPolicy":

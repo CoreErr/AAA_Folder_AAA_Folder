@@ -7,13 +7,14 @@ from rules.base import BaseRule
 class ServiceDeploymentConflictRule(BaseRule):
     """
     Detects operational routing conflicts between a Service and its target
-    workload(s) (Deployment, StatefulSet, DaemonSet, ReplicaSet).
+    workload(s) by traversing outgoing `selects` edges and incoming `routes`
+    edges in the dependency graph.
 
     Conflict Conditions:
-      1. Dangling Selector: Service specifies `spec.selector` labels that match
-         no workload pod template labels in the same namespace.
+      1. Dangling Selector: Service has no outgoing `selects` edges to any
+         workload in the same namespace.
       2. TargetPort Mismatch: Service `targetPort` (numeric or named) does not
-         match any `containerPort` or port `name` exposed by the target workload.
+         match any `containerPort` or port `name` on a connected workload node.
     """
     rule_id = "CR-SVC-DEP-001"
     category = "Service-Workload Routing Conflict"
@@ -33,11 +34,19 @@ class ServiceDeploymentConflictRule(BaseRule):
             if not selector:
                 continue
 
-            # Find all workloads connected via Service --(selects)--> Workload
+            # Traverse outgoing edges: Service --(selects)--> Workload
             matched_workloads = self.get_outgoing(graph, svc.uid, relation="selects")
 
-            # Check 1: Dangling Service Selector (matches 0 workloads)
+            # Traverse incoming edges: Ingress --(routes)--> Service (multi-hop context)
+            upstream_ingresses = self.get_incoming(graph, svc.uid, relation="routes")
+            ingress_uids = [ing.uid for ing in upstream_ingresses]
+
+            # Check 1: Dangling Service Selector (0 outgoing `selects` edges)
             if not matched_workloads:
+                exposure_note = (
+                    f" Also exposed externally via Ingress: {', '.join(ingress_uids)}."
+                    if ingress_uids else ""
+                )
                 conflicts.append(
                     self.create_conflict(
                         source_resource=svc.uid,
@@ -46,21 +55,22 @@ class ServiceDeploymentConflictRule(BaseRule):
                         description=(
                             f"Service '{svc.name}' defines selector {selector}, which matches "
                             f"zero workloads in namespace '{svc.namespace}'. Traffic routed to "
-                            f"this Service will fail with no available endpoints."
+                            f"this Service will fail with no available endpoints.{exposure_note}"
                         ),
                         severity="HIGH",
                         details={
                             "issue_type": "DANGLING_SELECTOR",
-                            "service_selector": selector
+                            "service_selector": selector,
+                            "exposed_via_ingresses": ingress_uids,
                         }
                     )
                 )
                 continue
 
-            # Check 2: TargetPort consistency against each matched workload
+            # Check 2: TargetPort consistency across every traversed workload node
             svc_ports = svc.spec.get("ports") or []
             for workload in matched_workloads:
-                port_conflicts = self._check_ports(svc, workload, svc_ports)
+                port_conflicts = self._check_ports(svc, workload, svc_ports, ingress_uids)
                 conflicts.extend(port_conflicts)
 
         return conflicts
@@ -69,7 +79,8 @@ class ServiceDeploymentConflictRule(BaseRule):
         self,
         svc: K8sResource,
         workload: K8sResource,
-        svc_ports: List[dict]
+        svc_ports: List[dict],
+        ingress_uids: List[str]
     ) -> List[Conflict]:
         """
         Verifies that every Service port's `targetPort` maps to a valid
@@ -78,14 +89,12 @@ class ServiceDeploymentConflictRule(BaseRule):
         conflicts: List[Conflict] = []
         exposed_numbers, exposed_names = self._get_workload_ports(workload)
 
-        # If the workload declares no containerPorts at all, skip strict port matching
-        # (Kubernetes still permits routing to an undeclared port if the process listens on it)
+        # Skip strict port matching if the workload declares no containerPorts
         if not exposed_numbers and not exposed_names:
             return conflicts
 
         for port_entry in svc_ports:
             svc_port = port_entry.get("port")
-            # Kubernetes defaults targetPort to port if omitted
             target_port: Union[int, str, None] = port_entry.get("targetPort", svc_port)
             protocol = (port_entry.get("protocol") or "TCP").upper()
 
@@ -96,13 +105,16 @@ class ServiceDeploymentConflictRule(BaseRule):
             if isinstance(target_port, int):
                 matched = (target_port, protocol) in exposed_numbers
             elif isinstance(target_port, str):
-                # Handle numeric strings like "8080" vs named ports like "http"
                 if target_port.isdigit():
                     matched = (int(target_port), protocol) in exposed_numbers
                 else:
                     matched = (target_port, protocol) in exposed_names
 
             if not matched:
+                exposure_note = (
+                    f" External traffic from {', '.join(ingress_uids)} is affected."
+                    if ingress_uids else ""
+                )
                 conflicts.append(
                     self.create_conflict(
                         source_resource=svc.uid,
@@ -111,7 +123,7 @@ class ServiceDeploymentConflictRule(BaseRule):
                         description=(
                             f"Service '{svc.name}' routes port {svc_port}/{protocol} to "
                             f"targetPort='{target_port}', which is not exposed by any container "
-                            f"in {workload.kind} '{workload.name}'."
+                            f"in {workload.kind} '{workload.name}'.{exposure_note}"
                         ),
                         severity="HIGH",
                         details={
@@ -119,6 +131,7 @@ class ServiceDeploymentConflictRule(BaseRule):
                             "service_port": svc_port,
                             "target_port": target_port,
                             "protocol": protocol,
+                            "exposed_via_ingresses": ingress_uids,
                             "workload_exposed_ports": sorted(
                                 [f"{p}/{proto}" for p, proto in exposed_numbers]
                                 + [f"{n}/{proto}" for n, proto in exposed_names]

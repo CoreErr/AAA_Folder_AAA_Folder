@@ -7,11 +7,11 @@ from rules.base import BaseRule
 class IngressServiceConflictRule(BaseRule):
     """
     Detects operational routing conflicts between an Ingress and its target
-    backend Service(s).
+    backend Service(s) by traversing outgoing `routes` edges in the dependency graph.
 
     Conflict Conditions:
-      1. Missing Backend Service: Ingress references a Service name that does
-         not exist in the same namespace in the rendered manifest.
+      1. Missing Backend Service: Ingress references a Service name that has no
+         matching outgoing `routes` edge in the same namespace.
       2. Backend Port Mismatch: Ingress routes traffic to a Service port
          number or port name that is not defined in `Service.spec.ports[]`.
     """
@@ -25,13 +25,22 @@ class IngressServiceConflictRule(BaseRule):
         ingresses = self.get_resources(graph, "Ingress")
 
         for ingress in ingresses:
+            # Traverse outgoing edges: Ingress --(routes)--> Service
+            connected_services = self.get_outgoing(graph, ingress.uid, relation="routes")
+            routed_services: Dict[str, K8sResource] = {
+                svc.name: svc
+                for svc in connected_services
+                if svc.kind == "Service"
+            }
+
             backend_refs = self._extract_backend_refs(ingress)
 
             for svc_name, backend_port, route_context in backend_refs:
-                target_svc_uid = f"Service/{ingress.namespace}/{svc_name}"
+                target_svc = routed_services.get(svc_name)
 
-                # Check 1: Does the target Service node exist in the graph?
-                if not graph.has_node(target_svc_uid):
+                # Check 1: No outgoing `routes` edge connects to this backend Service
+                if target_svc is None:
+                    target_svc_uid = f"Service/{ingress.namespace}/{svc_name}"
                     conflicts.append(
                         self.create_conflict(
                             source_resource=ingress.uid,
@@ -53,9 +62,8 @@ class IngressServiceConflictRule(BaseRule):
                     )
                     continue
 
-                # Check 2: If Service exists and Ingress specifies a port, validate port match
-                target_svc: Optional[K8sResource] = graph.nodes[target_svc_uid].get("resource")
-                if target_svc and backend_port is not None:
+                # Check 2: Validate port match against the traversed Service node
+                if backend_port is not None:
                     if not self._service_exposes_port(target_svc, backend_port):
                         exposed = self._format_service_ports(target_svc)
                         conflicts.append(
