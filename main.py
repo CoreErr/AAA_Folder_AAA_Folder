@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+from visualize import visualize_single_manifest
+from visualize_all_manifests import generate_visualizations
+
 import json
 from collections import Counter
 from pathlib import Path
@@ -11,6 +16,8 @@ from rules.ingress_service import check_ingress_service_conflicts
 from rules.workload_config import check_workload_config_conflicts
 from models import AnalysisReport
 
+input_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("setup_helm/single_manifest")
+output_json = Path("evaluation_results.json")
 
 def analyze_rendered_chart(yaml_file_path: Path) -> AnalysisReport:
     """
@@ -50,7 +57,12 @@ def analyze_rendered_chart(yaml_file_path: Path) -> AnalysisReport:
 
 
 def main():
-    rendered_dir = Path("setup_helm/rendered_manifests")
+    # 1. Default to 'setup_helm/single_manifest' for end-users, or accept a custom folder via CLI
+    rendered_dir = (
+        Path(sys.argv[1])
+        if len(sys.argv) > 1
+        else Path("setup_helm/single_manifest")
+    )
 
     if not rendered_dir.exists():
         print(f"Error: Directory not found: {rendered_dir}")
@@ -107,6 +119,24 @@ def main():
         json.dump(output_payload, f, indent=2)
 
     print(f"\nAnalysis complete. Exported results to {output_path.resolve()}")
+
+    # STEP 6: Automatically launch the right visualizer based on manifest count
+    if not all_reports:
+        return
+
+    if len(all_reports) == 1:
+        visualize_single_manifest(
+            results_file=output_path,
+            output_html="manifest_report.html",
+            open_browser=True
+        )
+    else:
+        generate_visualizations(
+            results_file=output_path,
+            output_dir="presentation_assets",
+            open_browser=True
+        )
+
 
 
 if __name__ == "__main__":

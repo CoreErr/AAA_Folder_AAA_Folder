@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manifest Debug Audit: elastic__filebeat__default</title>
+<style>
+    :root {
+        --bg: #0b1120; --surface: #131c31; --card: #1e293b; --border: #334155;
+        --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
+        --high: #ef4444; --med: #f59e0b; --pass: #10b981;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 28px; }
+    .container { max-width: 1180px; margin: 0 auto; }
+    .top-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .eyebrow { color: var(--accent); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+    h1 { margin: 0 0 6px 0; font-size: 1.55rem; word-break: break-all; }
+    .file-path { color: var(--muted); font-family: monospace; font-size: 0.83rem; }
+    .header-status { padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 0.88rem; }
+    .header-status.fail { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .header-status.pass { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .kpi-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.8rem; font-weight: 700; margin-top: 6px; color: var(--text); }
+    .kpi-val.danger { color: var(--high); }
+    .kpi-val.warn { color: var(--med); }
+    .kpi-val.good { color: var(--pass); }
+
+    .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .section-header h2 { margin: 0; font-size: 1.12rem; }
+    .hint { color: var(--muted); font-size: 0.84rem; }
+    .svg-wrapper { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
+
+    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+    input[type="text"], select {
+        background: var(--surface); border: 1px solid var(--border); color: var(--text);
+        padding: 9px 12px; border-radius: 8px; font-size: 0.9rem;
+    }
+    input[type="text"] { flex: 1; min-width: 240px; }
+    .btn-reset { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; padding: 9px 14px; border-radius: 8px; cursor: pointer; }
+    .count-label { color: var(--muted); font-size: 0.86rem; margin-left: auto; }
+
+    .conflict-card {
+        background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--high);
+        border-radius: 10px; padding: 20px; margin-bottom: 18px; transition: box-shadow 0.25s ease;
+    }
+    .conflict-card.sev-medium { border-left-color: var(--med); }
+    .conflict-card.flash { box-shadow: 0 0 0 2px var(--accent); }
+    .card-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .badge { padding: 3px 9px; border-radius: 4px; font-size: 0.75rem; font-weight: 800; }
+    .badge-high { background: var(--high); color: #fff; }
+    .badge-medium { background: var(--med); color: #0f172a; }
+    .rule-id { font-family: monospace; font-weight: 700; color: var(--accent); font-size: 0.95rem; }
+    .category { font-weight: 600; color: var(--text); }
+    .subtype-tag { background: #1e293b; border: 1px solid var(--border); color: #cbd5e1; padding: 2px 8px; border-radius: 4px; font-family: monospace; font-size: 0.76rem; }
+    .line-badge { background: rgba(239,68,68,0.22); border: 1px solid rgba(239,68,68,0.5); color: #fca5a5; padding: 2px 8px; border-radius: 4px; font-family: monospace; font-size: 0.78rem; font-weight: 700; }
+
+    .edge-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #0f172a; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; }
+    .node-pill { display: flex; flex-direction: column; gap: 4px; }
+    .node-pill span { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .node-pill code { font-size: 0.88rem; color: #e2e8f0; }
+    .edge-arrow { color: var(--high); font-size: 1.3rem; font-weight: bold; }
+
+    .trace-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .trace-item { background: #0b1120; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .trace-label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+    .trace-code { color: #38bdf8; font-size: 0.84rem; word-break: break-all; }
+    .trace-val { color: #fca5a5; font-size: 0.84rem; word-break: break-all; }
+
+    .desc { margin: 0 0 14px 0; color: #cbd5e1; line-height: 1.5; font-size: 0.94rem; }
+
+    .snippets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .snippet-box { background: #090d16; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .snippet-header { background: #162032; padding: 7px 12px; font-size: 0.8rem; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .code-block { padding: 8px 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; overflow-x: auto; }
+    .code-line { display: flex; padding: 1px 12px; white-space: pre; color: #94a3b8; }
+    .code-line.err-line { background: rgba(239,68,68,0.22); color: #ffffff; font-weight: 600; border-left: 3px solid var(--high); }
+    .ln { width: 42px; color: #64748b; user-select: none; flex-shrink: 0; }
+    .err-line .ln { color: #fca5a5; }
+    .marker { width: 16px; color: var(--high); font-weight: bold; flex-shrink: 0; }
+
+    .fix-box { background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.25); color: #bae6fd; padding: 10px 14px; border-radius: 6px; font-size: 0.88rem; margin-bottom: 10px; }
+    .patch-box { background: #090d16; border: 1px solid rgba(16,185,129,0.35); border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+    .patch-header { background: rgba(16,185,129,0.14); color: #6ee7b7; padding: 6px 12px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; }
+    .patch-box pre { margin: 0; padding: 12px; font-size: 0.83rem; color: #d1fae5; overflow-x: auto; }
+
+    .raw-details summary { cursor: pointer; color: var(--muted); font-size: 0.83rem; user-select: none; }
+    .raw-details pre { background: #0b1120; border: 1px solid var(--border); padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 0.82rem; color: #94a3b8; margin-top: 8px; }
+
+    .clean-banner { display: flex; align-items: center; gap: 18px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.35); border-radius: 12px; padding: 24px; }
+    .clean-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--pass); color: #0b1120; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; flex-shrink: 0; }
+    .clean-banner h3 { margin: 0 0 4px 0; color: #6ee7b7; }
+    .clean-banner p { margin: 0; color: #cbd5e1; font-size: 0.93rem; }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="top-header">
+        <div>
+            <div class="eyebrow">Kubernetes Cross-Resource Static Analyzer &bull; Line-Level Debug Report</div>
+            <h1>elastic__filebeat__default</h1>
+            <div class="file-path">Source: D:\AAA_Projects\AAA_Folder\setup_helm\single_manifest\elastic__filebeat__default.yaml</div>
+        </div>
+        <span class="header-status fail">FAILED &bull; 3 Conflict(s)</span>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">Parsed Resources</div><div class="kpi-val">7</div></div>
+        <div class="kpi"><div class="kpi-label">Dependency Edges</div><div class="kpi-val">1</div></div>
+        <div class="kpi"><div class="kpi-label">High Severity</div><div class="kpi-val danger">3</div></div>
+        <div class="kpi"><div class="kpi-label">Medium Severity</div><div class="kpi-val good">0</div></div>
+        <div class="kpi"><div class="kpi-label">CRCI Risk Score</div><div class="kpi-val danger">90.00</div></div>
+    </div>
+
+    
+    <div class="section-card">
+        <div class="section-header">
+            <h2>Broken Cross-Resource Dependency Graph</h2>
+            <span class="hint">Click any rule badge on an edge to jump to its exact line number &amp; patch</span>
+        </div>
+        <div class="svg-wrapper">
+            <svg viewBox="0 0 1000 220" width="100%" height="220">
+                <defs>
+                    <marker id="arrow-high" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                        <path d="M0,0 L0,6 L9,3 z" fill="#ef4444" />
+                    </marker>
+                    <marker id="arrow-medium" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                        <path d="M0,0 L0,6 L9,3 z" fill="#f59e0b" />
+                    </marker>
+                </defs>
+                
+            <g class="svg-edge" onclick="highlightConflict(0)" style="cursor:pointer;">
+                <path d="M 404 72.45 C 499 59.45, 494 59.45, 589 72.45"
+                      fill="none" stroke="#ef4444" stroke-width="2.4"
+                      marker-end="url(#arrow-high)" />
+                <rect x="434.5" y="55.3" width="124" height="20" rx="5"
+                      fill="#0f172a" stroke="#ef4444" stroke-width="1.2" />
+                <text x="496.5" y="69.3" text-anchor="middle"
+                      fill="#f8fafc" font-size="11" font-family="monospace" font-weight="bold">CR-WL-CFG-001</text>
+            </g>
+        
+            <g class="svg-edge" onclick="highlightConflict(1)" style="cursor:pointer;">
+                <path d="M 404 81.55 C 499 94.55, 494 94.55, 589 81.55"
+                      fill="none" stroke="#ef4444" stroke-width="2.4"
+                      marker-end="url(#arrow-high)" />
+                <rect x="434.5" y="78.7" width="124" height="20" rx="5"
+                      fill="#0f172a" stroke="#ef4444" stroke-width="1.2" />
+                <text x="496.5" y="92.7" text-anchor="middle"
+                      fill="#f8fafc" font-size="11" font-family="monospace" font-weight="bold">CR-WL-CFG-001</text>
+            </g>
+        
+            <g class="svg-edge" onclick="highlightConflict(2)" style="cursor:pointer;">
+                <path d="M 404 77.0 C 499 77.0, 494 163.0, 589 163.0"
+                      fill="none" stroke="#ef4444" stroke-width="2.4"
+                      marker-end="url(#arrow-high)" />
+                <rect x="434.5" y="110.0" width="124" height="20" rx="5"
+                      fill="#0f172a" stroke="#ef4444" stroke-width="1.2" />
+                <text x="496.5" y="124.0" text-anchor="middle"
+                      fill="#f8fafc" font-size="11" font-family="monospace" font-weight="bold">CR-WL-CFG-001</text>
+            </g>
+        
+                <text x="24" y="24" fill="#38bdf8" font-size="11.5" font-weight="bold" letter-spacing="0.06em">DEPENDENT / SOURCE K8S RESOURCE</text><text x="596" y="24" fill="#fca5a5" font-size="11.5" font-weight="bold" letter-spacing="0.06em">REFERENCED / TARGET K8S RESOURCE</text>
+            <g>
+                <rect x="24" y="46" width="380" height="62" rx="8"
+                      fill="#1e293b" stroke="#38bdf8" stroke-width="1.6" />
+                <title>DaemonSet/default/filebeat-filebeat</title>
+                <text x="38" y="68" fill="#38bdf8" font-size="10.5"
+                      font-family="sans-serif" font-weight="bold" letter-spacing="0.04em">CONSUMER WORKLOAD • DAEMONSET</text>
+                <text x="38" y="90" fill="#f8fafc" font-size="13"
+                      font-family="monospace">default/filebeat-filebeat</text>
+            </g>
+        
+            <g>
+                <rect x="596" y="46" width="380" height="62" rx="8"
+                      fill="#1e293b" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="6,4" />
+                <title>Secret/default/elasticsearch-master-credentials</title>
+                <text x="610" y="68" fill="#fca5a5" font-size="10.5"
+                      font-family="sans-serif" font-weight="bold" letter-spacing="0.04em">MISSING SECRET</text>
+                <text x="610" y="90" fill="#f8fafc" font-size="13"
+                      font-family="monospace">default/elasticsearch-master-credentials</text>
+            </g>
+        
+            <g>
+                <rect x="596" y="132" width="380" height="62" rx="8"
+                      fill="#1e293b" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="6,4" />
+                <title>Secret/default/elasticsearch-master-certs</title>
+                <text x="610" y="154" fill="#fca5a5" font-size="10.5"
+                      font-family="sans-serif" font-weight="bold" letter-spacing="0.04em">MISSING SECRET</text>
+                <text x="610" y="176" fill="#f8fafc" font-size="13"
+                      font-family="monospace">default/elasticsearch-master-certs</text>
+            </g>
+        
+            </svg>
+        </div>
+    </div>
+    
+
+    <div class="section-header">
+        <h2>Line-by-Line Diagnostic Findings &amp; YAML Patches</h2>
+    </div>
+    
+        <div class="filter-bar">
+            <input type="text" id="searchBox" oninput="filterCards()" placeholder="Filter by line number, variable name, resource, or keyword...">
+            <select id="ruleSelect" onchange="filterCards()">
+                <option value="">All Rules (1)</option>
+                <option value="CR-WL-CFG-001">Rule: CR-WL-CFG-001</option>
+            </select>
+            <select id="sevSelect" onchange="filterCards()">
+                <option value="">All Severities</option>
+                <option value="HIGH">Severity: HIGH</option>
+            </select>
+            <button class="btn-reset" onclick="resetFilters()">Reset</button>
+            <span class="count-label" id="visibleLabel">Showing 3 of 3 issues</span>
+        </div>
+        
+    <div id="cardsContainer">
+        
+                <div class="conflict-card sev-high" id="conflict-0"
+                     data-rule="CR-WL-CFG-001" data-severity="HIGH" data-search="cr-wl-cfg-001 workload-configuration dependency conflict daemonset/default/filebeat-filebeat secret/default/elasticsearch-master-credentials daemonset/default/filebeat-filebeat daemonset &amp;#x27;filebeat-filebeat&amp;#x27; references secret &amp;#x27;elasticsearch-master-credentials&amp;#x27; via containers[filebeat].env[elasticsearch_username].secretkeyref, which does not exist in namespace &amp;#x27;default&amp;#x27;. pod startup will fail with createcontainerconfigerror. missing_secret spec.template.spec.volumes[*].secret.secretname / envfrom[*].secretref.name &quot;elasticsearch-master-credentials&quot; (referenced secret does not exist in manifest) line 240">
+                    <div class="card-top">
+                        <span class="badge badge-high">HIGH</span>
+                        <span class="rule-id">CR-WL-CFG-001</span>
+                        <span class="category">Workload-Configuration Dependency Conflict</span>
+                        <span class="subtype-tag">MISSING_SECRET</span>
+                        <span class="line-badge">Line 240</span>
+                    </div>
+
+                    <div class="edge-bar">
+                        <div class="node-pill">
+                            <span>Source Resource <span class="line-badge">Line 240</span></span>
+                            <code>DaemonSet/default/filebeat-filebeat</code>
+                        </div>
+                        <div class="edge-arrow">&xrarr;</div>
+                        <div class="node-pill">
+                            <span>Target Resource </span>
+                            <code>Secret/default/elasticsearch-master-credentials</code>
+                        </div>
+                    </div>
+
+                    <div class="trace-grid">
+                        <div class="trace-item">
+                            <span class="trace-label">Offending YAML Path / Variable</span>
+                            <code class="trace-code">spec.template.spec.volumes[*].secret.secretName / envFrom[*].secretRef.name</code>
+                        </div>
+                        <div class="trace-item">
+                            <span class="trace-label">Evaluated Value / Mismatch</span>
+                            <code class="trace-val">&quot;elasticsearch-master-credentials&quot; (referenced Secret does not exist in manifest)</code>
+                        </div>
+                    </div>
+
+                    <p class="desc">DaemonSet &#x27;filebeat-filebeat&#x27; references Secret &#x27;elasticsearch-master-credentials&#x27; via containers[filebeat].env[ELASTICSEARCH_USERNAME].secretKeyRef, which does not exist in namespace &#x27;default&#x27;. Pod startup will fail with CreateContainerConfigError.</p>
+
+                    <div class="snippets-grid">
+                        
+                <div class="snippet-box">
+                    <div class="snippet-header">Source Context &mdash; <code>DaemonSet/default/filebeat-filebeat</code> (Line 240)</div>
+                    <div class="code-block"><div class="code-line"><span class="ln"> 235</span><span class="marker"> </span><code>              fieldPath: spec.nodeName</code></div><div class="code-line"><span class="ln"> 236</span><span class="marker"> </span><code>        - name: ELASTICSEARCH_USERNAME</code></div><div class="code-line"><span class="ln"> 237</span><span class="marker"> </span><code>          valueFrom:</code></div><div class="code-line"><span class="ln"> 238</span><span class="marker"> </span><code>            secretKeyRef:</code></div><div class="code-line"><span class="ln"> 239</span><span class="marker"> </span><code>              key: username</code></div><div class="code-line err-line"><span class="ln"> 240</span><span class="marker">&gt;</span><code>              name: elasticsearch-master-credentials</code></div><div class="code-line"><span class="ln"> 241</span><span class="marker"> </span><code>        - name: ELASTICSEARCH_PASSWORD</code></div><div class="code-line"><span class="ln"> 242</span><span class="marker"> </span><code>          valueFrom:</code></div><div class="code-line"><span class="ln"> 243</span><span class="marker"> </span><code>            secretKeyRef:</code></div><div class="code-line"><span class="ln"> 244</span><span class="marker"> </span><code>              key: password</code></div><div class="code-line"><span class="ln"> 245</span><span class="marker"> </span><code>              name: elasticsearch-master-credentials</code></div></div>
+                </div>
+                
+                        
+                    </div>
+
+                    <div class="fix-box">
+                        <strong>Root-Cause Fix:</strong> Either define Secret &#x27;elasticsearch-master-credentials&#x27; in this manifest or mark the reference optional: true.
+                    </div>
+
+                    
+                <div class="patch-box">
+                    <div class="patch-header">Suggested YAML Patch</div>
+                    <pre># Option A: Define the missing Secret
+apiVersion: v1
+kind: Secret
+metadata:
+  name: elasticsearch-master-credentials
+type: Opaque
+stringData:
+  REPLACE_KEY: &quot;REPLACE_VAL&quot;
+
+# Option B: Mark optional in DaemonSet/default/filebeat-filebeat (Line 240)
+secretName: elasticsearch-master-credentials
+optional: true</pre>
+                </div>
+                
+
+                    <details class="raw-details">
+                        <summary>Inspect Raw AST / Constraint Metadata</summary>
+                        <pre>{
+  &quot;issue_type&quot;: &quot;MISSING_SECRET&quot;,
+  &quot;missing_kind&quot;: &quot;Secret&quot;,
+  &quot;missing_name&quot;: &quot;elasticsearch-master-credentials&quot;,
+  &quot;reference_location&quot;: &quot;containers[filebeat].env[ELASTICSEARCH_USERNAME].secretKeyRef&quot;
+}</pre>
+                    </details>
+                </div>
+            
+                <div class="conflict-card sev-high" id="conflict-1"
+                     data-rule="CR-WL-CFG-001" data-severity="HIGH" data-search="cr-wl-cfg-001 workload-configuration dependency conflict daemonset/default/filebeat-filebeat secret/default/elasticsearch-master-credentials daemonset/default/filebeat-filebeat daemonset &amp;#x27;filebeat-filebeat&amp;#x27; references secret &amp;#x27;elasticsearch-master-credentials&amp;#x27; via containers[filebeat].env[elasticsearch_password].secretkeyref, which does not exist in namespace &amp;#x27;default&amp;#x27;. pod startup will fail with createcontainerconfigerror. missing_secret spec.template.spec.volumes[*].secret.secretname / envfrom[*].secretref.name &quot;elasticsearch-master-credentials&quot; (referenced secret does not exist in manifest) line 240">
+                    <div class="card-top">
+                        <span class="badge badge-high">HIGH</span>
+                        <span class="rule-id">CR-WL-CFG-001</span>
+                        <span class="category">Workload-Configuration Dependency Conflict</span>
+                        <span class="subtype-tag">MISSING_SECRET</span>
+                        <span class="line-badge">Line 240</span>
+                    </div>
+
+                    <div class="edge-bar">
+                        <div class="node-pill">
+                            <span>Source Resource <span class="line-badge">Line 240</span></span>
+                            <code>DaemonSet/default/filebeat-filebeat</code>
+                        </div>
+                        <div class="edge-arrow">&xrarr;</div>
+                        <div class="node-pill">
+                            <span>Target Resource </span>
+                            <code>Secret/default/elasticsearch-master-credentials</code>
+                        </div>
+                    </div>
+
+                    <div class="trace-grid">
+                        <div class="trace-item">
+                            <span class="trace-label">Offending YAML Path / Variable</span>
+                            <code class="trace-code">spec.template.spec.volumes[*].secret.secretName / envFrom[*].secretRef.name</code>
+                        </div>
+                        <div class="trace-item">
+                            <span class="trace-label">Evaluated Value / Mismatch</span>
+                            <code class="trace-val">&quot;elasticsearch-master-credentials&quot; (referenced Secret does not exist in manifest)</code>
+                        </div>
+                    </div>
+
+                    <p class="desc">DaemonSet &#x27;filebeat-filebeat&#x27; references Secret &#x27;elasticsearch-master-credentials&#x27; via containers[filebeat].env[ELASTICSEARCH_PASSWORD].secretKeyRef, which does not exist in namespace &#x27;default&#x27;. Pod startup will fail with CreateContainerConfigError.</p>
+
+                    <div class="snippets-grid">
+                        
+                <div class="snippet-box">
+                    <div class="snippet-header">Source Context &mdash; <code>DaemonSet/default/filebeat-filebeat</code> (Line 240)</div>
+                    <div class="code-block"><div class="code-line"><span class="ln"> 235</span><span class="marker"> </span><code>              fieldPath: spec.nodeName</code></div><div class="code-line"><span class="ln"> 236</span><span class="marker"> </span><code>        - name: ELASTICSEARCH_USERNAME</code></div><div class="code-line"><span class="ln"> 237</span><span class="marker"> </span><code>          valueFrom:</code></div><div class="code-line"><span class="ln"> 238</span><span class="marker"> </span><code>            secretKeyRef:</code></div><div class="code-line"><span class="ln"> 239</span><span class="marker"> </span><code>              key: username</code></div><div class="code-line err-line"><span class="ln"> 240</span><span class="marker">&gt;</span><code>              name: elasticsearch-master-credentials</code></div><div class="code-line"><span class="ln"> 241</span><span class="marker"> </span><code>        - name: ELASTICSEARCH_PASSWORD</code></div><div class="code-line"><span class="ln"> 242</span><span class="marker"> </span><code>          valueFrom:</code></div><div class="code-line"><span class="ln"> 243</span><span class="marker"> </span><code>            secretKeyRef:</code></div><div class="code-line"><span class="ln"> 244</span><span class="marker"> </span><code>              key: password</code></div><div class="code-line"><span class="ln"> 245</span><span class="marker"> </span><code>              name: elasticsearch-master-credentials</code></div></div>
+                </div>
+                
+                        
+                    </div>
+
+                    <div class="fix-box">
+                        <strong>Root-Cause Fix:</strong> Either define Secret &#x27;elasticsearch-master-credentials&#x27; in this manifest or mark the reference optional: true.
+                    </div>
+
+                    
+                <div class="patch-box">
+                    <div class="patch-header">Suggested YAML Patch</div>
+                    <pre># Option A: Define the missing Secret
+apiVersion: v1
+kind: Secret
+metadata:
+  name: elasticsearch-master-credentials
+type: Opaque
+stringData:
+  REPLACE_KEY: &quot;REPLACE_VAL&quot;
+
+# Option B: Mark optional in DaemonSet/default/filebeat-filebeat (Line 240)
+secretName: elasticsearch-master-credentials
+optional: true</pre>
+                </div>
+                
+
+                    <details class="raw-details">
+                        <summary>Inspect Raw AST / Constraint Metadata</summary>
+                        <pre>{
+  &quot;issue_type&quot;: &quot;MISSING_SECRET&quot;,
+  &quot;missing_kind&quot;: &quot;Secret&quot;,
+  &quot;missing_name&quot;: &quot;elasticsearch-master-credentials&quot;,
+  &quot;reference_location&quot;: &quot;containers[filebeat].env[ELASTICSEARCH_PASSWORD].secretKeyRef&quot;
+}</pre>
+                    </details>
+                </div>
+            
+                <div class="conflict-card sev-high" id="conflict-2"
+                     data-rule="CR-WL-CFG-001" data-severity="HIGH" data-search="cr-wl-cfg-001 workload-configuration dependency conflict daemonset/default/filebeat-filebeat secret/default/elasticsearch-master-certs daemonset/default/filebeat-filebeat daemonset &amp;#x27;filebeat-filebeat&amp;#x27; references secret &amp;#x27;elasticsearch-master-certs&amp;#x27; via volumes[elasticsearch-master-certs].secret, which does not exist in namespace &amp;#x27;default&amp;#x27;. pod startup will fail with createcontainerconfigerror. missing_secret spec.template.spec.volumes[*].secret.secretname / envfrom[*].secretref.name &quot;elasticsearch-master-certs&quot; (referenced secret does not exist in manifest) line 168">
+                    <div class="card-top">
+                        <span class="badge badge-high">HIGH</span>
+                        <span class="rule-id">CR-WL-CFG-001</span>
+                        <span class="category">Workload-Configuration Dependency Conflict</span>
+                        <span class="subtype-tag">MISSING_SECRET</span>
+                        <span class="line-badge">Line 168</span>
+                    </div>
+
+                    <div class="edge-bar">
+                        <div class="node-pill">
+                            <span>Source Resource <span class="line-badge">Line 168</span></span>
+                            <code>DaemonSet/default/filebeat-filebeat</code>
+                        </div>
+                        <div class="edge-arrow">&xrarr;</div>
+                        <div class="node-pill">
+                            <span>Target Resource </span>
+                            <code>Secret/default/elasticsearch-master-certs</code>
+                        </div>
+                    </div>
+
+                    <div class="trace-grid">
+                        <div class="trace-item">
+                            <span class="trace-label">Offending YAML Path / Variable</span>
+                            <code class="trace-code">spec.template.spec.volumes[*].secret.secretName / envFrom[*].secretRef.name</code>
+                        </div>
+                        <div class="trace-item">
+                            <span class="trace-label">Evaluated Value / Mismatch</span>
+                            <code class="trace-val">&quot;elasticsearch-master-certs&quot; (referenced Secret does not exist in manifest)</code>
+                        </div>
+                    </div>
+
+                    <p class="desc">DaemonSet &#x27;filebeat-filebeat&#x27; references Secret &#x27;elasticsearch-master-certs&#x27; via volumes[elasticsearch-master-certs].secret, which does not exist in namespace &#x27;default&#x27;. Pod startup will fail with CreateContainerConfigError.</p>
+
+                    <div class="snippets-grid">
+                        
+                <div class="snippet-box">
+                    <div class="snippet-header">Source Context &mdash; <code>DaemonSet/default/filebeat-filebeat</code> (Line 168)</div>
+                    <div class="code-block"><div class="code-line"><span class="ln"> 163</span><span class="marker"> </span><code>      affinity: </code></div><div class="code-line"><span class="ln"> 164</span><span class="marker"> </span><code>        {}</code></div><div class="code-line"><span class="ln"> 165</span><span class="marker"> </span><code>      serviceAccountName: filebeat-filebeat</code></div><div class="code-line"><span class="ln"> 166</span><span class="marker"> </span><code>      terminationGracePeriodSeconds: 30</code></div><div class="code-line"><span class="ln"> 167</span><span class="marker"> </span><code>      volumes:</code></div><div class="code-line err-line"><span class="ln"> 168</span><span class="marker">&gt;</span><code>      - name: elasticsearch-master-certs</code></div><div class="code-line"><span class="ln"> 169</span><span class="marker"> </span><code>        secret:</code></div><div class="code-line"><span class="ln"> 170</span><span class="marker"> </span><code>          secretName: elasticsearch-master-certs</code></div><div class="code-line"><span class="ln"> 171</span><span class="marker"> </span><code>      - name: filebeat-config</code></div><div class="code-line"><span class="ln"> 172</span><span class="marker"> </span><code>        configMap:</code></div><div class="code-line"><span class="ln"> 173</span><span class="marker"> </span><code>          defaultMode: 0600</code></div></div>
+                </div>
+                
+                        
+                    </div>
+
+                    <div class="fix-box">
+                        <strong>Root-Cause Fix:</strong> Either define Secret &#x27;elasticsearch-master-certs&#x27; in this manifest or mark the reference optional: true.
+                    </div>
+
+                    
+                <div class="patch-box">
+                    <div class="patch-header">Suggested YAML Patch</div>
+                    <pre># Option A: Define the missing Secret
+apiVersion: v1
+kind: Secret
+metadata:
+  name: elasticsearch-master-certs
+type: Opaque
+stringData:
+  REPLACE_KEY: &quot;REPLACE_VAL&quot;
+
+# Option B: Mark optional in DaemonSet/default/filebeat-filebeat (Line 168)
+secretName: elasticsearch-master-certs
+optional: true</pre>
+                </div>
+                
+
+                    <details class="raw-details">
+                        <summary>Inspect Raw AST / Constraint Metadata</summary>
+                        <pre>{
+  &quot;issue_type&quot;: &quot;MISSING_SECRET&quot;,
+  &quot;missing_kind&quot;: &quot;Secret&quot;,
+  &quot;missing_name&quot;: &quot;elasticsearch-master-certs&quot;,
+  &quot;reference_location&quot;: &quot;volumes[elasticsearch-master-certs].secret&quot;
+}</pre>
+                    </details>
+                </div>
+            
+    </div>
+</div>
+<script>
+function highlightConflict(idx) {
+    const el = document.getElementById('conflict-' + idx);
+    if (!el) return;
+    el.style.display = '';
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 1600);
+}
+
+function filterCards() {
+    const q = (document.getElementById('searchBox')?.value || '').toLowerCase().trim();
+    const rule = document.getElementById('ruleSelect')?.value || '';
+    const sev = document.getElementById('sevSelect')?.value || '';
+    const cards = document.querySelectorAll('.conflict-card');
+    let shown = 0;
+
+    cards.forEach(card => {
+        const okText = !q || card.dataset.search.includes(q);
+        const okRule = !rule || card.dataset.rule === rule;
+        const okSev = !sev || card.dataset.severity === sev;
+        const show = okText && okRule && okSev;
+        card.style.display = show ? '' : 'none';
+        if (show) shown++;
+    });
+
+    const lbl = document.getElementById('visibleLabel');
+    if (lbl) lbl.textContent = `Showing ${shown} of ${cards.length} issues`;
+}
+
+function resetFilters() {
+    if (document.getElementById('searchBox')) document.getElementById('searchBox').value = '';
+    if (document.getElementById('ruleSelect')) document.getElementById('ruleSelect').value = '';
+    if (document.getElementById('sevSelect')) document.getElementById('sevSelect').value = '';
+    filterCards();
+}
+</script>
+</body>
+</html>
