@@ -16,8 +16,17 @@ from rules.ingress_service import check_ingress_service_conflicts
 from rules.workload_config import check_workload_config_conflicts
 from models import AnalysisReport
 
-input_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("setup_helm/single_manifest")
-output_json = Path("evaluation_results.json")
+import importlib
+import subprocess
+
+REQUIRED_LIBS = {"yaml": "PyYAML", "networkx": "networkx", "matplotlib": "matplotlib"}
+
+for module_name, pip_name in REQUIRED_LIBS.items():
+    try:
+        importlib.import_module(module_name)
+    except ImportError:
+        print(f"[SETUP] Installing missing dependency: {pip_name}...")
+        subprocess.check_call([sys.executable, "-m", "pip", "install", pip_name])
 
 def analyze_rendered_chart(yaml_file_path: Path) -> AnalysisReport:
     """
@@ -114,30 +123,31 @@ def main():
         "reports": [r.to_dict() for r in all_reports]
     }
 
-    output_path = Path("evaluation_results.json")
+    output_dir = Path("output")
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    output_path = output_dir / "evaluation_results.json"
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(output_payload, f, indent=2)
 
     print(f"\nAnalysis complete. Exported results to {output_path.resolve()}")
 
-    # STEP 6: Automatically launch the right visualizer based on manifest count
     if not all_reports:
         return
 
     if len(all_reports) == 1:
         visualize_single_manifest(
             results_file=output_path,
-            output_html="manifest_report.html",
-            open_browser=True
+            yaml_file=yaml_files[0],
+            output_html=output_dir / "manifest_report.html",
+            open_browser=True,
         )
     else:
         generate_visualizations(
             results_file=output_path,
-            output_dir="presentation_assets",
-            open_browser=True
+            output_dir=output_dir / "presentation_assets",
+            open_browser=True,
         )
-
-
 
 if __name__ == "__main__":
     main()

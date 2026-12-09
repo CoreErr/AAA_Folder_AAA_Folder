@@ -1,0 +1,70 @@
+{
+  "summary": {
+    "total_charts_analyzed": 1,
+    "charts_with_conflicts": 1,
+    "conflict_prevalence_pct": 100.0,
+    "total_conflicts_detected": 3,
+    "average_crci_score": 90.0,
+    "conflicts_by_rule": {
+      "CR-WL-CFG-001": 3
+    },
+    "conflicts_by_severity": {
+      "HIGH": 3
+    }
+  },
+  "reports": [
+    {
+      "chart_name": "elastic__filebeat__default",
+      "total_resources": 7,
+      "total_relationships": 1,
+      "conflicts": [
+        {
+          "rule_id": "CR-WL-CFG-001",
+          "category": "Workload-Configuration Dependency Conflict",
+          "severity": "HIGH",
+          "source_resource": "DaemonSet/default/filebeat-filebeat",
+          "target_resource": "Secret/default/elasticsearch-master-credentials",
+          "affected_workload": "DaemonSet/default/filebeat-filebeat",
+          "description": "DaemonSet 'filebeat-filebeat' references Secret 'elasticsearch-master-credentials' via containers[filebeat].env[ELASTICSEARCH_USERNAME].secretKeyRef, which does not exist in namespace 'default'. Pod startup will fail with CreateContainerConfigError.",
+          "details": {
+            "issue_type": "MISSING_SECRET",
+            "missing_kind": "Secret",
+            "missing_name": "elasticsearch-master-credentials",
+            "reference_location": "containers[filebeat].env[ELASTICSEARCH_USERNAME].secretKeyRef"
+          }
+        },
+        {
+          "rule_id": "CR-WL-CFG-001",
+          "category": "Workload-Configuration Dependency Conflict",
+          "severity": "HIGH",
+          "source_resource": "DaemonSet/default/filebeat-filebeat",
+          "target_resource": "Secret/default/elasticsearch-master-credentials",
+          "affected_workload": "DaemonSet/default/filebeat-filebeat",
+          "description": "DaemonSet 'filebeat-filebeat' references Secret 'elasticsearch-master-credentials' via containers[filebeat].env[ELASTICSEARCH_PASSWORD].secretKeyRef, which does not exist in namespace 'default'. Pod startup will fail with CreateContainerConfigError.",
+          "details": {
+            "issue_type": "MISSING_SECRET",
+            "missing_kind": "Secret",
+            "missing_name": "elasticsearch-master-credentials",
+            "reference_location": "containers[filebeat].env[ELASTICSEARCH_PASSWORD].secretKeyRef"
+          }
+        },
+        {
+          "rule_id": "CR-WL-CFG-001",
+          "category": "Workload-Configuration Dependency Conflict",
+          "severity": "HIGH",
+          "source_resource": "DaemonSet/default/filebeat-filebeat",
+          "target_resource": "Secret/default/elasticsearch-master-certs",
+          "affected_workload": "DaemonSet/default/filebeat-filebeat",
+          "description": "DaemonSet 'filebeat-filebeat' references Secret 'elasticsearch-master-certs' via volumes[elasticsearch-master-certs].secret, which does not exist in namespace 'default'. Pod startup will fail with CreateContainerConfigError.",
+          "details": {
+            "issue_type": "MISSING_SECRET",
+            "missing_kind": "Secret",
+            "missing_name": "elasticsearch-master-certs",
+            "reference_location": "volumes[elasticsearch-master-certs].secret"
+          }
+        }
+      ],
+      "crci_score": 90.0
+    }
+  ]
+}
